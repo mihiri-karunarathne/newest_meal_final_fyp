@@ -1,0 +1,266 @@
+'use client';
+
+import React, { useEffect, useState } from 'react';
+import { useApp } from '@/components/AppShell';
+
+const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const VARIANTS = [
+  { code: 'V', label: 'Vegetable' },
+  { code: 'E', label: 'Egg' },
+  { code: 'F', label: 'Fish' },
+  { code: 'MCF', label: 'Meat / canned fish' },
+  { code: 'DF', label: 'Dried fish' },
+];
+
+export default function SettingsPage() {
+  const { toast } = useApp();
+  const [orderMode, setOrderMode] = useState<'TWO_ORDERS' | 'ONE_ORDER'>('TWO_ORDERS');
+  const [cutoffA, setCutoffA] = useState('12:00');
+  const [deliveryA, setDeliveryA] = useState('14:00');
+  const [cutoffB, setCutoffB] = useState('07:00');
+  const [deliveryB, setDeliveryB] = useState('08:00');
+  const [reminderMins, setReminderMins] = useState('15');
+  const [lateMins, setLateMins] = useState('30');
+  const [patProg, setPatProg] = useState<string[]>(['V', 'E', 'F', 'DF', 'MCF', 'F', 'E']);
+  const [empProg, setEmpProg] = useState<string[]>(['V', 'E', 'V', 'F', 'V', 'MCF', 'DF']);
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    fetch('/api/v1/admin', { cache: 'no-store' })
+      .then((r) => r.json())
+      .then((d) => {
+        if (d.settings) {
+          if (d.settings.order_mode) setOrderMode(String(d.settings.order_mode) as 'TWO_ORDERS' | 'ONE_ORDER');
+          if (d.settings.window_A_cutoff) setCutoffA(String(d.settings.window_A_cutoff));
+          if (d.settings.window_A_delivery) setDeliveryA(String(d.settings.window_A_delivery));
+          if (d.settings.window_B_cutoff) setCutoffB(String(d.settings.window_B_cutoff));
+          if (d.settings.window_B_delivery) setDeliveryB(String(d.settings.window_B_delivery));
+          if (d.settings.diet_reminder_minutes) setReminderMins(String(d.settings.diet_reminder_minutes));
+          if (d.settings.meal_late_after_minutes) setLateMins(String(d.settings.meal_late_after_minutes));
+        }
+        if (d.weeklyProgramme?.length) {
+          const p = [...patProg];
+          const e = [...empProg];
+          for (const row of d.weeklyProgramme) {
+            if (row.audience === 'PATIENT') p[row.weekday] = row.variant;
+            if (row.audience === 'EMPLOYEE') e[row.weekday] = row.variant;
+          }
+          setPatProg(p);
+          setEmpProg(e);
+        }
+      });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const handleSave = async () => {
+    setSaving(true);
+    try {
+      const res = await fetch('/api/v1/admin', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'save_settings',
+          orderMode,
+          cutoffA,
+          deliveryA,
+          cutoffB,
+          deliveryB,
+          dietReminderMinutes: parseInt(reminderMins, 10) || 15,
+          mealLateAfterMinutes: parseInt(lateMins, 10) || 30,
+          patientProgramme: patProg,
+          employeeProgramme: empProg,
+        }),
+      });
+      if (res.ok) {
+        toast('Saved. Changes apply from the next diet day.');
+      } else {
+        const d = await res.json();
+        toast(d.error?.message || 'Could not save settings', 'error');
+      }
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div>
+      <h1 className="text-[28px] font-bold mb-1">Times and orders</h1>
+      <p className="text-muted mb-5">Changes apply from the next diet day.</p>
+
+      <div className="bg-surface border border-line rounded-l p-6 max-w-[780px] space-y-6">
+        <div>
+          <p className="font-bold mt-0 mb-2">Orders per diet day</p>
+          <div className="inline-flex rounded-m border border-line overflow-hidden">
+            <button
+              type="button"
+              aria-pressed={orderMode === 'TWO_ORDERS'}
+              onClick={() => setOrderMode('TWO_ORDERS')}
+              className={`min-h-[44px] px-4 ${
+                orderMode === 'TWO_ORDERS' ? 'bg-primary text-primary-ink font-bold' : 'bg-surface hover:bg-sunken'
+              }`}
+            >
+              Two (12:00 + 7:00 lunch count)
+            </button>
+            <button
+              type="button"
+              aria-pressed={orderMode === 'ONE_ORDER'}
+              onClick={() => setOrderMode('ONE_ORDER')}
+              className={`min-h-[44px] px-4 ${
+                orderMode === 'ONE_ORDER' ? 'bg-primary text-primary-ink font-bold' : 'bg-surface hover:bg-sunken'
+              }`}
+            >
+              One (12:00)
+            </button>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="s-rem" className="font-bold text-[15px]">
+              Email doctors before closing (minutes)
+            </label>
+            <input
+              id="s-rem"
+              type="number"
+              min="5"
+              max="60"
+              value={reminderMins}
+              onChange={(e) => setReminderMins(e.target.value)}
+              className="min-h-[44px] px-3 rounded-s border border-line bg-surface"
+            />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="s-late" className="font-bold text-[15px]">
+              Meal counted late after (minutes)
+            </label>
+            <input
+              id="s-late"
+              type="number"
+              min="5"
+              max="120"
+              value={lateMins}
+              onChange={(e) => setLateMins(e.target.value)}
+              className="min-h-[44px] px-3 rounded-s border border-line bg-surface"
+            />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="s-ca" className="font-bold text-[15px]">
+              Main order closes
+            </label>
+            <input
+              id="s-ca"
+              type="time"
+              value={cutoffA}
+              onChange={(e) => setCutoffA(e.target.value)}
+              className="min-h-[44px] px-3 rounded-s border border-line bg-surface"
+            />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="s-da" className="font-bold text-[15px]">
+              Delivery
+            </label>
+            <input
+              id="s-da"
+              type="time"
+              value={deliveryA}
+              onChange={(e) => setDeliveryA(e.target.value)}
+              className="min-h-[44px] px-3 rounded-s border border-line bg-surface"
+            />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="s-cb" className="font-bold text-[15px]">
+              Lunch count closes
+            </label>
+            <input
+              id="s-cb"
+              type="time"
+              value={cutoffB}
+              onChange={(e) => setCutoffB(e.target.value)}
+              className="min-h-[44px] px-3 rounded-s border border-line bg-surface"
+            />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="s-db" className="font-bold text-[15px]">
+              Lunch delivery
+            </label>
+            <input
+              id="s-db"
+              type="time"
+              value={deliveryB}
+              onChange={(e) => setDeliveryB(e.target.value)}
+              className="min-h-[44px] px-3 rounded-s border border-line bg-surface"
+            />
+          </div>
+        </div>
+
+        <div>
+          <h2 className="text-[20px] font-bold mb-3">Weekly diet programme</h2>
+          <div className="overflow-x-auto border border-line rounded-l">
+            <table className="w-full border-collapse">
+              <thead>
+                <tr className="bg-sunken text-muted text-[14px]">
+                  <th className="py-2.5 px-4 text-left">Day</th>
+                  <th className="py-2.5 px-4 text-left">Patients</th>
+                  <th className="py-2.5 px-4 text-left">Minor employees</th>
+                </tr>
+              </thead>
+              <tbody>
+                {DAYS.map((day, idx) => (
+                  <tr key={day} className="border-t border-line">
+                    <td className="py-2 px-4 font-bold">{day}</td>
+                    <td className="py-2 px-4">
+                      <select
+                        value={patProg[idx]}
+                        onChange={(e) => {
+                          const next = [...patProg];
+                          next[idx] = e.target.value;
+                          setPatProg(next);
+                        }}
+                        className="min-h-[38px] px-2.5 rounded-s border border-line bg-surface"
+                      >
+                        {VARIANTS.map((v) => (
+                          <option key={v.code} value={v.code}>
+                            {v.label}
+                          </option>
+                        ))}
+                      </select>
+                    </td>
+                    <td className="py-2 px-4">
+                      <select
+                        value={empProg[idx]}
+                        onChange={(e) => {
+                          const next = [...empProg];
+                          next[idx] = e.target.value;
+                          setEmpProg(next);
+                        }}
+                        className="min-h-[38px] px-2.5 rounded-s border border-line bg-surface"
+                      >
+                        {VARIANTS.map((v) => (
+                          <option key={v.code} value={v.code}>
+                            {v.label}
+                          </option>
+                        ))}
+                      </select>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="text-[14px] text-muted mt-2 mb-0">
+            Patients: 1 vegetable day, 4 protein days, 2 days chosen by lowest price (Circular para 5.1.2). Employees: 3 vegetable days (para 6.2).
+          </p>
+        </div>
+
+        <button
+          type="button"
+          disabled={saving}
+          onClick={handleSave}
+          className="min-h-[44px] px-5 rounded-m bg-primary text-primary-ink font-bold disabled:opacity-50"
+        >
+          {saving ? 'Saving…' : 'Save changes'}
+        </button>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,46 @@
+diet,rule_or_item,qty,unit,source
+HE,Choose >= 2: egg,1,each,Sch. 13 item 1
+HE,Choose >= 2: liquid milk (or 25 g powder),200,ml,Sch. 13 item 1
+HE,Choose >= 2: chicken,60,g,Sch. 13 item 1
+HE,Choose >= 2: fish,60,g,Sch. 13 item 1
+HE,Vegan alternative: dhal,60,g,Sch. 13 item 3
+HE,Vegan alternative: kawpi / green gram / gram,60,g,Sch. 13 item 3
+HE,Vegan alternative: soya,60,g,Sch. 13 item 3
+HE,Pregnant mothers: add one protein item to normal diet,1,item,Sch. 13 item 5
+LQ,Breakfast: filtered fruit juice (100 g orange or water melon),200,ml,Sch. 14
+LQ,10.00 a.m. jelly: gelatin,15,g,Sch. 14
+LQ,10.00 a.m. jelly: sugar,15,g,Sch. 14
+LQ,Lunch clear soup: carrots,30,g,Sch. 14 (printed 20 ml soup)
+LQ,Lunch clear soup: potatoes,30,g,Sch. 14
+LQ,Lunch clear soup: lime,15,g,Sch. 14
+LQ,4.00 p.m.: tea leaves,5,g,Sch. 14
+LQ,4.00 p.m.: sugar,10,g,Sch. 14
+LQ,Dinner: rice for filtered gruel,15,g,Sch. 14
+LQ,Milk,200,ml,Sch. 14
+LQ,Beaten egg with coffee: egg,1,each,Sch. 14
+LQ,Beaten egg with coffee: coffee,5,g,Sch. 14
+LQ,Soup: fish or chicken,30,g,Sch. 14
+LQ,Not more than 3 days,3,days,Sch. 14
+DB,Breakfast: boiled or red raw rice / green gram / gram / kawpi,75,g,Sch. 11 1.1
+DB,Breakfast: dhal,20,g,Sch. 11 1.2
+DB,Breakfast: one vegetable or kola mallum (or 25 g coconut sambol),50,g,Sch. 11 1.3
+DB,Breakfast: papaw,100,g,Sch. 11 1.4
+DB,Lunch: boiled or red raw rice,75,g,Sch. 11 2.1
+DB,Lunch: two vegetables,50,g,Sch. 11 2.2
+DB,Lunch: kola mallum,50,g,Sch. 11 2.3
+DB,Lunch: fish / chicken / soya (or 15 g dry fish / brislings or 1 egg),30,g,Sch. 11 2.4
+DB,Lunch: small banana,1,each,Sch. 11 2.5
+DB,Dinner: boiled or red raw rice,75,g,Sch. 11 3.1
+DB,Dinner: two vegetables,50,g,Sch. 11 3.2
+DB,Dinner: kola mallum,50,g,Sch. 11 3.3
+DB,Dinner: fish / chicken / soya (or 15 g dry fish / brislings or 1 egg),30,g,Sch. 11 3.4
+DB,Dinner: papaw,100,g,Sch. 11 3.5
+DB,Limit eggs per week,2,each,Sch. 11 4.1
+DB,Limit chicken per week,2,times,Sch. 11 4.2
+DB,Limit other meat per week,1,times,Sch. 11 4.3
+DB,Limit dry fish per week,1,times,Sch. 11 4.4
+DB,Milk suspended; banana added at lunch,,,Sch. 11 4.6
+DB,Coconut per patients,0.1,each per patient,Sch. 11 4.8
+LT,TB patients: egg every day,1,each,Circ. para 5.4.2; Sch. 6 note 6
+LT,TB patients: no tuna or herring (Balaya),,,Circ. para 5.4.2; Sch. 6 note 6
+LT,Half of Sch. 6 for half-diet and child patients 6-12 y; quarter for 2-6 y,,,Sch. 6 note 2

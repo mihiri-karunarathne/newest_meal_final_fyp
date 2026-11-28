@@ -1,0 +1,161 @@
+serial,group_no,group_name,name,nominated_substitutes,note
+1001,01,Fresh Vegetables,Snake gourd,Luffa; Puhul,
+1002,01,Fresh Vegetables,Luffa,Kohila Ala; Snake Gourd,Circular spells "Lufta"; ~5 packs per kg
+1003,01,Fresh Vegetables,Bitter gourd,,No substitute listed
+1004,01,Fresh Vegetables,Cooking Melon,Cucumber; Diyalabu,
+1005,01,Fresh Vegetables,Cucumber,Chaw Chaw; Cooking Melon,
+1006,01,Fresh Vegetables,Brinjal,Green Brinjals (Thalana Batu),
+1007,01,Fresh Vegetables,Long Beans,Beans (Green); Beans (Yellow),
+1008,01,Fresh Vegetables,Lima Beans,Long Beans; Beans,
+1009,01,Fresh Vegetables,Ladies Fingers,Lima Beans,
+1010,01,Fresh Vegetables,Pumpkin,Batana; Carrot,
+1011,01,Fresh Vegetables,Cabbage,Knol Khol; Radish,
+1012,01,Fresh Vegetables,Beans,Long Beans; Winged Beans,
+1013,01,Fresh Vegetables,Carrot,Pumpkin; Batana,
+1014,01,Fresh Vegetables,Leeks,Onion leaves; Onion flowers,
+1015,01,Fresh Vegetables,Beetroot,,No substitutes
+1016,01,Fresh Vegetables,Capsicum,,No substitutes
+1017,01,Fresh Vegetables,Ash plantain,Kiri Ala,
+1018,01,Fresh Vegetables,Young Jack Fruit (Polos),Jack Fruit,
+1019,01,Fresh Vegetables,Jack Fruit,Bread Fruit,
+1020,01,Fresh Vegetables,Drumstick,,No substitutes
+1021,01,Fresh Vegetables,Kesel Muwa,Skin of ash plantains; Skin of luffa,
+1022,01,Fresh Vegetables,Mango (not ripe),Amberella,
+1023,01,Fresh Vegetables,Amberella,Mango,
+1024,01,Fresh Vegetables,Onion Leaves,Leeks; Onion flowers,
+1025,01,Fresh Vegetables,Manioc,Sweet potato; Kiri Ala,
+1026,01,Fresh Vegetables,Potatoes,Sweet potatoes; Kiri Ala,
+1027,01,Fresh Vegetables,Kiri Ala,Potatoes,
+1028,01,Fresh Vegetables,Innala,Kiri Ala,
+1029,01,Fresh Vegetables,Kohila Ala,Nelum Ala,
+1030,01,Fresh Vegetables,Sweet Potatoes,Potatoes; Kiri Ala,
+1031,01,Fresh Vegetables,Nelum Ala,Kohila Ala,
+1032,01,Fresh Vegetables,Limes (big),Mandarin; Lemon,
+1033,01,Fresh Vegetables,Green Chilies,Kochchi,
+1034,01,Fresh Vegetables,Tomatoes,Biling,
+1035,01,Fresh Vegetables,Rampe,,No substitutes
+1036,01,Fresh Vegetables,Karapincha (curry leaves),,Substitute cell blank
+1037,01,Fresh Vegetables,Sage,,No substitutes; [NEEDS INPUT] confirm item (scan reads "Sage")
+1038,01,Fresh Vegetables,Fresh Ginger,,No substitutes
+1039,01,Fresh Vegetables,Tender Kohila Leaves (Kohila Dalu),,No substitutes
+1040,01,Fresh Vegetables,Gotukola (cleaned),Thampala; Mukunuwenna,
+1041,01,Fresh Vegetables,Mukunuwenna (cleaned),Kankun; Kathurumurunga,
+1042,01,Fresh Vegetables,Kankun (cleaned),Mukunuwenna; Sarana,
+1043,01,Fresh Vegetables,Sarana (cleaned),Thampala; Mukunuwenna,
+1044,01,Fresh Vegetables,Thampala (cleaned),Spinach; Sarana,
+1045,01,Fresh Vegetables,Green Cabbage Leaves / Athu Gowa,Radish Leaves; Beet Leaves,
+1046,01,Fresh Vegetables,Spinach (Nivithi),Thampala; Sarana,
+1047,01,Fresh Vegetables,Kathurumurunga,Drumstick Leaves; Beet Leaves,Para 3 table says group ends at 1046; schedule lists 1047
+2001,02,Fresh Fruits,Fresh Grapes,,No substitute
+2002,02,Fresh Fruits,Papaw,Mango,
+2003,02,Fresh Fruits,Pineapple,Kamaranga,
+2004,02,Fresh Fruits,Ambul Kesel / Banana,Seeni Kesel; Anamalu,Length >= 3 in; diameter >= 1.5 in
+2005,02,Fresh Fruits,Koli Kuttu,Ambun; Ambul Kesel,Length >= 3 in; diameter >= 1.5 in
+2006,02,Fresh Fruits,Anamalu,Ambun; Cavendish Banana,Length >= 3 in; diameter >= 1.5 in
+2007,02,Fresh Fruits,Orange (yellow),Mandarin; Grape Fruit; Naran,
+2008,02,Fresh Fruits,Orange (local),Mandarin,
+2009,02,Fresh Fruits,Mango,Water Melon,Circular spells "Mange"
+2010,02,Fresh Fruits,Apple,Guava; Pears,
+2011,02,Fresh Fruits,King Coconut,Young coconut,
+2012,02,Fresh Fruits,Avocado,,No substitutes
+2013,02,Fresh Fruits,Lemon,Lime,
+3001,03,Meat and Eggs,Eggs (not less than 45 g),Eggs of Quail; Duck Eggs,
+3004,03,Meat and Eggs,Chicken,,No substitutes; net weight without ice
+3005,03,Meat and Eggs,Chicken legs (not less than 125 g),,No substitutes; net weight without ice
+4001,04,Dry Foods,Dates,Jaggery,
+4002,04,Dry Foods,Raisins,Dates,Circular spells "Resins"
+4003,04,Dry Foods,Dried chili powder,,No substitutes
+4004,04,Dry Foods,Dried chili pieces,,No substitutes
+4005,04,Dry Foods,Curry powder,,No substitutes
+4006,04,Dry Foods,Pepper powder,,No substitutes
+4007,04,Dry Foods,Saffron (turmeric) powder,,No substitutes
+4008,04,Dry Foods,Dried Chilies,,No substitutes
+4009,04,Dry Foods,Tamarind,Limes; Goraka; Billing,
+4010,04,Dry Foods,Fenugreek Seeds (Uluhal),,No substitutes
+4011,04,Dry Foods,Cinnamon,,No substitutes
+4012,04,Dry Foods,Coriander,,No substitutes
+4013,04,Dry Foods,Cumin,,No substitutes
+4014,04,Dry Foods,Fennel,,No substitutes
+4015,04,Dry Foods,Mustard,,No substitutes
+4016,04,Dry Foods,Pepper,,No substitutes
+4017,04,Dry Foods,Garcinia Cambogia (Goraka),Tamarind; Tomatoes,
+4018,04,Dry Foods,Garlic,,No substitutes
+4019,04,Dry Foods,Big Onions,Red Onions,Mesh sacks 2x2
+4020,04,Dry Foods,Red Onions,Big Onions,Mesh sacks 1/2x1/2
+4021,04,Dry Foods,Sri Lankan Dhal,Bengal Gram; Mysore Dhal,
+4022,04,Dry Foods,Bengal Gram,Mysore Dhal; Sri Lankan Dhal,
+4023,04,Dry Foods,Mysore Dhal,Bengal Gram; Sri Lankan Dhal,
+4024,04,Dry Foods,Watana Dhal,Bengal Gram; Sri Lankan Dhal,
+4025,04,Dry Foods,Coffee Powder,Tea powder,
+4026,04,Dry Foods,Sugar,Jaggery; Dates,
+4028,04,Dry Foods,Kithul Jaggery,Thal Hakuru; Pol Hakuru; Sugar cane jaggery,4027 not listed
+4029,04,Dry Foods,Good Quality Tea,,No substitutes
+4030,04,Dry Foods,Kitchen Salt iodised (Diya Lunu),,No substitutes
+4031,04,Dry Foods,Red Raw Rice,,Dry; free from stones sand hulls paddy odour
+4032,04,Dry Foods,White Raw Rice,,
+4033,04,Dry Foods,Boiled Rice (Nadu),,
+4034,04,Dry Foods,Samba Rice,,
+4035,04,Dry Foods,Green Gram,Kawpi; Gram,
+4036,04,Dry Foods,Gram,Kawpi,
+4037,04,Dry Foods,Red Kawpi,Chickpea,
+4038,04,Dry Foods,White Kawpi,Red Kawpi,
+4039,04,Dry Foods,Barley,,No substitutes
+4040,04,Dry Foods,Sago,,No substitutes
+4041,04,Dry Foods,Soya Meat,,No substitutes
+4042,04,Dry Foods,Maldive Fish,Shrimps,
+4043,04,Dry Foods,Papadam,,No substitutes
+4044,04,Dry Foods,Coconut Oil,Vegetable oil,
+4045,04,Dry Foods,Coconuts (not less than 850 g),,No substitutes
+4046,04,Dry Foods,Cardamom,Clove,
+5001,05,Bakery Products,Bread (450 g),Rice,
+5002,05,Bakery Products,Brown bread,Nadu rice,
+5003,05,Bakery Products,Sliced Sandwich bread (450 g),Rice,
+5004,05,Bakery Products,Rusks / Butter Biscuit (100 g),Cream Cracker,
+5005,05,Bakery Products,Buns (50 g),Rice,
+5006,05,Bakery Products,String Hoppers (20 g),Noodles,
+5007,05,Bakery Products,Bread Crumbs (200 g),Bread Rusk crumbs,
+6001,06,Packed Foods,Jelly (100 g),,No substitutes
+6002,06,Packed Foods,Diet Jelly (30 g),,No substitutes
+6003,06,Packed Foods,Yeast extract e.g. Marmite (55 g / 115 g),Vegemite,
+6004,06,Packed Foods,Hyco (1 kg),Butter; Beehive; Margarine,
+6005,06,Packed Foods,Canned fish (400 g),Salmon,
+6006,06,Packed Foods,Canned fish (850 g),Salmon,
+6007,06,Packed Foods,Mixed Fruit Jam (450 g),Marmalade,
+6008,06,Packed Foods,Woodapple Jam (450 g),Mixed Fruit Jam,
+6009,06,Packed Foods,Kithul treacle,Coconut treacle,
+6010,06,Packed Foods,Vinegar (750 ml),Lime Juice,
+6011,06,Packed Foods,Salt powder / Table salt (400 g),Salt pieces,
+6012,06,Packed Foods,Salt powder / Table salt (1 kg),,No substitutes
+6013,06,Packed Foods,Soup Cubes (4 g),Stock,
+6014,06,Packed Foods,Noodles rice flour (400 g),Rice,
+6015,06,Packed Foods,Noodles (1 kg),Rice,
+6016,06,Packed Foods,Yoghurt with sugar (90 g),,No substitutes
+6017,06,Packed Foods,Yoghurt without sugar,,No substitutes
+6018,06,Packed Foods,Liquid milk with fat (1 l),,No substitutes
+6019,06,Packed Foods,Liquid milk without fat (1 l),,No substitutes
+6020,06,Packed Foods,Curd (500 ml),Yoghurt,
+6021,06,Packed Foods,Curd (1 l),Yoghurt,
+6022,06,Packed Foods,Ice cream (1 l),,No substitutes
+6023,06,Packed Foods,Ice cream (2 l),,No substitutes
+6024,06,Packed Foods,Coffee powder (10 g),Tea leaves,
+6025,06,Packed Foods,Coffee powder (50 g),Tea leaves,
+6026,06,Packed Foods,Coffee powder (100 g),Tea leaves,
+6027,06,Packed Foods,Margarine or fat spread (100 g),Butter,
+6028,06,Packed Foods,Crackers (190 g),,No substitutes
+6029,06,Packed Foods,Mari Biscuit (100 g),Milk Short Cake,
+6030,06,Packed Foods,Nice Biscuit (100 g),Mari Biscuit,
+6031,06,Packed Foods,Butter with salt (200 g),Margarine,
+6032,06,Packed Foods,Butter without salt (200 g),Margarine (without salt),
+6033,06,Packed Foods,Cheese (113 g),,No substitutes
+6034,06,Packed Foods,Glucose (200 g),Sugar (white),
+6035,06,Packed Foods,Baking Powder (200 g),Yeast,
+6036,06,Packed Foods,Vanilla (26 ml),,No substitutes
+6037,06,Packed Foods,Chocolate (100 g),,No substitutes
+6038,06,Packed Foods,Mixed fruit cordial (750 ml),Fruit Juice,
+6039,06,Packed Foods,Formula 1 (0 to 6 months),Lactogen; SMA; Cow & Gate,
+6040,06,Packed Foods,Formula 1 (2 to 12 months),Lactogen; Nan; SMA,
+6041,06,Packed Foods,Full cream milk powder,Curd,
+6042,06,Packed Foods,Milk powder without fat,Non fat Yoghurt; Soya milk,
+6043,06,Packed Foods,Malted milk powder,Nestomalt; Horlicks; Viva,Circular reads "Milk powder with mail"
+6044,06,Packed Foods,Lentils,Threeposha; Samaposha; Ranposha,[NEEDS INPUT] item name vs substitutes unclear
+6045,06,Packed Foods,Rusk,Rusk; Cookies,

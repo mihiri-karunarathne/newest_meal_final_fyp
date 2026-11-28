@@ -1,0 +1,212 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { OrderWindow, WardConfirmStatus } from '@prisma/client';
+import { z } from 'zod';
+import { requireSessionUser } from '@/server/auth/session';
+import { assertCan } from '@/server/rbac';
+import { prisma } from '@/server/db';
+import { writeAudit } from '@/server/audit';
+import { handleApiError, parseBody } from '@/server/http';
+import { freezeWindow, getActiveSpecialSituation, getDayVariant, getSettingString } from '@/server/services/day-order.service';
+import { runDietReminders } from '@/server/services/reminders.service';
+import { checkWardTally } from '@/domain/tally';
+import { todayColomboDate } from '@/lib/time';
+
+export async function GET(req: NextRequest) {
+  try {
+    const user = await requireSessionUser();
+    assertCan(user, 'day:view');
+
+    const { searchParams } = new URL(req.url);
+    const dietDate = searchParams.get('date') || todayColomboDate();
+    const windowParam = (searchParams.get('window') as OrderWindow) || OrderWindow.A;
+
+    const [wards, confirmations, snapshot, reminders, variant, orderMode, cutoffA, deliveryA, cutoffB, deliveryB, activeSituation] =
+      await Promise.all([
+        prisma.ward.findMany({
+          where: { active: true },
+          include: {
+            patients: {
+              where: { dischargedAt: null },
+              include: {
+                bed: true,
+                dietEntries: { where: { validTo: null }, take: 1 },
+              },
+            },
+          },
+          orderBy: { code: 'asc' },
+        }),
+        prisma.wardConfirmation.findMany({ where: { dietDate, window: windowParam } }),
+        prisma.snapshot.findUnique({
+          where: { dietDate_window: { dietDate, window: windowParam } },
+          include: { orders: { select: { id: true, docNo: true, type: true, status: true } } },
+        }),
+        prisma.dietReminder.findMany({ where: { dietDate, window: windowParam }, include: { ward: true } }),
+        getDayVariant(dietDate),
+        getSettingString('order_mode', 'TWO_ORDERS'),
+        getSettingString('window_A_cutoff', '12:00'),
+        getSettingString('window_A_delivery', '14:00'),
+        getSettingString('window_B_cutoff', '07:00'),
+        getSettingString('window_B_delivery', '08:00'),
+        getActiveSpecialSituation(),
+      ]);
+
+    const confByWard = new Map(confirmations.map((c) => [c.wardId, c]));
+    const remByWard = new Map(reminders.map((r) => [r.wardId, r]));
+
+    let totalMissing = 0;
+    const missingPatients: Array<{ id: string; bhtNo: string; fullName: string; wardName: string; bedLabel: string; lateAdmission: boolean }> = [];
+
+    const wardReadiness = wards.map((w) => {
+      const tally = checkWardTally(
+        w.patients.map((p) => ({
+          patientId: p.id,
+          bedLabel: p.bed.label,
+          bhtNo: p.bhtNo,
+          hasDietOrNd: p.dietEntries.length > 0,
+          lateAdmission: p.lateAdmission,
+        })),
+      );
+      totalMissing += tally.missingDietBeds.length;
+      for (const p of w.patients) {
+        if (p.dietEntries.length === 0) {
+          missingPatients.push({
+            id: p.id,
+            bhtNo: p.bhtNo,
+            fullName: p.fullName,
+            wardName: w.name,
+            bedLabel: p.bed.label,
+            lateAdmission: p.lateAdmission,
+          });
+        }
+      }
+      const conf = confByWard.get(w.id);
+      const rem = remByWard.get(w.id);
+      return {
+        wardId: w.id,
+        code: w.code,
+        name: w.name,
+        totalPatients: w.patients.length,
+        missingDiets: tally.missingDietBeds.length,
+        lateAdmissions: tally.lateAdmissionBeds.length,
+        status: conf?.status ?? WardConfirmStatus.OPEN,
+        changesSinceCheck: conf?.changesSinceCheck ?? 0,
+        reminderSentAt: rem?.sentAt ?? null,
+        missingEmailMOs: rem?.missingEmailMOs ?? [],
+      };
+    });
+
+    return NextResponse.json({
+      dietDate,
+      window: windowParam,
+      variant,
+      orderMode,
+      schedule: { cutoffA, deliveryA, cutoffB, deliveryB },
+      totalMissing,
+      missingPatients,
+      wards: wardReadiness,
+      snapshot,
+      activeSituation,
+    });
+  } catch (err) {
+    return handleApiError(err, 'GET /api/v1/day');
+  }
+}
+
+const dayActionSchema = z.discriminatedUnion('action', [
+  z.object({
+    action: z.literal('confirm_ward'),
+    dietDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    window: z.nativeEnum(OrderWindow).default(OrderWindow.A),
+    wardId: z.string().min(1),
+  }),
+  z.object({
+    action: z.literal('freeze'),
+    dietDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    window: z.nativeEnum(OrderWindow).default(OrderWindow.A),
+  }),
+  z.object({
+    action: z.literal('send_reminders'),
+    dietDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    window: z.nativeEnum(OrderWindow).default(OrderWindow.A),
+  }),
+]);
+
+export async function POST(req: NextRequest) {
+  try {
+    const user = await requireSessionUser();
+    const body = parseBody(dayActionSchema, await req.json());
+
+    if (body.action === 'confirm_ward') {
+      assertCan(user, 'ward:confirm');
+      const patients = await prisma.patient.findMany({
+        where: { wardId: body.wardId, dischargedAt: null },
+        include: { bed: true, dietEntries: { where: { validTo: null }, take: 1 } },
+      });
+      const tally = checkWardTally(
+        patients.map((p) => ({
+          patientId: p.id,
+          bedLabel: p.bed.label,
+          bhtNo: p.bhtNo,
+          hasDietOrNd: p.dietEntries.length > 0,
+          lateAdmission: p.lateAdmission,
+        })),
+      );
+
+      const snap = await prisma.snapshot.findUnique({
+        where: { dietDate_window: { dietDate: body.dietDate, window: body.window } },
+      });
+
+      const nextStatus = snap ? WardConfirmStatus.REVIEWED_AFTER_FREEZE : WardConfirmStatus.CONFIRMED;
+      const conf = await prisma.$transaction(async (tx) => {
+        const c = await tx.wardConfirmation.upsert({
+          where: { dietDate_window_wardId: { dietDate: body.dietDate, window: body.window, wardId: body.wardId } },
+          update: {
+            status: nextStatus,
+            confirmedByUserId: user.id,
+            at: new Date(),
+            tallyPresent: tally.tallyPresent,
+            tallyEntries: tally.tallyEntries,
+            changesSinceCheck: 0,
+          },
+          create: {
+            dietDate: body.dietDate,
+            window: body.window,
+            wardId: body.wardId,
+            status: nextStatus,
+            confirmedByUserId: user.id,
+            tallyPresent: tally.tallyPresent,
+            tallyEntries: tally.tallyEntries,
+          },
+        });
+        await writeAudit({
+          userId: user.id,
+          action: 'WARD_CONFIRMED',
+          entity: 'WardConfirmation',
+          entityId: c.id,
+          after: { wardId: body.wardId, status: nextStatus, tallyPresent: tally.tallyPresent, missing: tally.missingDietBeds.length },
+          tx,
+        });
+        return c;
+      });
+      return NextResponse.json({ confirmation: conf });
+    }
+
+    if (body.action === 'send_reminders') {
+      assertCan(user, 'ward:confirm');
+      const sent = await runDietReminders(body.dietDate, body.window);
+      return NextResponse.json({ sentCount: sent.length, reminders: sent });
+    }
+
+    // action === 'freeze'
+    assertCan(user, 'day:freeze-manual');
+    const frozen = await freezeWindow({
+      dietDate: body.dietDate,
+      window: body.window,
+      recovered: false,
+      actorUserId: user.id,
+    });
+    return NextResponse.json(frozen);
+  } catch (err) {
+    return handleApiError(err, 'POST /api/v1/day');
+  }
+}

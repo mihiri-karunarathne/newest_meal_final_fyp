@@ -1,0 +1,1243 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================
+// ENUMS
+// ============================================================
+
+enum Role {
+  MO
+  NO
+  CLERK
+  APPROVER
+  RECEIVING
+  OVERSEER
+  ADMIN
+  MGMT
+}
+
+enum Sex {
+  FEMALE
+  MALE
+  OTHER
+}
+
+enum Nationality {
+  LOCAL
+  FOREIGN
+}
+
+enum DischargeOutcome {
+  DISCHARGED
+  DIED
+  TRANSFERRED_OUT
+  LAMA
+  OTHER
+}
+
+enum PortionType {
+  FULL
+  HALF
+  PAED
+}
+
+enum MealSlot {
+  MORNING_TEA
+  MORNING_MEAL
+  LUNCH
+  EVENING_TEA
+  DINNER
+  DAY_SPLIT
+}
+
+enum DietVariant {
+  V
+  E
+  F
+  MCF
+  DF
+}
+
+enum OrderWindow {
+  A
+  B
+  SINGLE
+}
+
+enum WardConfirmStatus {
+  OPEN
+  CONFIRMED
+  FROZEN_UNCONFIRMED
+  FROZEN
+  REVIEWED_AFTER_FREEZE
+}
+
+enum OrderChannel {
+  EMAIL
+  PHONE
+}
+
+enum OrderType {
+  NORMAL
+  EMERGENCY
+  EMPLOYEE
+  URGENT_READY_MADE
+}
+
+enum OrderStatus {
+  DRAFT
+  SUBMITTED
+  APPROVED
+  SENT
+  PARTLY_SENT
+  RECEIVING
+  CLOSED
+  CANCELLED
+  VENDOR_DECLINED
+}
+
+enum DispatchStatus {
+  QUEUED
+  SENT
+  FAILED
+  PHONED
+}
+
+enum ReceiptStatus {
+  FULL
+  SHORT
+  REJECTED
+  SUBSTITUTED
+}
+
+enum ShortageReason {
+  SUPPLIER_SHORT
+  REJECTED_QUALITY
+  WRONG_ITEM
+  LATE_WILL_SUPPLY
+  OTHER
+}
+
+enum DonationStatus {
+  RECORDED
+  PART_RECEIVED
+  RECEIVED
+  APPLIED
+}
+
+enum MealCheckMode {
+  NORMAL
+  READY_MADE
+}
+
+enum MealDifferenceReason {
+  FEWER_MEALS
+  WRONG_KIND
+  ARRIVED_LATE
+  SPOILED_OR_COLD
+  OTHER
+}
+
+enum SpecialSituationReason {
+  SHUTDOWN
+  PANDEMIC
+  TRAVEL
+  STAFF
+  KITCHEN
+  OTHER
+}
+
+enum PacketPortion {
+  FULL
+  HALF_CHILD
+  ANY
+}
+
+enum UnmappedDecision {
+  KITCHEN
+  EXTRA
+}
+
+enum ReturnReasonCategory {
+  QUANTITIES_WRONG
+  OVER_LIMIT_NO_REASON
+  WARD_NOT_REVIEWED
+  WRONG_SUPPLIER
+  OTHER
+}
+
+enum CancelReasonCategory {
+  DUPLICATE_ORDER
+  WRONG_WINDOW
+  SPECIAL_SITUATION_DECLARED
+  OTHER
+}
+
+enum EmailKind {
+  ORDER
+  REPORT
+  ALERT
+  REMINDER
+}
+
+enum EmailStatus {
+  QUEUED
+  SENT
+  FAILED
+}
+
+enum Audience {
+  PATIENT
+  EMPLOYEE
+}
+
+enum VerifyStatus {
+  TRANSCRIBED_VERIFY
+  VERIFIED
+  NEEDS_INPUT
+}
+
+enum Shift {
+  DAY
+  NIGHT
+}
+
+enum EmployeeDietMarkValue {
+  DIET
+  ND
+}
+
+enum ScheduleFrequency {
+  DAILY
+  MONTHLY
+}
+
+// ============================================================
+// ORGANISATION & ACCESS
+// ============================================================
+
+model Hospital {
+  id              String   @id @default(cuid())
+  name            String
+  address         String
+  phone           String?
+  dietOfficeEmail String?
+  logoPath        String?
+  setupCompleted  Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model User {
+  id                 String    @id @default(cuid())
+  username           String    @unique
+  fullName           String
+  designation        String
+  email              String?
+  passwordHash       String
+  mustChangePassword Boolean   @default(false)
+  active             Boolean   @default(true)
+  failedLoginCount   Int       @default(0)
+  lockedUntil        DateTime?
+  lastLoginAt        DateTime?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  roles              UserRole[]
+  wards              UserWard[]
+  sessions           UserSession[]
+  dietEntries        DietEntry[]        @relation("DietCreatedBy")
+  dietExtras         DietExtra[]        @relation("ExtraAuthorisedBy")
+  dietFlags          DietNeededFlag[]   @relation("FlagRaisedBy")
+  movements          PatientMovement[]  @relation("MovementBy")
+  wardConfirmations  WardConfirmation[]
+  ordersSubmitted    Order[]            @relation("OrderSubmittedBy")
+  ordersApproved     Order[]            @relation("OrderApprovedBy")
+  receipts           Receipt[]
+  donationsRecorded  Donation[]         @relation("DonationRecordedBy")
+  donationLinesRecv  DonationLine[]     @relation("DonationLineReceivedBy")
+  mealChecks         WardMealCheck[]
+  situationsDeclared SpecialSituation[] @relation("SituationDeclaredBy")
+  situationsEnded    SpecialSituation[] @relation("SituationEndedBy")
+  unmappedDecisions  UnmappedPatient[]
+  scaleVerifications ScaleVerification[]
+  auditLogs          AuditLog[]
+}
+
+model UserRole {
+  userId String
+  role   Role
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, role])
+}
+
+model UserWard {
+  userId String
+  wardId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  ward   Ward   @relation(fields: [wardId], references: [id], onDelete: Cascade)
+
+  @@id([userId, wardId])
+}
+
+model UserSession {
+  id           String   @id @default(cuid())
+  tokenHash    String   @unique
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt    DateTime
+  lastActiveAt DateTime @default(now())
+  ipAddress    String?
+  userAgent    String?
+  createdAt    DateTime @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model Ward {
+  id       String  @id @default(cuid())
+  code     String  @unique
+  name     String
+  category String  @default("GENERAL")
+  active   Boolean @default(true)
+
+  beds               Bed[]
+  patients           Patient[]
+  userWards          UserWard[]
+  wardConfirmations  WardConfirmation[]
+  snapshotLines      SnapshotLine[]
+  donations          Donation[]
+  dietReminders      DietReminder[]
+  mealChecks         WardMealCheck[]
+  readyMadeLines     ReadyMadeOrderLine[]
+}
+
+model Bed {
+  id     String  @id @default(cuid())
+  wardId String
+  label  String
+  active Boolean @default(true)
+  ward   Ward    @relation(fields: [wardId], references: [id], onDelete: Cascade)
+
+  patients Patient[]
+
+  @@unique([wardId, label])
+}
+
+// ============================================================
+// PATIENTS & DIETS
+// ============================================================
+
+model Patient {
+  id               String            @id @default(cuid())
+  bhtNo            String            @unique
+  fullName         String
+  age              Decimal           @db.Decimal(5, 2)
+  sex              Sex
+  nationality      Nationality       @default(LOCAL)
+  foodsToAvoid     String?
+  wardId           String
+  bedId            String
+  admittedAt       DateTime          @default(now())
+  dischargedAt     DateTime?
+  outcome          DischargeOutcome?
+  outcomeOtherText String?
+  lateAdmission    Boolean           @default(false)
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+
+  ward          Ward              @relation(fields: [wardId], references: [id])
+  bed           Bed               @relation(fields: [bedId], references: [id])
+  movements     PatientMovement[]
+  dietEntries   DietEntry[]
+  dietExtras    DietExtra[]
+  dietFlags     DietNeededFlag[]
+  snapshotLines SnapshotLine[]
+
+  @@index([wardId, dischargedAt])
+  @@index([bedId, dischargedAt])
+}
+
+model PatientMovement {
+  id              String   @id @default(cuid())
+  patientId       String
+  fromWardId      String
+  toWardId        String
+  fromBedId       String
+  toBedId         String
+  reason          String?
+  reasonOtherText String?
+  at              DateTime @default(now())
+  byUserId        String
+
+  patient Patient @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  byUser  User    @relation("MovementBy", fields: [byUserId], references: [id])
+
+  @@index([patientId, at])
+}
+
+model DietType {
+  code         String   @id
+  name         String
+  audience     Audience @default(PATIENT)
+  schedules    String
+  circularPara String
+  portionRule  String
+  locked       Boolean  @default(true)
+
+  dietEntries        DietEntry[]
+  scaleLines         ScaleLine[]
+  scaleVerifications ScaleVerification[]
+  packetTypeDiets    PacketTypeDiet[]
+}
+
+model DietEntry {
+  id              String      @id @default(cuid())
+  patientId       String
+  dietTypeCode    String
+  portion         PortionType @default(FULL)
+  paedMeasure     Int?
+  lunchFromHome   Boolean     @default(false)
+  dinnerFromHome  Boolean     @default(false)
+  allFromHome     Boolean     @default(false)
+  takesMilk       Boolean     @default(true)
+  isTbPatient     Boolean     @default(false)
+  isPregnant      Boolean     @default(false)
+  heProteinItems  Json?
+  specialItems    Json?
+  validFrom       DateTime    @default(now())
+  validTo         DateTime?
+  createdByUserId String
+
+  patient   Patient  @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  dietType  DietType @relation(fields: [dietTypeCode], references: [code])
+  createdBy User     @relation("DietCreatedBy", fields: [createdByUserId], references: [id])
+
+  @@index([patientId, validFrom(sort: Desc)])
+  @@index([patientId, validTo])
+}
+
+model DietExtra {
+  id                 String    @id @default(cuid())
+  patientId          String
+  foodItemId         String?
+  otherItemText      String?
+  qty                Decimal   @db.Decimal(12, 3)
+  unit               String
+  replacesRice       Boolean   @default(false)
+  validFrom          DateTime  @default(now())
+  validTo            DateTime?
+  authorisedByUserId String
+
+  patient      Patient   @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  foodItem     FoodItem? @relation(fields: [foodItemId], references: [id])
+  authorisedBy User      @relation("ExtraAuthorisedBy", fields: [authorisedByUserId], references: [id])
+
+  @@index([patientId, validTo])
+}
+
+model DietNeededFlag {
+  id             String    @id @default(cuid())
+  patientId      String
+  raisedByUserId String
+  raisedAt       DateTime  @default(now())
+  resolvedAt     DateTime?
+
+  patient  Patient @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  raisedBy User    @relation("FlagRaisedBy", fields: [raisedByUserId], references: [id])
+
+  @@index([patientId, resolvedAt])
+}
+
+// ============================================================
+// CIRCULAR MASTER DATA (LOCKED)
+// ============================================================
+
+model FoodGroup {
+  no   String @id
+  name String
+
+  items              FoodItem[]
+  supplierFoodGroups SupplierFoodGroup[]
+}
+
+model FoodItem {
+  id           String  @id @default(cuid())
+  serial       String  @unique
+  groupNo      String
+  name         String
+  baseUnit     String  @default("g")
+  orderUnit    String  @default("kg")
+  orderStep    Decimal @default(0.1) @db.Decimal(12, 3)
+  isMorning    Boolean @default(false)
+  qualityHint  String?
+  note         String?
+  active       Boolean @default(true)
+
+  group            FoodGroup          @relation(fields: [groupNo], references: [no])
+  substitutes      FoodSubstitute[]   @relation("PrimaryFoodItem")
+  substituteOf     FoodSubstitute[]   @relation("SubstituteFoodItem")
+  dietExtras       DietExtra[]
+  spiceLines       SpiceLine[]
+  vegetablePlans   VegetablePlan[]
+  priceListItems   PriceListItem[]
+  monthlyLimits    MonthlyLimit[]
+  orderLines       OrderLine[]
+  receiptSubs      ReceiptLine[]      @relation("ReceiptSubstitute")
+  donationLines    DonationLine[]
+  standbyExtras    StandbyExtraItem[]
+
+  @@index([groupNo])
+}
+
+model FoodSubstitute {
+  id                   String  @id @default(cuid())
+  foodItemId           String
+  substituteName       String
+  substituteFoodItemId String?
+  rank                 Int     @default(1)
+
+  foodItem           FoodItem  @relation("PrimaryFoodItem", fields: [foodItemId], references: [id], onDelete: Cascade)
+  substituteFoodItem FoodItem? @relation("SubstituteFoodItem", fields: [substituteFoodItemId], references: [id])
+
+  @@index([foodItemId])
+}
+
+model ScaleVersion {
+  id            String   @id @default(cuid())
+  label         String   @unique
+  effectiveFrom DateTime @default(now())
+  importedBy    String
+  confirmedBy   String?
+  active        Boolean  @default(true)
+  createdAt     DateTime @default(now())
+
+  scaleLines    ScaleLine[]
+  spiceLines    SpiceLine[]
+  verifications ScaleVerification[]
+  snapshots     Snapshot[]
+}
+
+model ScaleLine {
+  id             String       @id @default(cuid())
+  scaleVersionId String
+  dietTypeCode   String
+  dayKey         String       // V, E, F, MCF, DF, ALL, MON..SUN
+  measure        Int?         // 1-4 for paediatric
+  slot           MealSlot
+  itemRef        String       // serial or generic key (RICE, VEG, GREEN_VEG, PROTEIN, CURRY_PORTION, MILK, FIREWOOD)
+  itemName       String
+  qty            Decimal      @db.Decimal(12, 4)
+  unit           String
+  sourceRef      String
+  verifyStatus   VerifyStatus @default(TRANSCRIBED_VERIFY)
+  note           String?
+
+  scaleVersion ScaleVersion @relation(fields: [scaleVersionId], references: [id], onDelete: Cascade)
+  dietType     DietType     @relation(fields: [dietTypeCode], references: [code])
+
+  @@index([scaleVersionId, dietTypeCode])
+}
+
+model SpiceLine {
+  id              String  @id @default(cuid())
+  scaleVersionId  String
+  foodItemId      String
+  spiceName       String
+  gramsPerPortion Decimal @db.Decimal(10, 3)
+  note            String?
+
+  scaleVersion ScaleVersion @relation(fields: [scaleVersionId], references: [id], onDelete: Cascade)
+  foodItem     FoodItem     @relation(fields: [foodItemId], references: [id])
+
+  @@unique([scaleVersionId, foodItemId])
+}
+
+model ScaleVerification {
+  id             String   @id @default(cuid())
+  scaleVersionId String
+  dietTypeCode   String
+  step           Int      // 1 or 2
+  userId         String
+  at             DateTime @default(now())
+
+  scaleVersion ScaleVersion @relation(fields: [scaleVersionId], references: [id], onDelete: Cascade)
+  dietType     DietType     @relation(fields: [dietTypeCode], references: [code])
+  user         User         @relation(fields: [userId], references: [id])
+
+  @@unique([scaleVersionId, dietTypeCode, step])
+}
+
+// ============================================================
+// PROGRAMME & SETTINGS
+// ============================================================
+
+model WeeklyProgramme {
+  id            String      @id @default(cuid())
+  audience      Audience
+  weekday       Int         // 0=Sunday .. 6=Saturday
+  variant       DietVariant
+  effectiveFrom DateTime    @default(now())
+  setByUserId   String
+  createdAt     DateTime    @default(now())
+
+  @@index([audience, effectiveFrom(sort: Desc)])
+}
+
+model VegetablePlan {
+  id         String  @id @default(cuid())
+  month      String  // YYYY-MM
+  weekday    Int?    // 0-6, null means all weekdays
+  genericKey String  // VEG or GREEN_VEG
+  foodItemId String
+  share      Decimal @db.Decimal(5, 4) // e.g. 0.5000
+
+  foodItem FoodItem @relation(fields: [foodItemId], references: [id])
+
+  @@index([month, genericKey])
+}
+
+model Setting {
+  id              String   @id @default(cuid())
+  key             String
+  value           Json
+  version         Int      @default(1)
+  effectiveFrom   DateTime @default(now())
+  changedByUserId String?
+  source          String?
+  createdAt       DateTime @default(now())
+
+  @@unique([key, version])
+  @@index([key, effectiveFrom(sort: Desc)])
+}
+
+model SmtpConfig {
+  id              String   @id @default(cuid())
+  host            String
+  port            Int      @default(587)
+  secure          Boolean  @default(false)
+  username        String?
+  passwordEnc     String?  // AES-256-GCM encrypted
+  fromAddress     String
+  replyTo         String?
+  lastTestAt      DateTime?
+  lastTestSuccess Boolean  @default(false)
+  updatedAt       DateTime @updatedAt
+}
+
+// ============================================================
+// DAY CONTROL & SNAPSHOTS
+// ============================================================
+
+model Snapshot {
+  id              String      @id @default(cuid())
+  dietDate        String      // YYYY-MM-DD in Asia/Colombo
+  window          OrderWindow
+  variant         DietVariant
+  cutoffAt        DateTime
+  frozenAt        DateTime    @default(now())
+  recovered       Boolean     @default(false)
+  scaleVersionId  String
+  settingsVersion Int         @default(1)
+
+  scaleVersion ScaleVersion   @relation(fields: [scaleVersionId], references: [id])
+  lines        SnapshotLine[]
+  orders       Order[]
+
+  @@unique([dietDate, window])
+}
+
+model SnapshotLine {
+  id           String       @id @default(cuid())
+  snapshotId   String
+  patientId    String
+  wardId       String
+  bedLabel     String
+  bhtNo        String
+  patientName  String
+  dietTypeCode String?      // null = "No diet — not ordered"
+  dietCode     String?      // e.g. V, V/2, V/N, ND, null
+  portion      PortionType?
+  paedMeasure  Int?
+  slots        String[]
+  takesMilk    Boolean      @default(true)
+  isTbPatient  Boolean      @default(false)
+  extras       Json         @default("[]")
+
+  snapshot        Snapshot          @relation(fields: [snapshotId], references: [id], onDelete: Cascade)
+  patient         Patient           @relation(fields: [patientId], references: [id])
+  ward            Ward              @relation(fields: [wardId], references: [id])
+  unmappedEntries UnmappedPatient[]
+
+  @@index([snapshotId, wardId])
+}
+
+model WardConfirmation {
+  id                String            @id @default(cuid())
+  dietDate          String
+  window            OrderWindow
+  wardId            String
+  status            WardConfirmStatus @default(OPEN)
+  confirmedByUserId String?
+  at                DateTime          @default(now())
+  tallyPresent      Int               @default(0)
+  tallyEntries      Int               @default(0)
+  changesSinceCheck Int               @default(0)
+
+  ward        Ward  @relation(fields: [wardId], references: [id])
+  confirmedBy User? @relation(fields: [confirmedByUserId], references: [id])
+
+  @@unique([dietDate, window, wardId])
+}
+
+// ============================================================
+// ORDERS, SUPPLIERS, RECEIVING, SHORTAGES, DONATIONS
+// ============================================================
+
+model Supplier {
+  id               String       @id @default(cuid())
+  code             String       @unique
+  name             String
+  email            String?
+  phone            String
+  orderChannel     OrderChannel @default(EMAIL)
+  backupSupplierId String?
+  active           Boolean      @default(true)
+
+  backupSupplier      Supplier?            @relation("SupplierBackup", fields: [backupSupplierId], references: [id])
+  backupFor           Supplier[]           @relation("SupplierBackup")
+  foodGroups          SupplierFoodGroup[]
+  priceListItems      PriceListItem[]
+  orderLines          OrderLine[]
+  dispatches          OrderDispatch[]
+  standbyArrangements StandbyArrangement[]
+}
+
+model SupplierFoodGroup {
+  supplierId String
+  groupNo    String
+
+  supplier  Supplier  @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  foodGroup FoodGroup @relation(fields: [groupNo], references: [no], onDelete: Cascade)
+
+  @@id([supplierId, groupNo])
+}
+
+model PriceList {
+  id          String   @id @default(cuid())
+  label       String
+  validFrom   DateTime
+  validTo     DateTime
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+
+  items PriceListItem[]
+}
+
+model PriceListItem {
+  id          String  @id @default(cuid())
+  priceListId String
+  supplierId  String
+  foodItemId  String
+  price       Decimal @db.Decimal(12, 2)
+
+  priceList PriceList @relation(fields: [priceListId], references: [id], onDelete: Cascade)
+  supplier  Supplier  @relation(fields: [supplierId], references: [id])
+  foodItem  FoodItem  @relation(fields: [foodItemId], references: [id])
+
+  @@unique([priceListId, supplierId, foodItemId])
+}
+
+model MonthlyLimit {
+  id         String  @id @default(cuid())
+  month      String  // YYYY-MM
+  foodItemId String
+  qty        Decimal @db.Decimal(12, 3)
+
+  foodItem FoodItem @relation(fields: [foodItemId], references: [id])
+
+  @@unique([month, foodItemId])
+  @@index([month, foodItemId])
+}
+
+model Order {
+  id                    String                @id @default(cuid())
+  docNo                 String                @unique
+  type                  OrderType             @default(NORMAL)
+  snapshotId            String?
+  specialSituationId    String?
+  dietDate              String
+  window                OrderWindow
+  deliveryAt            DateTime
+  deliveryPlace         String                @default("Main kitchen stores")
+  status                OrderStatus           @default(DRAFT)
+  submittedByUserId     String?
+  submittedAt           DateTime?
+  approvedByUserId      String?
+  approvedAt            DateTime?
+  returnCategory        ReturnReasonCategory?
+  returnOtherText       String?
+  returnReason          String?
+  cancelCategory        CancelReasonCategory?
+  cancelOtherText       String?
+  cancelledReason       String?
+  createdAt             DateTime              @default(now())
+  updatedAt             DateTime              @updatedAt
+
+  snapshot           Snapshot?            @relation(fields: [snapshotId], references: [id])
+  specialSituation   SpecialSituation?    @relation(fields: [specialSituationId], references: [id])
+  submittedBy        User?                @relation("OrderSubmittedBy", fields: [submittedByUserId], references: [id])
+  approvedBy         User?                @relation("OrderApprovedBy", fields: [approvedByUserId], references: [id])
+  lines              OrderLine[]
+  dispatches         OrderDispatch[]
+  receipts           Receipt[]
+  readyMadeLines     ReadyMadeOrderLine[]
+  readyMadeExtras    ReadyMadeExtraLine[]
+  unmappedPatients   UnmappedPatient[]
+
+  @@index([dietDate, window])
+  @@index([status])
+}
+
+model OrderLine {
+  id                  String       @id @default(cuid())
+  orderId             String
+  foodItemId          String
+  supplierId          String
+  dietsQty            Decimal      @db.Decimal(12, 3)
+  extrasQty           Decimal      @db.Decimal(12, 3) @default(0)
+  grossQty            Decimal      @db.Decimal(12, 3)
+  donationQty         Decimal      @db.Decimal(12, 3) @default(0)
+  cutPct              Decimal      @db.Decimal(5, 2)  @default(0)
+  netQty              Decimal      @db.Decimal(12, 3)
+  orderQty            Decimal      @db.Decimal(12, 3)
+  orderUnit           String
+  unitPrice           Decimal      @db.Decimal(12, 2)
+  isMorningItem       Boolean      @default(false)
+  limitPct            Decimal?     @db.Decimal(7, 2)
+  overLimitReason     String?
+  procurementBoardRef String?
+  channel             OrderChannel @default(EMAIL)
+  calcTrace           Json
+
+  order        Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  foodItem     FoodItem      @relation(fields: [foodItemId], references: [id])
+  supplier     Supplier      @relation(fields: [supplierId], references: [id])
+  receiptLines ReceiptLine[]
+
+  @@index([orderId, supplierId])
+}
+
+model OrderDispatch {
+  id         String         @id @default(cuid())
+  orderId    String
+  supplierId String
+  channel    OrderChannel
+  status     DispatchStatus @default(QUEUED)
+  attempts   Int            @default(0)
+  lastError  String?
+  sentAt     DateTime?
+  phonedBy   String?
+  phoneRef   String?
+  createdAt  DateTime       @default(now())
+  updatedAt  DateTime       @updatedAt
+
+  order    Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  supplier Supplier @relation(fields: [supplierId], references: [id])
+
+  @@unique([orderId, supplierId])
+}
+
+model Receipt {
+  id               String   @id @default(cuid())
+  orderId          String
+  receivedByUserId String
+  at               DateTime @default(now())
+  note             String?
+
+  order      Order         @relation(fields: [orderId], references: [id])
+  receivedBy User          @relation(fields: [receivedByUserId], references: [id])
+  lines      ReceiptLine[]
+}
+
+model ReceiptLine {
+  id                   String        @id @default(cuid())
+  receiptId            String
+  orderLineId          String?
+  packetTypeId         String?
+  orderedQty           Decimal       @db.Decimal(12, 3)
+  receivedQty          Decimal       @db.Decimal(12, 3)
+  status               ReceiptStatus
+  substituteFoodItemId String?
+  substitutePrice      Decimal?      @db.Decimal(12, 2)
+  note                 String?
+
+  receipt            Receipt        @relation(fields: [receiptId], references: [id], onDelete: Cascade)
+  orderLine          OrderLine?     @relation(fields: [orderLineId], references: [id])
+  packetType         PacketType?    @relation(fields: [packetTypeId], references: [id])
+  substituteFoodItem FoodItem?      @relation("ReceiptSubstitute", fields: [substituteFoodItemId], references: [id])
+  shortage           ShortageEntry?
+}
+
+model ShortageEntry {
+  id               String         @id @default(cuid())
+  receiptLineId    String         @unique
+  shortQty         Decimal        @db.Decimal(12, 3)
+  reason           ShortageReason
+  reasonOtherText  String?
+  laterSuppliedQty Decimal?       @db.Decimal(12, 3)
+  laterAt          DateTime?
+  createdAt        DateTime       @default(now())
+
+  receiptLine ReceiptLine @relation(fields: [receiptLineId], references: [id], onDelete: Cascade)
+}
+
+model Donation {
+  id               String         @id @default(cuid())
+  date             String         // YYYY-MM-DD
+  donor            String
+  recordedByUserId String
+  headApproved     Boolean        @default(false)
+  wardId           String?
+  status           DonationStatus @default(RECORDED)
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  recordedBy User           @relation("DonationRecordedBy", fields: [recordedByUserId], references: [id])
+  ward       Ward?          @relation(fields: [wardId], references: [id])
+  lines      DonationLine[]
+}
+
+model DonationLine {
+  id               String    @id @default(cuid())
+  donationId       String
+  foodItemId       String?
+  otherItemText    String?
+  qty              Decimal   @db.Decimal(12, 3)
+  unit             String
+  receivedQty      Decimal?  @db.Decimal(12, 3)
+  receivedByUserId String?
+  receivedAt       DateTime?
+  note             String?
+  appliedOrderId   String?
+
+  donation   Donation  @relation(fields: [donationId], references: [id], onDelete: Cascade)
+  foodItem   FoodItem? @relation(fields: [foodItemId], references: [id])
+  receivedBy User?     @relation("DonationLineReceivedBy", fields: [receivedByUserId], references: [id])
+}
+
+// ============================================================
+// REMINDERS, WARD MEAL CHECK, SPECIAL SITUATIONS (v1.1)
+// ============================================================
+
+model DietReminder {
+  id               String      @id @default(cuid())
+  dietDate         String
+  window           OrderWindow
+  wardId           String
+  sentAt           DateTime    @default(now())
+  recipientUserIds String[]
+  missingEmailMOs  String[]    @default([])
+  emailStatus      EmailStatus @default(SENT)
+  beds             Json        // [{patientId, bedLabel, bhtNo, outcome: PENDING|DIET_ENTERED|NOT_ORDERED}]
+
+  ward Ward @relation(fields: [wardId], references: [id])
+
+  @@unique([dietDate, window, wardId])
+}
+
+model WardMealCheck {
+  id              String                @id @default(cuid())
+  dietDate        String
+  window          OrderWindow
+  wardId          String
+  mealSlot        MealSlot
+  mode            MealCheckMode         @default(NORMAL)
+  checkedByUserId String
+  receivedAt      DateTime              @default(now())
+  allAsOrdered    Boolean               @default(true)
+  late            Boolean               @default(false)
+  reason          MealDifferenceReason?
+  reasonOtherText String?
+  note            String?
+  supersedesId    String?
+  createdAt       DateTime              @default(now())
+
+  ward      Ward                @relation(fields: [wardId], references: [id])
+  checkedBy User                @relation(fields: [checkedByUserId], references: [id])
+  lines     WardMealCheckLine[]
+
+  @@index([dietDate, wardId, mealSlot])
+}
+
+model WardMealCheckLine {
+  id          String  @id @default(cuid())
+  checkId     String
+  lineKey     String
+  expectedQty Int
+  receivedQty Int
+  wrongKind   Boolean @default(false)
+  note        String?
+
+  check WardMealCheck @relation(fields: [checkId], references: [id], onDelete: Cascade)
+}
+
+model StandbyArrangement {
+  id                  String   @id @default(cuid())
+  vendorSupplierId    String
+  contractRef         String
+  validFrom           DateTime
+  validTo             DateTime
+  leadTimeHours       Int      @default(6)
+  deliveryPlace       String   @default("Main kitchen")
+  backupArrangementId String?
+  active              Boolean  @default(true)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  vendorSupplier Supplier           @relation(fields: [vendorSupplierId], references: [id])
+  packetTypes    PacketType[]
+  extraItems     StandbyExtraItem[]
+  situations     SpecialSituation[]
+}
+
+model PacketType {
+  id            String        @id @default(cuid())
+  arrangementId String
+  code          String
+  name          String
+  mealSlots     String[]      // MORNING_MEAL, LUNCH, DINNER
+  portion       PacketPortion @default(FULL)
+  price         Decimal       @db.Decimal(12, 2)
+
+  arrangement    StandbyArrangement   @relation(fields: [arrangementId], references: [id], onDelete: Cascade)
+  diets          PacketTypeDiet[]
+  readyMadeLines ReadyMadeOrderLine[]
+  receiptLines   ReceiptLine[]
+}
+
+model PacketTypeDiet {
+  packetTypeId String
+  dietTypeCode String
+
+  packetType PacketType @relation(fields: [packetTypeId], references: [id], onDelete: Cascade)
+  dietType   DietType   @relation(fields: [dietTypeCode], references: [code])
+
+  @@id([packetTypeId, dietTypeCode])
+}
+
+model StandbyExtraItem {
+  id            String  @id @default(cuid())
+  arrangementId String
+  name          String
+  foodItemId    String?
+  unit          String
+  price         Decimal @db.Decimal(12, 2)
+  notInPackets  Boolean @default(true)
+
+  arrangement     StandbyArrangement   @relation(fields: [arrangementId], references: [id], onDelete: Cascade)
+  foodItem        FoodItem?            @relation(fields: [foodItemId], references: [id])
+  readyMadeExtras ReadyMadeExtraLine[]
+}
+
+model SpecialSituation {
+  id               String                 @id @default(cuid())
+  reason           SpecialSituationReason
+  reasonText       String?
+  startsAt         DateTime
+  endsAt           DateTime
+  mealSlots        String[]               // DINNER, MORNING_MEAL, LUNCH
+  wardIds          String[]               // empty = all wards
+  arrangementId    String
+  declaredByUserId String
+  endedAt          DateTime?
+  endedByUserId    String?
+  createdAt        DateTime               @default(now())
+
+  arrangement StandbyArrangement @relation(fields: [arrangementId], references: [id])
+  declaredBy  User               @relation("SituationDeclaredBy", fields: [declaredByUserId], references: [id])
+  endedBy     User?              @relation("SituationEndedBy", fields: [endedByUserId], references: [id])
+  orders      Order[]
+}
+
+model ReadyMadeOrderLine {
+  id           String   @id @default(cuid())
+  orderId      String
+  mealSlot     MealSlot
+  wardId       String
+  packetTypeId String
+  qty          Int
+  unitPrice    Decimal  @db.Decimal(12, 2)
+
+  order      Order      @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  ward       Ward       @relation(fields: [wardId], references: [id])
+  packetType PacketType @relation(fields: [packetTypeId], references: [id])
+
+  @@index([orderId, mealSlot])
+}
+
+model ReadyMadeExtraLine {
+  id                 String  @id @default(cuid())
+  orderId            String
+  standbyExtraItemId String
+  qty                Int
+  unitPrice          Decimal @db.Decimal(12, 2)
+
+  order            Order            @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  standbyExtraItem StandbyExtraItem @relation(fields: [standbyExtraItemId], references: [id])
+}
+
+model UnmappedPatient {
+  id              String            @id @default(cuid())
+  orderId         String
+  snapshotLineId  String
+  decision        UnmappedDecision?
+  decidedByUserId String?
+  decidedAt       DateTime?
+
+  order        Order        @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  snapshotLine SnapshotLine @relation(fields: [snapshotLineId], references: [id])
+  decidedBy    User?        @relation(fields: [decidedByUserId], references: [id])
+
+  @@unique([orderId, snapshotLineId])
+}
+
+// ============================================================
+// MINOR EMPLOYEES (P2)
+// ============================================================
+
+model Employee {
+  id          String  @id @default(cuid())
+  salaryNo    String  @unique
+  fullName    String
+  designation String
+  unit        String
+  active      Boolean @default(true)
+
+  applications EmployeeApplication[]
+  dietMarks    EmployeeDietMark[]
+}
+
+model EmployeeApplication {
+  id         String    @id @default(cuid())
+  employeeId String
+  approvedAt DateTime
+  activeFrom DateTime
+  activeTo   DateTime?
+
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+}
+
+model EmployeeDietMark {
+  id         String                @id @default(cuid())
+  employeeId String
+  date       String
+  shift      Shift
+  mark       EmployeeDietMarkValue
+  byUserId   String
+  createdAt  DateTime              @default(now())
+
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@unique([employeeId, date, shift])
+}
+
+// ============================================================
+// COMMUNICATION, SCHEDULES, AUDIT, WORKER HEALTH
+// ============================================================
+
+model Contact {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  roleLabel String?
+  internal  Boolean  @default(true)
+  active    Boolean  @default(true)
+
+  groups ContactGroupMember[]
+}
+
+model ContactGroup {
+  id          String @id @default(cuid())
+  name        String @unique
+  description String?
+
+  members ContactGroupMember[]
+}
+
+model ContactGroupMember {
+  groupId   String
+  contactId String
+
+  group   ContactGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  contact Contact      @relation(fields: [contactId], references: [id], onDelete: Cascade)
+
+  @@id([groupId, contactId])
+}
+
+model ReportSchedule {
+  id          String            @id @default(cuid())
+  reportKey   String
+  label       String
+  frequency   ScheduleFrequency
+  time        String            // HH:mm Asia/Colombo
+  dayOfMonth  Int?
+  format      String            @default("pdf")
+  recipients  Json              // { groupIds: [], contactIds: [], extraEmails: [] }
+  active      Boolean           @default(true)
+  lastRunAt   DateTime?
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+}
+
+model EmailLog {
+  id          String      @id @default(cuid())
+  refNo       String      @unique
+  emailCode   String      // E-01 .. E-13
+  kind        EmailKind
+  to          String[]
+  cc          String[]    @default([])
+  subject     String
+  attachments Json        @default("[]")
+  status      EmailStatus @default(QUEUED)
+  attempts    Int         @default(0)
+  error       String?
+  relatedId   String?
+  retryOfId   String?
+  sentAt      DateTime?
+  createdAt   DateTime    @default(now())
+
+  @@index([status, createdAt])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  at        DateTime @default(now())
+  userId    String?
+  action    String
+  entity    String
+  entityId  String
+  before    Json?
+  after     Json?
+  ip        String?
+  requestId String?
+
+  user User? @relation(fields: [userId], references: [id])
+
+  @@index([entity, entityId])
+  @@index([at])
+}
+
+model WorkerHeartbeat {
+  id        String   @id // e.g. "main-worker"
+  lastSeen  DateTime @default(now())
+  meta      Json?
+}

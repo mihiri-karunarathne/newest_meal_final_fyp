@@ -1,0 +1,21 @@
+item,serial_ref,qty_per_patient_day,unit,schedule_column,slot_rule,applies_to_variant,note
+Rice,4031/4032/4033/4034,250,g,Day/Night (*),morning 75; lunch 100; dinner 75,ALL,Sch. 2 note: Morning 75 g / Day 100 g / Night 75 g
+Fresh fish,Ceylon Fisheries,60,g,Day,lunch,F,
+Meat / canned fish (column "Beef"),3004 / 6005,60,g,Day,lunch,MCF,Beef not essential; give food with equivalent nutrients (Circ. para 5.1.1)
+Dry fish,Ceylon Fisheries,45,g,Day,lunch,DF,
+Egg (45 g),3001,1,each,Day/Night,lunch (Circ. para 14.3),E,
+Green vegetable,group 01 leaves,120,g,Day/Night,split lunch/dinner,ALL,
+Vegetable,group 01,180,g,Day/Night,split lunch/dinner,ALL,
+"[NEEDS INPUT] ""Corn piece"" (scan unclear)",,30,g,Night,dinner,ALL,Column reads "Corn Piece" or "Com Piece"; confirm item
+Milk,6041,200,ml,Mor/Eve,morning tea & evening tea,ALL,Overridden by Circ. para 17.1: 224 ml (28 g) veg days / 200 ml (25 g) other days
+Tea leaves,4029,5,g,Mor/Eve,morning tea & evening tea,ALL,
+Sugar,4026,15,g,Mor/Eve,morning tea & evening tea,ALL,
+Lime,1032,0.25,each,Day/Night,split lunch/dinner,ALL,
+Coconut (850 g),4045,0.2,each,Day/Night,split lunch/dinner,ALL,
+Coconut oil,4044,7,g,Day/Night,split lunch/dinner,ALL,
+Raw chillies,1033,2,pods,Day/Night,split lunch/dinner,ALL,
+Salt,4030,5,g,Day/Night,split lunch/dinner,ALL,Circular spells "Sault"
+Curry stuff (spice portion),Sch. 3,1,portion,Day/Night,split lunch/dinner,ALL,Grams per portion in spices_schedule3.csv
+Ripe bananas,2004/2006,1,each,Day/Night,lunch (ASSUMPTION A-03),ALL,
+Firewood,,1,kg,Day/Night,split lunch/dinner,ALL,Fuel; not in Sch. 1
+Bread (substitute for rice),5001,125,g,—,morning,MO recommendation only,Sch. 2 note

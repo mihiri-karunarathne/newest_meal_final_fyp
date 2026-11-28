@@ -1,0 +1,32 @@
+name: dietdesk-dev
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: dietdesk-db-dev
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: dietdesk
+      POSTGRES_PASSWORD: dietdesk_dev_pass
+      POSTGRES_DB: dietdesk
+      TZ: Asia/Colombo
+    ports:
+      - "5439:5432"
+    volumes:
+      - dietdesk_pgdata_dev:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dietdesk -d dietdesk"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: dietdesk-mailpit-dev
+    restart: unless-stopped
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+
+volumes:
+  dietdesk_pgdata_dev:

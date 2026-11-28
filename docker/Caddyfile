@@ -1,0 +1,13 @@
+{
+  auto_https disable_redirects
+}
+
+:80 {
+  reverse_proxy app:3000
+}
+
+# For production intranet HTTPS, replace :80 with your hospital DNS name, e.g.:
+# dietdesk.hospital.local {
+#   tls internal
+#   reverse_proxy app:3000
+# }

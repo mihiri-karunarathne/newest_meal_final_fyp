@@ -1,0 +1,15 @@
+serial_no,diet_no_as_printed,spice,grams_per_portion,note
+1,1035,Rampe,0.4,
+2,1036,Curry leaf,0.4,
+3,1038,Ginger,0.2,
+4,4006,Pepper,0.4,Sch. 1 4006 = pepper powder
+5,4007,Turmeric,0.8,Sch. 1 4007 = saffron powder
+6,4008,Dry chillies,4,
+7,4009,Tamarind,2,
+8,4010,Fenugreek,0.2,
+9,4011,Cinnamon,0.2,
+10,4012,Coriander,2,
+11,4013,Cumin,2,
+12,4017,Goraka,1.5,
+13,1018,Garlic,2,Printed 1018 but garlic is 4018 in Sch. 1; use 4018
+14,4020,Red onions,8,

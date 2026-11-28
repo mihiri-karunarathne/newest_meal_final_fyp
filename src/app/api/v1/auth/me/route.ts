@@ -1,0 +1,30 @@
+import { NextResponse } from 'next/server';
+import { getSessionUser } from '@/server/auth/session';
+import { prisma } from '@/server/db';
+import { getActiveSpecialSituation } from '@/server/services/day-order.service';
+
+export async function GET() {
+  const user = await getSessionUser();
+  if (!user) {
+    return NextResponse.json({ user: null }, { status: 401 });
+  }
+  const [hospital, activeSituation] = await Promise.all([
+    prisma.hospital.findFirst(),
+    getActiveSpecialSituation(),
+  ]);
+  return NextResponse.json({
+    user,
+    hospital: hospital ?? { name: 'Base Hospital', address: '' },
+    activeSituation: activeSituation
+      ? {
+          id: activeSituation.id,
+          reason: activeSituation.reason,
+          reasonText: activeSituation.reasonText,
+          startsAt: activeSituation.startsAt,
+          endsAt: activeSituation.endsAt,
+          mealSlots: activeSituation.mealSlots,
+          vendorName: activeSituation.arrangement.vendorSupplier.name,
+        }
+      : null,
+  });
+}

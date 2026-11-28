@@ -1,0 +1,13 @@
+code,name,for,schedules,circular_para,portion_rule
+NF,Normal full diet,Patients,2;3,4(a)i; 5.1,factor 1
+NH,Normal half diet,Patients,2;3 (half),4(a)ii; 5.2,factor 0.5
+PD,Paediatric diet,Patients,4,4(a)iii; 5.3,measure by age band
+LT,Long-term patients' diet (TB / leprosy / cancer / mental / burns / rehabilitation),Patients,5;6;7,4(a)iv; 5.4,weekly programme
+HP,High protein diet,Patients,8;9 (see BR-2.3),4(a)v; 5.5,weekly programme
+DB,Diabetic patients' diet,Patients,10;11,4(a)vi; 5.6,weekly programme + rules
+KD,Kidney patients' diet,Patients,12,4(a)vii; 5.7,weekly programme
+HE,High protein / high energy diet,Patients,13 (see BR-2.3),4(a)viii; 5.8,normal + 2 protein items
+LQ,Liquid diet (clear),Patients,14,4(a)ix; 5.9,fixed list; max 3 days
+PY,Paying patients' diet,Patients,—,4(a)x; 5.10,cost limit per day
+SP,Special diet (on medical advice),Patients,—,4(a)xi; 5.11,itemised by MO
+EM,Minor employees' diet,Employees,15,4(b)i; 6,half diet scale

@@ -1,0 +1,41 @@
+key,value,source
+timezone,Asia/Colombo,
+diet_day_start,12:00,Circ. para 2
+tally_time,11:00,Circ. para 8.1.4
+order_mode,TWO_ORDERS,Thesis §4.5.1 (alternative ONE_ORDER)
+window_A_cutoff,12:00,Thesis §4.5.1
+window_A_slots,evening_tea;dinner;morning_tea;morning_meal,BR-1.3
+window_A_delivery,14:00,Circ. para 11.8
+window_B_cutoff,07:00,Thesis §4.5.1
+window_B_slots,lunch,BR-1.3
+window_B_delivery,08:00,Circ. para 11.8
+meal_time_evening_tea,14:30,Circ. para 14.3
+meal_time_dinner,17:30,Circ. para 14.3
+meal_time_morning_tea,06:30,Circ. para 14.3
+meal_time_lunch,11:30,Circ. para 14.3
+kitchen_prep_done_by,17:00,Circ. para 13.3
+distribution_chart_by,14:00,Circ. para 13.1
+milk_veg_day_ml,224,Circ. para 17.1
+milk_veg_day_powder_g,28,Circ. para 17.1
+milk_other_day_ml,200,Circ. para 17.1
+milk_other_day_powder_g,25,Circ. para 17.1
+liquid_diet_max_days,3,Sch. 14
+paying_limit_srilankan_rs_per_day,500.00,Circ. para 5.10.1
+paying_limit_foreigner_rs_per_day,1000.00,Circ. para 5.10.1
+minor_employee_recovery_rs_per_month,10.00,Circ. para 6.3
+monthly_limit_warn_pct,90,BR-6.2
+wastage_cut_pct_default,0,Circ. para 10.5
+contractor_bill_due_day,5,Circ. para 18.1
+session_hours,8,Thesis NFR2
+idle_lock_minutes,15,04_USER_ROLES
+email_retry_minutes,1;5;15,BR exception table
+diet_reminder_minutes,15,v1.1 owner request
+meal_late_after_minutes,30,v1.1 BR-12.3
+meal_check_due_hours,2,v1.1 BR-12.5
+standby_contract_warn_days,30,v1.1 ops
+diet_office_email,[NEEDS INPUT],v1.3 13A Reply-To and footer
+diet_office_phone,[NEEDS INPUT],v1.3 13A footer
+fallback_pack_time,06:00,v1.3 E-03
+daily_summary_time,13:00,v1.3 E-08
+monthly_reports_day_time,1 08:00,v1.3 E-09
+email_max_attachment_mb,10,v1.3 13A

@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DietDesk — UI prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: light;
+  --bg:#F3F6F4; --surface:#FFFFFF; --sunken:#E9EFEB; --line:#D3DCD6;
+  --text:#14302A; --muted:#55706A;
+  --primary:#1F6B57; --primary-ink:#FFFFFF; --primary-soft:#DCEDE6;
+  --turmeric:#C98F0A; --turmeric-soft:#FBF0D3;
+  --alert:#B3261E; --alert-soft:#F9E1DE;
+  --ok:#2E7D4F; --ok-soft:#DDF0E3;
+  --radius-s:6px; --radius-m:10px; --radius-l:16px;
+  --font:"Atkinson Hyperlegible", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme: dark;
+    --bg:#0E1916; --surface:#15231F; --sunken:#1B2C27; --line:#2B403A;
+    --text:#E4EEEA; --muted:#9DB5AE;
+    --primary:#5FBF9F; --primary-ink:#0E1916; --primary-soft:#1D3A31;
+    --turmeric:#E8B84A; --turmeric-soft:#3A2F14;
+    --alert:#F08A80; --alert-soft:#3D1F1C;
+    --ok:#7FD39F; --ok-soft:#1C3527;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --bg:#0E1916; --surface:#15231F; --sunken:#1B2C27; --line:#2B403A;
+  --text:#E4EEEA; --muted:#9DB5AE;
+  --primary:#5FBF9F; --primary-ink:#0E1916; --primary-soft:#1D3A31;
+  --turmeric:#E8B84A; --turmeric-soft:#3A2F14;
+  --alert:#F08A80; --alert-soft:#3D1F1C;
+  --ok:#7FD39F; --ok-soft:#1C3527;
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html{height:100%; scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0; min-height:100%; background:var(--bg); color:var(--text); font-family:var(--font); font-size:17px; line-height:1.5;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px)}
+button,input,select,textarea{font:inherit; color:inherit}
+:focus-visible{outline:3px solid var(--turmeric); outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+
+/* top bar */
+.top{display:flex; align-items:center; gap:16px; padding:12px 20px; background:var(--surface); border-bottom:1px solid var(--line); position:sticky; top:0; z-index:20}
+.brand{font-weight:700; font-size:20px; color:var(--primary); letter-spacing:-.01em}
+.brand small{display:block; font-weight:400; font-size:13px; color:var(--muted); letter-spacing:0}
+.top .spacer{flex:1}
+.proto{display:flex; align-items:center; gap:8px; font-size:14px; color:var(--muted); background:var(--sunken); padding:6px 10px; border-radius:var(--radius-m)}
+.proto select{border:1px solid var(--line); background:var(--surface); border-radius:var(--radius-s); padding:6px 8px}
+.who{font-size:14px; text-align:right; color:var(--muted)}
+.who b{color:var(--text); display:block}
+
+.shell{display:grid; grid-template-columns:220px 1fr; min-height:calc(100vh - 66px)}
+nav.side{background:var(--surface); border-right:1px solid var(--line); padding:16px 10px}
+nav.side button{display:flex; width:100%; align-items:center; gap:10px; text-align:left; border:0; background:none; padding:12px 14px; border-radius:var(--radius-m); font-size:16px; cursor:pointer; color:var(--text); min-height:48px}
+nav.side button:hover{background:var(--sunken)}
+nav.side button[aria-current="page"]{background:var(--primary-soft); color:var(--primary); font-weight:700}
+nav.side .badge{margin-left:auto}
+main:focus{outline:none}
+main{padding:24px clamp(16px,3vw,40px) 80px; max-width:1180px; width:100%}
+
+h1{font-size:28px; line-height:1.2; margin:0 0 4px; letter-spacing:-.015em}
+h2{font-size:20px; margin:32px 0 12px}
+.sub{color:var(--muted); margin:0 0 20px}
+
+/* the day strip: the signature element */
+.daystrip{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-l); padding:18px 20px 14px; margin-bottom:24px}
+.daystrip-head{display:flex; justify-content:space-between; align-items:baseline; gap:12px; flex-wrap:wrap}
+.daystrip-head .lbl{color:var(--muted); font-size:15px}
+.track{position:relative; height:96px; margin-top:12px}
+.track .rail{position:absolute; left:0; right:0; top:30px; height:8px; border-radius:4px; background:var(--sunken)}
+.track .done{position:absolute; left:0; top:30px; height:8px; border-radius:4px; background:var(--primary)}
+.ev{position:absolute; top:0; transform:translateX(-50%); text-align:center; font-size:13px; line-height:1.25; color:var(--muted); width:74px}
+.ev .t{font-weight:700; color:var(--text)}
+.ev .dot{width:14px; height:14px; border-radius:50%; background:var(--surface); border:3px solid var(--primary); margin:7px auto 6px}
+.ev.cut .dot{border-color:var(--turmeric); width:18px; height:18px; margin-top:5px}
+.ev.past .dot{background:var(--primary)}
+.now{position:absolute; top:22px; width:2px; height:26px; background:var(--alert)}
+.now span{position:absolute; top:58px; left:50%; transform:translateX(-50%); font-size:12px; font-weight:700; color:var(--alert); white-space:nowrap}
+
+/* the one number */
+.lead{display:flex; gap:20px; align-items:center; background:var(--turmeric-soft); border-radius:var(--radius-l); padding:18px 22px; margin-bottom:24px}
+.lead .big{font-size:52px; font-weight:700; line-height:1; color:var(--text)}
+.lead p{margin:0; font-size:18px}
+.lead.okay{background:var(--ok-soft)}
+.lead .act{margin-left:auto}
+
+.btn{display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:44px; padding:10px 18px; border-radius:var(--radius-m); border:1px solid var(--line); background:var(--surface); cursor:pointer; font-weight:700; font-size:16px}
+.btn:hover{background:var(--sunken)}
+.btn.primary{background:var(--primary); color:var(--primary-ink); border-color:var(--primary)}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn.danger{color:var(--alert); border-color:var(--alert)}
+.btn.small{min-height:36px; padding:6px 12px; font-size:15px}
+.btn[disabled]{opacity:.45; cursor:not-allowed}
+.link{background:none; border:0; color:var(--primary); text-decoration:underline; cursor:pointer; padding:0; font-size:15px}
+
+.badge{display:inline-block; font-size:13px; font-weight:700; padding:2px 9px; border-radius:999px; background:var(--sunken); color:var(--muted)}
+.badge.warn{background:var(--turmeric-soft); color:#7A5600}
+:root[data-theme="dark"] .badge.warn{color:var(--turmeric)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .badge.warn{color:var(--turmeric)}}
+.badge.bad{background:var(--alert-soft); color:var(--alert)}
+.badge.good{background:var(--ok-soft); color:var(--ok)}
+
+/* list rows */
+.rows{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-l); overflow:hidden}
+.row{display:flex; align-items:center; gap:16px; padding:14px 18px; border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row .main{flex:1; min-width:0}
+.row .main b{display:block}
+.row .main span{color:var(--muted); font-size:15px}
+
+/* bed board */
+.beds{display:grid; grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); gap:12px}
+.bed{text-align:left; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-m); padding:12px 14px; cursor:pointer; min-height:104px; display:flex; flex-direction:column; gap:4px}
+.bed:hover{border-color:var(--primary)}
+.bed .bn{font-size:13px; color:var(--muted)}
+.bed .pn{font-weight:700}
+.bed .code{margin-top:auto; font-size:22px; font-weight:700; color:var(--primary)}
+.bed .code small{font-size:14px; font-weight:400; color:var(--muted); margin-left:6px}
+.bed.need{border:2px solid var(--alert); background:var(--alert-soft)}
+.bed.need .code{color:var(--alert); font-size:16px}
+.toolbar{display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:16px}
+
+/* sheet */
+.scrim{position:fixed; inset:0; background:rgba(10,20,17,.45); z-index:40; display:none}
+.sheet{position:fixed; top:0; right:0; bottom:0; width:min(560px,100%); background:var(--surface); z-index:41; transform:translateX(100%); transition:transform .22s ease; display:flex; flex-direction:column; padding-top:env(safe-area-inset-top,0px)}
+.sheet.open{transform:none}
+.sheet header{padding:20px 24px 12px; border-bottom:1px solid var(--line)}
+.sheet .body{padding:18px 24px; overflow:auto; flex:1}
+.sheet footer{padding:14px 24px calc(14px + env(safe-area-inset-bottom,0px)); border-top:1px solid var(--line); display:flex; gap:10px; align-items:center}
+.tiles{display:grid; grid-template-columns:repeat(2,1fr); gap:10px}
+.tile{border:1px solid var(--line); background:var(--surface); border-radius:var(--radius-m); padding:12px; text-align:left; cursor:pointer; min-height:64px}
+.tile b{display:block}
+.tile span{font-size:14px; color:var(--muted)}
+.tile[aria-pressed="true"]{border:2px solid var(--primary); background:var(--primary-soft)}
+.seg{display:inline-flex; border:1px solid var(--line); border-radius:var(--radius-m); overflow:hidden}
+.seg button{border:0; background:var(--surface); padding:10px 18px; cursor:pointer; min-height:44px}
+.seg button[aria-pressed="true"]{background:var(--primary); color:var(--primary-ink); font-weight:700}
+.switch{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 0; border-top:1px solid var(--line)}
+.switch input{width:48px; height:28px; accent-color:var(--primary)}
+.codebox{font-size:30px; font-weight:700; color:var(--primary)}
+.field{display:flex; flex-direction:column; gap:6px; margin-bottom:14px}
+.field label{font-weight:700; font-size:15px}
+.field input,.field select,.field textarea{border:1px solid var(--line); background:var(--surface); border-radius:var(--radius-s); padding:10px 12px; min-height:44px}
+.grid2{display:grid; grid-template-columns:1fr 1fr; gap:0 16px}
+
+/* tables */
+.tbl{width:100%; border-collapse:collapse; background:var(--surface)}
+.tbl th,.tbl td{padding:10px 14px; border-top:1px solid var(--line); text-align:left; vertical-align:middle}
+.tbl th{font-size:14px; color:var(--muted); font-weight:700; border-top:0; background:var(--sunken)}
+.tbl td.r,.tbl th.r{text-align:right}
+.tblwrap{overflow-x:auto; border:1px solid var(--line); border-radius:var(--radius-l)}
+.supplier{margin-bottom:16px}
+details.supplier > summary{list-style:none; cursor:pointer; display:flex; align-items:center; gap:12px; padding:14px 18px; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-l)}
+details.supplier[open] > summary{border-radius:var(--radius-l) var(--radius-l) 0 0}
+details.supplier > summary::-webkit-details-marker{display:none}
+details.supplier > summary b{flex:1}
+details.supplier .tblwrap{border-top:0; border-radius:0 0 var(--radius-l) var(--radius-l)}
+tr.flag td{background:var(--turmeric-soft)}
+tr.over td{background:var(--alert-soft)}
+.qty-in{width:96px; border:1px solid var(--line); border-radius:var(--radius-s); padding:8px; text-align:right; background:var(--surface)}
+
+/* approval card */
+.panel{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-l); padding:22px}
+.facts{display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:20px; margin:16px 0 22px}
+.facts div span{display:block; color:var(--muted); font-size:15px}
+.facts div b{font-size:26px}
+.bar{height:10px; background:var(--sunken); border-radius:5px; overflow:hidden; margin-top:6px}
+.bar i{display:block; height:100%; background:var(--primary)}
+
+/* modal */
+dialog{border:0; border-radius:var(--radius-l); padding:0; width:min(680px,94vw); background:var(--surface); color:var(--text)}
+dialog::backdrop{background:rgba(10,20,17,.5)}
+dialog header{padding:20px 24px 8px}
+dialog .body{padding:8px 24px 16px; max-height:65vh; overflow:auto}
+dialog footer{padding:14px 24px 20px; display:flex; gap:10px; justify-content:flex-end}
+.chips{display:flex; flex-wrap:wrap; gap:8px}
+.chip{border:1px solid var(--line); border-radius:999px; padding:6px 12px; background:var(--surface); cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--primary-soft); border-color:var(--primary); color:var(--primary); font-weight:700}
+.formula{background:var(--sunken); border-radius:var(--radius-m); padding:12px 14px; margin:10px 0; font-size:15px}
+
+.toast{position:fixed; left:50%; bottom:calc(24px + env(safe-area-inset-bottom,0px)); transform:translateX(-50%); background:var(--text); color:var(--bg); padding:12px 20px; border-radius:var(--radius-m); font-weight:700; z-index:60; display:none; max-width:90vw}
+.note{font-size:14px; color:var(--muted)}
+.steps{counter-reset:s; list-style:none; padding:0; margin:0}
+.steps li{counter-increment:s; display:flex; gap:14px; align-items:center; padding:14px 18px; border-top:1px solid var(--line); background:var(--surface)}
+.steps li:first-child{border-top:0}
+.steps li::before{content:counter(s); width:30px; height:30px; border-radius:50%; display:grid; place-items:center; font-weight:700; background:var(--sunken); flex:none}
+.steps li.done::before{content:"✓"; background:var(--ok-soft); color:var(--ok)}
+.steps li .main{flex:1}
+
+.sitbanner{background:var(--turmeric-soft); border-left:4px solid var(--turmeric); padding:10px 20px; font-size:15px}
+.sitbanner b{margin-right:6px}
+.mobanner{display:flex; gap:12px; align-items:center; flex-wrap:wrap; background:var(--alert-soft); border-radius:var(--radius-m); padding:12px 16px; margin-bottom:16px}
+.mobanner p{margin:0; flex:1}
+tr.ok td{background:var(--ok-soft)}
+tr.bad td{background:var(--alert-soft)}
+.mailprev{border:1px solid var(--line); border-radius:var(--radius-m); padding:16px; background:var(--bg)}
+.mailprev .hdr{font-size:14px; color:var(--muted); border-bottom:1px solid var(--line); padding-bottom:8px; margin-bottom:12px}
+.tabs{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px}
+.cbgrid{display:flex; flex-wrap:wrap; gap:8px 20px}
+.cbgrid label{display:flex; gap:8px; align-items:center; min-height:44px}
+.cbgrid input{width:20px; height:20px; accent-color:var(--primary)}
+@media (max-width:860px){
+  .shell{grid-template-columns:1fr}
+  nav.side{display:flex; overflow-x:auto; padding:8px; border-right:0; border-bottom:1px solid var(--line); position:sticky; top:66px; z-index:15}
+  nav.side button{width:auto; white-space:nowrap}
+  .tiles{grid-template-columns:1fr}
+  .grid2{grid-template-columns:1fr}
+  .lead{flex-wrap:wrap}
+  .lead .act{margin-left:0}
+  .who{display:none}
+}
+@media (max-width:600px){
+  .track{height:auto; display:flex; flex-wrap:wrap; gap:8px}
+  .track .rail,.track .done,.now{display:none}
+  .ev{position:static; transform:none !important; width:auto; display:flex; gap:6px; align-items:center; background:var(--sunken); padding:4px 10px; border-radius:999px}
+  .ev .dot{margin:0 !important; width:10px; height:10px}
+  .ev.past{opacity:.6}
+  .row{flex-wrap:wrap}
+  .lead .big{font-size:40px}
+}
+@media (prefers-reduced-motion: reduce){ .sheet{transition:none} }
+@media print{ .top,nav.side,.toolbar,.btn{display:none !important} .shell{display:block} }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">DietDesk<small>Base Hospital (sample data)</small></div>
+  <div class="spacer"></div>
+  <label class="proto">Prototype — view as
+    <select id="roleSel" aria-label="Choose role to preview">
+      <option value="mo">Medical Officer</option>
+      <option value="no">Nursing Officer</option>
+      <option value="clerk" selected>Diet Clerk</option>
+      <option value="appr">Approving Officer</option>
+      <option value="kitchen">Kitchen / Receiving</option>
+      <option value="admin">Administrator</option>
+    </select>
+  </label>
+  <div class="who"><b id="whoName">K. Silva</b><span id="whoRole">Diet Clerk</span></div>
+</header>
+
+<div id="sitBanner"></div>
+<div class="shell">
+  <nav class="side" id="nav" aria-label="Main"></nav>
+  <main id="main" tabindex="-1"></main>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="sheet" id="sheet" aria-modal="true" role="dialog" aria-labelledby="sheetTitle"></aside>
+
+<dialog id="dlg"></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ---------- sample data (fictitious) ---------- */
+const NOW = {label:"11:48 a.m.", hour:11.8, date:"Sunday 29 November 2026", variant:"V", variantName:"Vegetable day"};
+const WARDS = [
+  {id:"W1", name:"Medical Ward 1"},
+  {id:"W2", name:"Surgical Ward 2"},
+  {id:"W3", name:"Medical Ward 3"},
+  {id:"W4", name:"Surgical Ward 4"}
+];
+const DIETS = [
+  {c:"NF", n:"Normal", d:"Schedule 2"},
+  {c:"DB", n:"Diabetic", d:"Schedules 10, 11"},
+  {c:"KD", n:"Kidney", d:"Schedule 12"},
+  {c:"HP", n:"High protein", d:"Schedules 8, 9"},
+  {c:"HE", n:"High protein & energy", d:"Schedule 13"},
+  {c:"LT", n:"Long-term", d:"Schedules 5–7"},
+  {c:"LQ", n:"Liquid", d:"Schedule 14, max 3 days"},
+  {c:"PD", n:"Paediatric", d:"Schedule 4, by age"},
+  {c:"SP", n:"Special", d:"Itemised by MO"},
+  {c:"PY", n:"Paying ward", d:"Within daily limit"}
+];
+const names = ["S. Perera","N. Fernando","R. Jayasinghe","M. Rathnayake","A. Bandara","K. Dissanayake","P. Wickramasinghe","T. Herath","L. Gunawardena","D. Senanayake","H. Kumari","W. Rajapaksha","F. Nazeer","J. Selvaraj","U. Abeysekara","C. Karunaratne","I. Ekanayake","B. Liyanage","G. Ranasinghe","V. Thilakaratne","S. Kandiah","Y. Samarasinghe"];
+let pid=0;
+function mk(ward,bed,diet,portion,lunchHome,dinnerHome,allHome,age){
+  return {id:++pid, ward, bed, bht:"BHT-"+(4100+pid), name:names[pid%names.length], age:age||(30+((pid*7)%45)), diet, portion, lunchHome:!!lunchHome, dinnerHome:!!dinnerHome, allHome:!!allHome, milk:true, extras:[]};
+}
+const P = [];
+/* Ward 1 = worked example in BR-5: 10 full, 3 half, 2 lunch-from-home, 1 ND, plus 1 needing a diet */
+for(let i=1;i<=10;i++) P.push(mk("W1",i,"NF","full"));
+for(let i=11;i<=13;i++) P.push(mk("W1",i,"NF","half",0,0,0,9));
+P.push(mk("W1",14,"NF","full",1)); P.push(mk("W1",15,"NF","full",1));
+P.push(mk("W1",16,"NF","full",0,0,1));
+P.push(mk("W1",17,null,"full")); P[P.length-1].late=false;
+for(let i=1;i<=20;i++) P.push(mk("W2",i,"NF", i%6===0?"half":"full", i%4===0, i%9===0));
+for(let i=1;i<=13;i++) P.push(mk("W3",i,"NF", "full", i%3===0));
+P.push(mk("W3",14,null,"full")); P[P.length-1].late=true;
+for(let i=1;i<=18;i++) P.push(mk("W4",i,"NF", i%5===0?"half":"full", i%2===0, 0, i===7));
+[["W2",3,"DB"],["W2",10,"DB"],["W2",15,"DB"],["W4",4,"KD"],["W3",5,"LQ"]].forEach(([w,b,d])=>{ const x=P.find(p=>p.ward===w&&p.bed===b); x.diet=d; x.portion="full"; x.lunchHome=false; x.dinnerHome=false; x.allHome=false; });
+
+const wardState = {W1:{confirmed:false}, W2:{confirmed:true}, W3:{confirmed:true}, W4:{confirmed:false, changed:2}};
+
+/* ---------- scale lines (Schedule 2, per full patient per diet day, by slot) ---------- */
+// slots: mt=morning tea, mm=morning meal, lu=lunch, et=evening tea, di=dinner
+const SCALE = [
+  {item:"Red raw rice", serial:"4031", group:"Dry", unit:"g", ord:"kg", step:0.1, slots:{mm:75,lu:100,di:75}, src:"Sch. 2 rice: morning 75, day 100, night 75"},
+  {item:"Gotukola (green vegetable)", serial:"1040", group:"Veg", unit:"g", ord:"kg", step:0.1, slots:{lu:60,di:60}, src:"Sch. 2 green vegetable 120 g, Day/Night"},
+  {item:"Pumpkin (vegetable, 50%)", serial:"1010", group:"Veg", unit:"g", ord:"kg", step:0.1, slots:{lu:45,di:45}, src:"Sch. 2 vegetable 180 g, Day/Night, programme split"},
+  {item:"Beans (vegetable, 50%)", serial:"1012", group:"Veg", unit:"g", ord:"kg", step:0.1, slots:{lu:45,di:45}, src:"Sch. 2 vegetable 180 g, Day/Night, programme split"},
+  {item:"Full cream milk powder", serial:"6041", group:"Packed", unit:"g", ord:"kg", step:0.05, slots:{mt:14,et:14}, src:"Circ. para 17.1: 28 g on vegetable days", milk:true},
+  {item:"Good quality tea", serial:"4029", group:"Dry", unit:"g", ord:"kg", step:0.01, slots:{mt:2.5,et:2.5}, src:"Sch. 2 tea 5 g, Mor/Eve"},
+  {item:"Sugar", serial:"4026", group:"Dry", unit:"g", ord:"kg", step:0.1, slots:{mt:7.5,et:7.5}, src:"Sch. 2 sugar 15 g, Mor/Eve"},
+  {item:"Coconuts (850 g)", serial:"4045", group:"Dry", unit:"each", ord:"each", step:1, slots:{lu:0.1,di:0.1}, src:"Sch. 2 coconut 1/5, Day/Night"},
+  {item:"Coconut oil", serial:"4044", group:"Dry", unit:"g", ord:"kg", step:0.05, slots:{lu:3.5,di:3.5}, src:"Sch. 2 coconut oil 7 g, Day/Night"},
+  {item:"Limes", serial:"1032", group:"Veg", unit:"each", ord:"each", step:1, slots:{lu:0.125,di:0.125}, src:"Sch. 2 lime 1/4, Day/Night"},
+  {item:"Green chilies", serial:"1033", group:"Veg", unit:"pods", ord:"pods", step:1, slots:{lu:1,di:1}, src:"Sch. 2 raw chillies 2 pods, Day/Night"},
+  {item:"Salt (iodised)", serial:"4030", group:"Dry", unit:"g", ord:"kg", step:0.05, slots:{lu:2.5,di:2.5}, src:"Sch. 2 salt 5 g, Day/Night"},
+  {item:"Ripe bananas", serial:"2004", group:"Veg", unit:"each", ord:"each", step:1, slots:{lu:1}, src:"Sch. 2 ripe banana 1 (served with lunch, assumption A-03)"},
+  {item:"Red onions (curry stuff)", serial:"4020", group:"Dry", unit:"g", ord:"kg", step:0.05, slots:{lu:4,di:4}, src:"Sch. 3: 8 g per portion"},
+  {item:"Dry chillies (curry stuff)", serial:"4008", group:"Dry", unit:"g", ord:"kg", step:0.05, slots:{lu:2,di:2}, src:"Sch. 3: 4 g per portion"},
+  {item:"Coriander (curry stuff)", serial:"4012", group:"Dry", unit:"g", ord:"kg", step:0.01, slots:{lu:1,di:1}, src:"Sch. 3: 2 g per portion"},
+  {item:"Firewood", serial:"—", group:"Fuel", unit:"kg", ord:"kg", step:1, slots:{lu:0.5,di:0.5}, src:"Sch. 2 firewood 1 kg, Day/Night"}
+];
+const SUPPLIERS = {
+  Veg:{name:"Sunrise Vegetable Suppliers", email:"orders@sunrise.example"},
+  Dry:{name:"Lanka Dry Provisions", email:"sales@lankadry.example"},
+  Packed:{name:"City Food Distributors", email:"hospital@cityfood.example"},
+  Fuel:{name:"Wijaya Firewood", email:"—", phone:true}
+};
+const PRICE = {"4031":185,"1040":420,"1010":160,"1012":520,"6041":2450,"4029":1900,"4026":265,"4045":95,"4044":780,"1032":35,"1033":2,"4030":160,"2004":28,"4020":520,"4008":1350,"4012":900,"—":45};
+const LIMIT_USED = {"4045":[1182,1185],"4044":[58,64]}; // month-to-date ordered, monthly limit (sample)
+
+let ORDER_MODE = "A"; // window A: evening tea, dinner, morning tea, morning meal
+const WINDOW_SLOTS = {A:["et","di","mt","mm"]};
+
+function code(p){
+  if(!p.diet) return null;
+  if(p.allHome) return "ND";
+  let v = NOW.variant + (p.portion==="half" ? "/2" : "");
+  if(p.lunchHome && p.dinnerHome) return v+"/ND";
+  if(p.lunchHome) return v+"/N";
+  if(p.dinnerHome) return v+"/D";
+  return v;
+}
+function factor(p){ return p.portion==="half" ? 0.5 : 1; }
+function slotsFor(p){
+  if(!p.diet || p.allHome) return [];
+  return WINDOW_SLOTS[ORDER_MODE].filter(s => !(s==="lu"&&p.lunchHome) && !(s==="di"&&p.dinnerHome));
+}
+function patientMeals(p){
+  if(!p.diet || p.allHome) return [];
+  return ["mm","lu","di"].filter(s=>!(s==="lu"&&p.lunchHome) && !(s==="di"&&p.dinnerHome));
+}
+function packetFor(p, meal){
+  return ARR.packets.find(k=>k.meals.includes(meal) && k.diets.includes(p.diet) && (k.portion==="any" || k.portion===(p.portion==="half"?"half":"full")));
+}
+function rmCalc(){
+  const out = {meals:{}, wards:{}, unmapped:[], extras:{}, total:0};
+  SIT.slots.forEach(m=>{ out.meals[m]={}; });
+  P.forEach(p=>{
+    if(SIT.wards!=="All wards" && WARDS.find(w=>w.id===p.ward).name!==SIT.wards) return;
+    patientMeals(p).forEach(m=>{
+      if(!SIT.slots.includes(m)) return;
+      const k = packetFor(p,m);
+      if(!k){ if(!out.unmapped.find(u=>u.p===p)) out.unmapped.push({p}); return; }
+      out.meals[m][k.k]=(out.meals[m][k.k]||0)+1;
+      const wk=p.ward+"|"+m; out.wards[wk]=out.wards[wk]||{}; out.wards[wk][k.k]=(out.wards[wk][k.k]||0)+1;
+      out.total += k.price;
+    });
+    if(SIT.slots.includes("mm") && patientMeals(p).includes("mm") && p.milk && packetFor(p,"mm")) out.extras["Milk packet 200 ml"]=(out.extras["Milk packet 200 ml"]||0)+1;
+    if(SIT.slots.includes("lu") && patientMeals(p).includes("lu") && packetFor(p,"lu")) out.extras["Ripe banana"]=(out.extras["Ripe banana"]||0)+1;
+    if(SIT.slots.includes("mm") && patientMeals(p).includes("mm") && packetFor(p,"mm")) out.extras["Tea packet (morning and evening)"]=(out.extras["Tea packet (morning and evening)"]||0)+1;
+  });
+  Object.entries(out.extras).forEach(([n,q])=>{ out.total += q*ARR.extras.find(e=>e.n===n).price; });
+  return out;
+}
+function calc(){
+  const res = SCALE.map(l => ({...l, need:0, groups:{}}));
+  P.forEach(p=>{
+    if(p.diet!=="NF" && p.diet!==null) return; // prototype computes Schedule 2 only
+    const sl = slotsFor(p).filter(s=>!(SIT.active && SIT.slots.includes(s))); if(!sl.length) return;
+    const f = factor(p); const key = (code(p)||"");
+    res.forEach(r=>{
+      if(r.milk && !p.milk) return;
+      let q=0; sl.forEach(s=>{ q += (r.slots[s]||0); });
+      q*=f; if(!q) return;
+      r.need += q;
+      r.groups[key] = r.groups[key] || {n:0, per:q};
+      r.groups[key].n++;
+    });
+  });
+  res.forEach(r=>{
+    r.donation = DONATIONS.filter(d=>d.serial===r.serial && d.received).reduce((a,d)=>a+d.received*(r.unit==="g"?1000:1),0);
+    let v = Math.max(0, r.need - r.donation);
+    if(r.unit==="g" && r.ord==="kg") v = v/1000;
+    r.qty = Math.ceil(v/r.step - 1e-9)*r.step;
+    r.qtyTxt = r.ord==="kg" ? r.qty.toFixed(2)+" kg" : r.qty+" "+r.ord;
+    r.cost = r.qty * (PRICE[r.serial]||0);
+    const L = LIMIT_USED[r.serial];
+    if(L){ const pct = (L[0]+r.qty)/L[1]*100; r.limitPct = pct; r.limitTxt = Math.round(pct)+"% of monthly limit"; }
+  });
+  return res.filter(r=>r.qty>0);
+}
+
+/* ---------- v1.2: "Other" helper and donations ---------- */
+function otherSelect(id, label, options, placeholder){
+  return `<div class="field"><label for="${id}">${label}</label><select id="${id}" data-other="${id}"><option value="">Choose…</option>${options.map(o=>`<option>${o}</option>`).join("")}<option>Other</option></select></div>
+  <div class="field" data-other-for="${id}" hidden><label for="${id}_x">Please specify <span class="badge bad">Required</span></label><input id="${id}_x" placeholder="${placeholder||"Say what it is"}"><span class="note" data-other-err="${id}" hidden style="color:var(--alert)">You chose Other. Please say what it is.</span></div>`;
+}
+document.addEventListener("change", e=>{
+  const id=e.target.dataset && e.target.dataset.other; if(!id) return;
+  const box=document.querySelector(`[data-other-for="${id}"]`); if(!box) return;
+  box.hidden = e.target.value!=="Other"; if(!box.hidden) box.querySelector("input").focus();
+});
+function otherOk(scope){
+  let ok=true;
+  (scope||document).querySelectorAll("[data-other]").forEach(sel=>{
+    if(sel.value!=="Other") return;
+    const id=sel.dataset.other; const inp=document.getElementById(id+"_x"); const err=document.querySelector(`[data-other-err="${id}"]`);
+    const bad = !inp || inp.value.trim().length<3;
+    if(err) err.hidden=!bad; if(bad){ ok=false; inp && inp.focus(); }
+  });
+  if(!ok) toast("You chose Other. Please say what it is.");
+  return ok;
+}
+function otherVal(id){ const v=$("#"+id).value; return v==="Other" ? "Other: "+$("#"+id+"_x").value.trim() : v; }
+const DONATIONS = [
+  {id:1, donor:"Sri Bodhiraja Society", date:"28/11/2026", item:"Red raw rice", serial:"4031", qty:5, unit:"kg", ward:"All wards", status:"Received by kitchen", received:5},
+  {id:2, donor:"Mr. P. Gunasekara", date:"29/11/2026", item:"Other: Kurakkan flour", serial:null, qty:5, unit:"kg", ward:"Medical Ward 1", status:"Waiting for kitchen", received:null}
+];
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const main = $("#main");
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.style.display="block"; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display="none",3200); }
+function esc(s){ return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function wardStats(w){
+  const ps = P.filter(p=>p.ward===w);
+  return {total:ps.length, missing:ps.filter(p=>!p.diet).length, late:ps.filter(p=>p.late).length};
+}
+function rs(n){ return "Rs. "+n.toLocaleString("en-LK",{minimumFractionDigits:2, maximumFractionDigits:2}); }
+
+/* ---------- roles and navigation ---------- */
+const ROLES = {
+  mo:{who:"Dr. A. Fernando", label:"Medical Officer", nav:[["ward","My wards"],["needed","Diet needed"],["reports","Reports"]]},
+  no:{who:"N.O. S. Kumari", label:"Nursing Officer", nav:[["ward","Ward beds"],["mealcheck","Meal check"],["admit","Admit patient"],["reports","Reports"]]},
+  clerk:{who:"K. Silva", label:"Diet Clerk", nav:[["today","Today"],["order","Orders"],["situation","Special situation"],["donations","Donations"],["reports","Reports"]]},
+  appr:{who:"Dr. R. Wijesinghe", label:"Approving Officer · Head of Institution", nav:[["approve","Approvals"],["reports","Reports"]]},
+  kitchen:{who:"M. Herath", label:"Receiving Officer", nav:[["receive","Deliveries"],["dist","Distribution"],["donations","Donations"],["reports","Reports"]]},
+  admin:{who:"IT Admin", label:"Administrator", nav:[["setup","Setup"],["settings","Times & orders"],["standby","Standby meals"],["reports","Reports"]]}
+};
+let role="clerk", view="today", wardSel="W1", orderState="draft", returnedReason=null;
+/* v1.1 state */
+const SIT = {active:false, reason:"", from:"2026-11-29", to:"2026-12-05", slots:[], wards:"All wards"};
+let rmState="none"; // none | draft | submitted | approved
+const unmappedDecision = {};
+const ARR = {vendor:"Lanka Catering Services", contract:"PROC/CAT/2026/07", validTo:"31/03/2027", lead:"6 hours", email:"orders@lankacatering.example", phone:"011 255 0000",
+  packets:[
+    {k:"RC_F", n:"Rice & curry — full", diets:["NF","HP","HE","LT","PY","SP","PD"], portion:"full", meals:["lu","di"], price:420},
+    {k:"RC_H", n:"Rice & curry — half / child", diets:["NF","HP","HE","LT","PY","SP","PD"], portion:"half", meals:["lu","di"], price:260},
+    {k:"DB", n:"Diabetic meal", diets:["DB"], portion:"any", meals:["lu","di","mm"], price:450},
+    {k:"KD", n:"Kidney meal", diets:["KD"], portion:"any", meals:["lu","di","mm"], price:450},
+    {k:"BF_F", n:"Breakfast — full", diets:["NF","HP","HE","LT","PY","SP","PD"], portion:"full", meals:["mm"], price:220},
+    {k:"BF_H", n:"Breakfast — half / child", diets:["NF","HP","HE","LT","PY","SP","PD"], portion:"half", meals:["mm"], price:150}
+  ],
+  extras:[{n:"Milk packet 200 ml", price:110},{n:"Ripe banana", price:28},{n:"Tea packet (morning and evening)", price:40}]};
+const MEALS = {mm:"Breakfast (Mon)", lu:"Lunch (Mon)", di:"Dinner (Sun)"};
+const mealChecks = []; // log
+
+function renderNav(){
+  const r = ROLES[role];
+  $("#whoName").textContent = r.who; $("#whoRole").textContent = r.label;
+  const missing = P.filter(p=>!p.diet).length;
+  $("#nav").innerHTML = r.nav.map(([v,l])=>{
+    let b="";
+    if(v==="needed" && missing) b=`<span class="badge bad">${missing}</span>`;
+    if(v==="approve"){ const n=(orderState==="submitted"?1:0)+(rmState==="submitted"?1:0); if(n) b=`<span class="badge warn">${n}</span>`; }
+    if(v==="situation" && SIT.active) b=`<span class="badge warn">On</span>`;
+    if(v==="donations" && role==="kitchen"){ const n=DONATIONS.filter(d=>d.status==="Waiting for kitchen").length; if(n) b=`<span class="badge warn">${n}</span>`; }
+    if(v==="today"){ const n = WARDS.filter(w=>!wardState[w.id].confirmed).length; if(n) b=`<span class="badge warn">${n}</span>`; }
+    return `<button data-v="${v}" ${v===view?'aria-current="page"':''}>${l}${b}</button>`;
+  }).join("");
+  $("#nav").querySelectorAll("button").forEach(b=>b.onclick=()=>{view=b.dataset.v; render();});
+}
+function renderBanner(){
+  const el=$("#sitBanner");
+  if(!SIT.active){ el.innerHTML=""; return; }
+  el.innerHTML=`<div class="sitbanner" role="status"><b>Special situation: ${esc(SIT.reason)}.</b>Ready-made meals from ${ARR.vendor} for ${SIT.slots.map(m=>MEALS[m].split(" (")[0].toLowerCase()).join(", ")} until ${SIT.to.split("-").reverse().join("/")}, 12:00 noon.</div>`;
+}
+function render(){
+  renderBanner();
+  renderNav();
+  const fn = VIEWS[view] || VIEWS.today;
+  main.innerHTML = fn();
+  (AFTER[view]||(()=>{}))();
+  main.focus({preventScroll:true});
+}
+$("#roleSel").onchange = e => { role=e.target.value; view=ROLES[role].nav[0][0]; render(); };
+
+/* ---------- day strip ---------- */
+function dayStrip(){
+  const start=6, end=18, span=end-start;
+  const evs = [
+    {h:7,t:"7:00",l:"Lunch count",cut:true},
+    {h:8,t:"8:00",l:"Lunch delivery"},
+    {h:11,t:"11:00",l:"Tally"},
+    {h:12,t:"12:00",l:"Order closes",cut:true},
+    {h:14,t:"2:00",l:"Delivery"},
+    {h:17.5,t:"5:30",l:"Dinner"}
+  ];
+  const pos = h => ((h-start)/span*100).toFixed(2)+"%";
+  return `<section class="daystrip" aria-label="Today's timeline">
+    <div class="daystrip-head"><b>${NOW.date}</b><span class="lbl">Diet day starts 12 noon · ${NOW.variantName} (V)</span></div>
+    <div class="track">
+      <div class="rail"></div><div class="done" style="width:${pos(NOW.hour)}"></div>
+      ${evs.map(e=>`<div class="ev ${e.cut?'cut':''} ${e.h<NOW.hour?'past':''}" style="left:${pos(e.h)}"><div class="t">${e.t}</div><div class="dot"></div>${e.l}</div>`).join("")}
+      <div class="now" style="left:${pos(NOW.hour)}"><span>Now, ${NOW.label}</span></div>
+    </div>
+  </section>`;
+}
+
+/* ---------- views ---------- */
+const VIEWS = {};
+const AFTER = {};
+
+VIEWS.today = () => {
+  const missing = P.filter(p=>!p.diet && !p.late).length;
+  const lead = missing
+    ? `<div class="lead"><div class="big num">${missing}</div><p><b>patient${missing>1?"s have":" has"} no diet. Ward doctors were emailed at 11:45 a.m.</b><br>The order closes at 12:00 noon — 12 min left. Without a diet by then, the patient gets no hospital meal from this order.</p><button class="btn act" data-go="needlist">See who</button></div>`
+    : `<div class="lead okay"><div class="big">✓</div><p><b>Every patient has a diet.</b><br>The order closes at 12:00 noon.</p></div>`;
+  const rows = WARDS.map(w=>{
+    const s=wardStats(w.id), st=wardState[w.id];
+    let status = st.confirmed ? `<span class="badge good">Confirmed</span>` : `<span class="badge warn">Not confirmed</span>`;
+    let issues = [];
+    if(s.missing) issues.push(`${s.missing} without diet`);
+    if(s.late) issues.push(`${s.late} admitted after count`);
+    if(st.changed) issues.push(`${st.changed} changes since last check`);
+    if(s.missing - s.late > 0) issues.push(`reminder emailed to Dr. A. Fernando 11:45`);
+    const canConfirm = true; // missing diets are allowed: they are simply not ordered (BR-11.4)
+    const btn = st.confirmed ? `<button class="btn small" data-sheet="${w.id}">View sheet</button>`
+      : `<button class="btn small primary" data-confirm="${w.id}" ${canConfirm?'':'disabled title="Every patient present needs a diet or ND before you confirm"'}>Confirm</button>`;
+    return `<div class="row"><div class="main"><b>${w.name}</b><span class="num">${s.total} patients${issues.length?' · '+issues.join(' · '):''}</span></div>${status}${btn}</div>`;
+  }).join("");
+  return `<h1>Today</h1><p class="sub">Confirm each ward's diet sheet before 12:00 noon. The order is calculated for you.</p>
+    ${dayStrip()}${lead}
+    <h2>Ward diet sheets (Health 31)</h2><div class="rows">${rows}</div>
+    <p class="note" style="margin-top:12px">Wards that are not confirmed at 12:00 are still frozen, but you must review them before the order can be sent.</p>
+    <div style="margin-top:20px"><button class="btn" data-go="order">Preview the order</button></div>`;
+};
+AFTER.today = () => {
+  main.querySelectorAll("[data-confirm]").forEach(b=>b.onclick=()=>{ wardState[b.dataset.confirm].confirmed=true; wardState[b.dataset.confirm].changed=0; toast(WARDS.find(w=>w.id===b.dataset.confirm).name+" confirmed"); render(); });
+  main.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{ if(b.dataset.go==="needlist"){ needDlg(); } else { view=b.dataset.go; render(); } });
+  main.querySelectorAll("[data-sheet]").forEach(b=>b.onclick=()=>toast("Opens the printable Health 31 diet sheet"));
+};
+function needDlg(){
+  const list = P.filter(p=>!p.diet);
+  const d=$("#dlg");
+  d.innerHTML = `<header><h2 style="margin:0">Patients without a diet</h2></header><div class="body"><div class="rows">${list.map(p=>`<div class="row"><div class="main"><b>${esc(p.name)}</b><span>${WARDS.find(w=>w.id===p.ward).name}, bed ${p.bed} · ${p.bht}</span></div>${p.late?'<span class="badge">After count — next order</span>':'<span class="badge bad">Needs MO</span>'}</div>`).join("")}</div>
+  <p class="note">The ward's Medical Officer has been notified. Patients admitted after the count go into the next order or an emergency top-up.</p></div>
+  <footer><button class="btn primary" onclick="this.closest('dialog').close()">Close</button></footer>`;
+  d.showModal();
+}
+
+/* ---- doctor / nurse ward board ---- */
+VIEWS.ward = () => {
+  const ps = P.filter(p=>p.ward===wardSel);
+  const isMO = role==="mo";
+  const counts = {};
+  ps.forEach(p=>{ const c=code(p)||"No diet"; counts[c]=(counts[c]||0)+1; });
+  const need = ps.filter(p=>!p.diet && !p.late).length;
+  return `<h1>${WARDS.find(w=>w.id===wardSel).name}</h1>
+  ${isMO && need ? `<div class="mobanner"><p><b>The order closes at 12:00 noon — 12 min left.</b> ${need} bed${need>1?"s need":" needs"} a diet. Missing diets are not ordered and the patient gets no hospital meal.</p><button class="btn small" id="seeMail">See the reminder email</button></div>` : ""}
+  <p class="sub">${isMO ? "Tap a bed to set or change the diet. Changes count until 12:00 noon." : "Diets are set by the Medical Officer. Tap a bed to see details or ask for a diet."}</p>
+  <div class="toolbar">
+    <div class="seg" role="group" aria-label="Ward">${WARDS.map(w=>`<button data-w="${w.id}" aria-pressed="${w.id===wardSel}">${w.name.replace(/(Medical|Surgical) Ward /,"W")}</button>`).join("")}</div>
+    ${isMO?`<button class="btn" id="noChange">No change for remaining beds</button>`:`<button class="btn" data-goview="admit">Admit patient</button>`}
+  </div>
+  <p class="note num">${Object.entries(counts).map(([k,v])=>`${k} ${v}`).join("   ")}</p>
+  <div class="beds">${ps.map(p=>{
+    const c=code(p);
+    return `<button class="bed ${c?'':'need'}" data-p="${p.id}">
+      <span class="bn">Bed ${p.bed} · ${p.bht}</span><span class="pn">${esc(p.name)}</span><span class="note">${p.age} y${p.extras.length?' · extras':''}${p.milk?'':' · no milk'}</span>
+      <span class="code">${c ? c+`<small>${DIETS.find(d=>d.c===p.diet).n}</small>` : (p.late?"Admitted after count":"Diet needed")}</span></button>`;
+  }).join("")}</div>`;
+};
+AFTER.ward = () => {
+  main.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>{wardSel=b.dataset.w; render();});
+  main.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>openDiet(+b.dataset.p));
+  const nc=$("#noChange"); if(nc) nc.onclick=()=>toast("Remaining beds confirmed as unchanged for today");
+  const sm=$("#seeMail"); if(sm) sm.onclick=reminderDlg;
+  main.querySelectorAll("[data-goview]").forEach(b=>b.onclick=()=>{view=b.dataset.goview; render();});
+};
+VIEWS.needed = () => {
+  const list=P.filter(p=>!p.diet);
+  return `<h1>Diet needed</h1><p class="sub">Patients waiting for your diet decision.</p>
+  <div class="rows">${list.map(p=>`<div class="row"><div class="main"><b>${esc(p.name)}</b><span>${WARDS.find(w=>w.id===p.ward).name}, bed ${p.bed} · ${p.age} y</span></div><button class="btn small primary" data-p="${p.id}">Set diet</button></div>`).join("") || '<div class="row">Nothing waiting.</div>'}</div>`;
+};
+AFTER.needed = () => main.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>openDiet(+b.dataset.p));
+
+/* diet sheet (side panel) */
+let draft=null;
+function openDiet(id){
+  const p=P.find(x=>x.id===id); draft={...p, extras:[...p.extras]};
+  if(!draft.diet && role==="mo") draft.diet="NF";
+  drawSheet(p); $("#sheet").classList.add("open"); $("#scrim").style.display="block";
+  setTimeout(()=>$("#sheet").querySelector("button,input")?.focus(),50);
+}
+function closeSheet(){ $("#sheet").classList.remove("open"); $("#scrim").style.display="none"; }
+$("#scrim").onclick=closeSheet;
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeSheet(); });
+function drawSheet(orig){
+  const isMO = role==="mo";
+  const c = code(draft) || "—";
+  const s=$("#sheet");
+  if(!isMO){
+    s.innerHTML = `<header><h2 id="sheetTitle" style="margin:0">${esc(orig.name)}</h2><p class="sub" style="margin:0">Bed ${orig.bed} · ${orig.bht} · ${orig.age} y</p></header>
+    <div class="body"><p>Current diet</p><div class="codebox">${code(orig)||"No diet yet"}</div>
+    <p class="note">${orig.diet?DIETS.find(d=>d.c===orig.diet).n:"Only a Medical Officer can set the diet (Circular para 7.5)."}</p></div>
+    <footer>${orig.diet?'':'<button class="btn primary" id="askDiet">Ask MO for a diet</button>'}<button class="btn" id="discharge">Discharge</button><span style="flex:1"></span><button class="btn" id="closeS">Close</button></footer>`;
+    $("#closeS").onclick=closeSheet;
+    const a=$("#askDiet"); if(a) a.onclick=()=>{toast("Medical Officer notified");closeSheet();};
+    $("#discharge").onclick=()=>{
+      const dl=$("#dlg");
+      dl.innerHTML=`<header><h2 style="margin:0">Discharge ${esc(orig.name)}</h2></header><div class="body">
+      <div class="field"><label for="dt">Date and time</label><input id="dt" type="datetime-local" value="2026-11-29T11:30"></div>
+      ${otherSelect("dOut","Outcome",["Discharged home","Died","Transferred to another hospital","Left against medical advice"],"e.g. Absconded")}</div>
+      <footer><button class="btn" onclick="this.closest('dialog').close()">Cancel</button><button class="btn primary" id="dGo">Discharge</button></footer>`;
+      dl.showModal(); $("#dGo").onclick=()=>{ if(!$("#dOut").value){toast("Choose the outcome");return;} if(!otherOk(dl)) return; dl.close(); closeSheet(); toast("Discharged: "+otherVal("dOut")); };
+    };
+    return;
+  }
+  s.innerHTML = `<header><h2 id="sheetTitle" style="margin:0">${esc(orig.name)}</h2><p class="sub" style="margin:0">Bed ${orig.bed} · ${orig.bht} · ${orig.age} y</p></header>
+  <div class="body">
+    <p style="margin:0 0 8px; font-weight:700">Diet</p>
+    <div class="tiles">${DIETS.map(d=>`<button class="tile" data-d="${d.c}" aria-pressed="${draft.diet===d.c}"><b>${d.n}</b><span>${d.d}</span></button>`).join("")}</div>
+    ${orig.age<12?`<p class="note" style="margin-top:8px">Under 12 — paediatric scale suggested (Circular para 5.3.1).</p>`:""}
+    <p style="margin:20px 0 8px; font-weight:700">Portion</p>
+    <div class="seg" role="group" aria-label="Portion"><button data-por="full" aria-pressed="${draft.portion==='full'}">Full</button><button data-por="half" aria-pressed="${draft.portion==='half'}">Half</button></div>
+    <div style="margin-top:20px">
+      <label class="switch"><span><b>Lunch from home</b><br><span class="note">Hospital lunch is not ordered</span></span><input type="checkbox" id="swL" ${draft.lunchHome?'checked':''}></label>
+      <label class="switch"><span><b>Dinner from home</b><br><span class="note">Hospital dinner is not ordered</span></span><input type="checkbox" id="swD" ${draft.dinnerHome?'checked':''}></label>
+      <label class="switch"><span><b>All food from home</b><br><span class="note">Nothing is ordered (ND)</span></span><input type="checkbox" id="swA" ${draft.allHome?'checked':''}></label>
+      <label class="switch"><span><b>Takes milk</b><br><span class="note">Turn off if the patient does not drink milk</span></span><input type="checkbox" id="swM" ${draft.milk?'checked':''}></label>
+    </div>
+    <p style="margin:20px 0 8px; font-weight:700">Extras <span class="note">(Health 32)</span></p>
+    <div id="extras">${draft.extras.map((x,i)=>`<div class="row" style="padding:8px 0"><div class="main">${esc(x)}</div><button class="link" data-rx="${i}">Remove</button></div>`).join("") || '<p class="note">No extras.</p>'}</div>
+    <div class="toolbar"><select id="exSel" class="qty-in" style="width:auto; text-align:left"><option>Egg × 1</option><option>Bread 125 g (instead of rice)</option><option>Liquid milk 200 ml</option><option>Papaw 120 g</option><option>King coconut × 1</option><option>Other</option></select><button class="btn small" id="exAdd">Add extra</button></div>
+    <div class="field" id="exOtherBox" hidden><label for="exOther">Please specify item and quantity <span class="badge bad">Required</span></label><input id="exOther" placeholder="e.g. Soup 200 ml"></div>
+  </div>
+  <footer><div><span class="note">Code on the diet sheet</span><div class="codebox num" id="codeOut">${c}</div></div><span style="flex:1"></span><button class="btn" id="cancelS">Cancel</button><button class="btn primary" id="saveS">Save diet</button></footer>`;
+  s.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{draft.diet=b.dataset.d; drawSheet(orig);});
+  s.querySelectorAll("[data-por]").forEach(b=>b.onclick=()=>{draft.portion=b.dataset.por; drawSheet(orig);});
+  $("#swL").onchange=e=>{draft.lunchHome=e.target.checked; draft.allHome=false; drawSheet(orig);};
+  $("#swD").onchange=e=>{draft.dinnerHome=e.target.checked; draft.allHome=false; drawSheet(orig);};
+  $("#swA").onchange=e=>{draft.allHome=e.target.checked; if(draft.allHome){draft.lunchHome=false;draft.dinnerHome=false;} drawSheet(orig);};
+  $("#swM").onchange=e=>{draft.milk=e.target.checked;};
+  $("#exSel").onchange=()=>{ $("#exOtherBox").hidden = $("#exSel").value!=="Other"; if(!$("#exOtherBox").hidden) $("#exOther").focus(); };
+  $("#exAdd").onclick=()=>{ let v=$("#exSel").value; if(v==="Other"){ const o=$("#exOther").value.trim(); if(o.length<3){ toast("You chose Other. Please say what it is."); $("#exOther").focus(); return; } v="Other: "+o; } draft.extras.push(v); drawSheet(orig);};
+  s.querySelectorAll("[data-rx]").forEach(b=>b.onclick=()=>{draft.extras.splice(+b.dataset.rx,1); drawSheet(orig);});
+  $("#cancelS").onclick=closeSheet;
+  $("#saveS").onclick=()=>{ Object.assign(orig, draft, {late:false}); const w=wardState[orig.ward]; if(w.confirmed){w.confirmed=false; w.changed=(w.changed||0)+1;} closeSheet(); toast("Diet saved: "+code(orig)); render(); };
+}
+
+/* ---- nurse admit ---- */
+VIEWS.admit = () => `<h1>Admit patient</h1><p class="sub">The patient appears on the ward board straight away. The Medical Officer sets the diet.</p>
+  <div class="panel" style="max-width:720px">
+  <div class="grid2">
+    <div class="field"><label for="f1">BHT number</label><input id="f1" placeholder="e.g. 4521" inputmode="numeric"></div>
+    <div class="field"><label for="f2">Full name</label><input id="f2"></div>
+    <div class="field"><label for="f3">Age (years)</label><input id="f3" inputmode="numeric"></div>
+    <div class="field"><label for="f4">Sex</label><select id="f4"><option>Female</option><option>Male</option></select></div>
+    <div class="field"><label for="f5">Ward</label><select id="f5">${WARDS.map(w=>`<option>${w.name}</option>`).join("")}</select></div>
+    <div class="field"><label for="f6">Bed</label><select id="f6"><option>18 (free)</option><option>19 (free)</option></select></div>
+  </div>
+  <div class="field"><label for="f7">Foods to avoid <span class="note">(optional, shown to kitchen)</span></label><input id="f7"></div>
+  <div class="toolbar"><button class="btn primary" id="admitBtn">Admit patient</button><span class="note">Admitted after 12:00 noon? The patient goes into the next order or an emergency top-up.</span></div>
+  </div>`;
+AFTER.admit = () => $("#admitBtn").onclick=()=>{
+  const bht=$("#f1").value.trim(), nm=$("#f2").value.trim();
+  if(!bht||!nm){ toast("Enter the BHT number and name to admit"); return; }
+  toast(nm+" admitted to bed 18. Medical Officer notified."); };
+
+/* ---- order ---- */
+function orderView(forApproval){
+  const lines = calc();
+  const bySup = {};
+  lines.forEach(l=>{ (bySup[l.group]=bySup[l.group]||[]).push(l); });
+  const total = lines.reduce((a,l)=>a+l.cost,0);
+  const over = lines.filter(l=>l.limitPct>100);
+  const near = lines.filter(l=>l.limitPct>=90 && l.limitPct<=100);
+  const patients = P.filter(p=>slotsFor(p).length).length;
+  const sups = Object.entries(bySup).map(([g,ls])=>{
+    const s=SUPPLIERS[g]; const flagged=ls.some(l=>l.limitPct>=90);
+    return `<details class="supplier" ${flagged?'open':''}><summary><b>${s.name}</b><span class="badge">${ls.length} item${ls.length>1?"s":""}</span>${flagged?'<span class="badge warn">Check limit</span>':''}${s.phone?'<span class="badge">Phone order</span>':''}<span class="num note">${rs(ls.reduce((a,l)=>a+l.cost,0))}</span></summary>
+      <div class="tblwrap"><table class="tbl"><thead><tr><th>Item</th><th class="r">Order</th><th>Monthly limit</th><th></th></tr></thead><tbody>
+      ${ls.map(l=>`<tr class="${l.limitPct>100?'over':l.limitPct>=90?'flag':''}"><td>${l.item}<br><span class="note">${l.serial}</span></td><td class="r num"><b>${l.qtyTxt}</b></td><td>${l.limitTxt?`<span class="badge ${l.limitPct>100?'bad':'warn'}">${l.limitTxt}</span>`:'<span class="note">Within limit</span>'}</td><td class="r"><button class="link" data-how="${l.serial}|${l.item}">How was this worked out?</button></td></tr>`).join("")}
+      </tbody></table></div></details>`;
+  }).join("");
+  return {lines,total,over,near,patients,sups};
+}
+VIEWS.order = () => {
+  const o = orderView();
+  const unconf = WARDS.filter(w=>!wardState[w.id].confirmed);
+  let state = "";
+  if(orderState==="submitted") state=`<div class="lead"><div class="big">⏳</div><p><b>Waiting for approval.</b><br>Dr. R. Wijesinghe has been notified.</p></div>`;
+  if(orderState==="approved") state=`<div class="lead okay"><div class="big">✓</div><p><b>Approved and sent.</b><br>3 suppliers emailed at 12:09 p.m. Firewood: phone order logged.</p><button class="btn act" data-rep="730">Print Health 730 A</button></div>`;
+  if(returnedReason && orderState==="draft") state=`<div class="lead" style="background:var(--alert-soft)"><div class="big">↩</div><p><b>Returned by approving officer.</b><br>${esc(returnedReason)}</p></div>`;
+  const canSubmit = !unconf.length && !o.over.some(l=>!l.reason);
+  return `<h1>Order for raw provisions</h1>
+  <p class="sub">Evening tea, dinner (Sun 29 Nov) and morning tea (Mon 30 Nov) · ${o.patients} patients · delivery 2:00 p.m.</p>
+  ${state}
+  ${orderState==="draft"?`<div class="panel" style="margin-bottom:20px">
+    <div class="facts">
+      <div><span>Suppliers</span><b class="num">${Object.keys(SUPPLIERS).length}</b></div>
+      <div><span>Items</span><b class="num">${o.lines.length}</b></div>
+      <div><span>Estimated cost</span><b class="num">${rs(o.total)}</b></div>
+      <div><span>Needs attention</span><b class="num">${o.over.length+o.near.length}</b></div>
+    </div>
+    ${unconf.length?`<p class="note">Confirm ${unconf.map(w=>w.name).join(", ")} on the Today screen before submitting.</p>`:""}
+    ${o.over.map(l=>`<div class="field"><label for="ov${l.serial}">${l.item} is over the monthly limit (${l.limitTxt}). Reason and Procurement Board approval reference</label><input id="ov${l.serial}" data-ov="${l.serial}" placeholder="e.g. Ward 4 admissions up 30% — PB/2026/118"></div>`).join("")}
+    <div class="toolbar"><button class="btn primary" id="submitBtn" ${unconf.length?'disabled':''}>Submit for approval</button><button class="btn" data-rep="730">Preview Health 730 A</button><button class="btn" id="csvBtn">Download Excel (CSV)</button><button class="btn" id="kbBtn">Donations</button></div>
+    ${SIT.active?`<p class="note">Special situation: ${SIT.slots.map(m=>MEALS[m]).join(", ")} are ordered as ready-made meals, so they are left out of this order.</p>`:""}
+  </div>`:""}
+  ${o.sups}
+  <p class="note">Calculated from Schedules 2 and 3 for vegetable day. Quantities are rounded up once, at the order unit. Sample prices and limits.</p>`;
+};
+AFTER.order = () => {
+  bindHow();
+  const sb=$("#submitBtn");
+  if(sb) sb.onclick=()=>{
+    const ins=[...main.querySelectorAll("[data-ov]")];
+    if(ins.some(i=>!i.value.trim())){ toast("Enter a reason and Procurement Board reference for each item over its limit"); ins.find(i=>!i.value.trim()).focus(); return; }
+    orderState="submitted"; returnedReason=null; toast("Submitted for approval"); render(); };
+  const cb=$("#csvBtn"); if(cb) cb.onclick=downloadCSV;
+  const kb=$("#kbBtn"); if(kb) kb.onclick=()=>{view="donations"; render();};
+  main.querySelectorAll("[data-rep]").forEach(b=>b.onclick=()=>toast("Opens the printable Health 730 A (PDF)"));
+};
+function bindHow(){ main.querySelectorAll("[data-how]").forEach(b=>b.onclick=()=>howDlg(b.dataset.how.split("|")[1])); }
+function howDlg(item){
+  const l = calc().find(x=>x.item===item);
+  const rows = Object.entries(l.groups).sort((a,b)=>b[1].n-a[1].n).map(([k,g])=>`<tr><td><b>${k}</b></td><td class="r num">${g.n}</td><td class="r num">${+g.per.toFixed(3)} ${l.unit}</td><td class="r num">${(+(g.n*g.per).toFixed(2)).toLocaleString("en-LK")} ${l.unit}</td></tr>`).join("");
+  const d=$("#dlg");
+  d.innerHTML=`<header><h2 style="margin:0">How ${esc(l.item)} was worked out</h2><p class="note" style="margin:4px 0 0">${esc(l.src)}</p></header>
+  <div class="body">
+    <p class="note">This window covers evening tea, dinner, morning tea and the morning meal. Lunch is in the 7:00 a.m. order.</p>
+    <div class="tblwrap"><table class="tbl"><thead><tr><th>Diet code</th><th class="r">Patients</th><th class="r">Each</th><th class="r">Total</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="formula num">Total need ${(+l.need.toFixed(2)).toLocaleString("en-LK")} ${l.unit}<br>− donations received by kitchen ${(l.donation||0).toLocaleString('en-LK')} ${l.unit} · − wastage cut 0%<br>= <b>${l.qtyTxt}</b> after rounding up to the order unit</div>
+    <p class="note">ND and patients bringing this meal from home are left out automatically. Half diets count at half.</p>
+  </div><footer><button class="btn primary" onclick="this.closest('dialog').close()">Close</button></footer>`;
+  d.showModal();
+}
+function downloadCSV(){
+  const lines=calc();
+  const csv=["Supplier,Serial,Item,Order quantity,Unit,Estimated cost (Rs)"].concat(lines.map(l=>[SUPPLIERS[l.group].name,l.serial,'"'+l.item+'"',(l.ord==="kg"?l.qty.toFixed(2):l.qty),l.ord,l.cost.toFixed(2)].join(","))).join("\n");
+  const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"})); a.download="order-health-730A-2026-11-29.csv"; a.click();
+  toast("Order downloaded as CSV");
+}
+
+/* ---- approval ---- */
+VIEWS.approve = () => {
+  if(rmState==="submitted"){
+    const r=rmCalc();
+    return `<h1>Approve order <span class="badge bad">Urgent</span></h1><p class="sub">Ready-made meals — special situation: ${esc(SIT.reason)}. Submitted by K. Silva. You were emailed at 12:03 p.m.</p>
+    <div class="panel"><div class="facts">
+      <div><span>Vendor (standby arrangement)</span><b style="font-size:20px">${ARR.vendor}</b><span class="note">${ARR.contract}</span></div>
+      <div><span>Meal packets</span><b class="num">${Object.values(r.meals).reduce((a,m)=>a+Object.values(m).reduce((x,y)=>x+y,0),0)}</b></div>
+      <div><span>Estimated cost</span><b class="num">${rs(r.total)}</b></div>
+      <div><span>Meals</span><b style="font-size:20px">${SIT.slots.map(m=>MEALS[m]).join(", ")}</b></div>
+    </div>
+    <div class="toolbar"><button class="btn primary" id="rmAppr">Approve and send to vendor</button><button class="btn danger" id="rmRet">Return to clerk</button></div></div>
+    <h2>Packets</h2>${rmTables(r)}
+    ${orderState==="submitted"?'<p class="note" style="margin-top:16px">The normal 12:00 order is also waiting. Approve this one first.</p>':''}`;
+  }
+  if(orderState!=="submitted") return `<h1>Approvals</h1><p class="sub">Orders waiting for your approval appear here.</p><div class="rows"><div class="row"><div class="main"><b>Nothing waiting</b><span>${orderState==="approved"?"Today's 12:00 order was approved and sent.":"The 12:00 order has not been submitted yet."}</span></div></div></div>`;
+  const o=orderView(true);
+  return `<h1>Approve order</h1><p class="sub">Submitted by K. Silva at 12:04 p.m. Evening tea, dinner and morning tea · delivery 2:00 p.m.</p>
+  <div class="panel">
+    <div class="facts">
+      <div><span>Estimated cost</span><b class="num">${rs(o.total)}</b></div>
+      <div><span>Patients</span><b class="num">${o.patients}</b><span class="note">Same day last week: 61</span></div>
+      <div><span>Month to date vs limit</span><b class="num">71%</b><div class="bar"><i style="width:71%"></i></div></div>
+      <div><span>Over item limits</span><b class="num">${o.over.length}</b><span class="note">${o.over.map(l=>l.item).join(", ")||"None"}</span></div>
+    </div>
+    ${o.over.length?`<p><b>Reason given:</b> Ward 4 admissions up 30% — PB/2026/118</p>`:""}
+    <div class="toolbar"><button class="btn primary" id="apprBtn">Approve and send to suppliers</button><button class="btn danger" id="retBtn">Return to clerk</button><button class="btn" data-rep="730">Print for signature</button></div>
+    <p class="note">Suppliers receive only their own items, with PDF and Excel attached (Circular para 9.4).</p>
+  </div>
+  <h2>Order lines</h2>${o.sups}`;
+};
+AFTER.approve = () => {
+  const ra=$("#rmAppr"); if(ra){ ra.onclick=()=>{ rmState="approved"; toast("Approved. "+ARR.vendor+" emailed with the packet list."); render(); }; $("#rmRet").onclick=()=>{ rmState="draft"; toast("Returned to clerk"); render(); }; return; }
+  bindHow();
+  const a=$("#apprBtn"); if(a) a.onclick=()=>{orderState="approved"; toast("Approved. Emails sent to 3 suppliers."); render();};
+  const r=$("#retBtn"); if(r) r.onclick=()=>{
+    const d=$("#dlg");
+    d.innerHTML=`<header><h2 style="margin:0">Return to clerk</h2></header><div class="body">${otherSelect("rCat","What needs fixing?",["Quantities look wrong","Over limit without good reason","Ward not reviewed","Wrong supplier"],"e.g. Duplicate order for Ward 2")}<div class="field"><label for="rr">Details for the clerk</label><textarea id="rr" rows="3"></textarea></div></div><footer><button class="btn" onclick="this.closest('dialog').close()">Cancel</button><button class="btn danger" id="rrGo">Return order</button></footer>`;
+    d.showModal(); $("#rrGo").onclick=()=>{ if(!$("#rCat").value){toast("Choose what needs fixing");return;} if(!otherOk(d)) return; const v=$("#rr").value.trim(); if(!v){toast("Enter details so the clerk knows what to fix");return;} returnedReason=otherVal("rCat")+" — "+v; orderState="draft"; d.close(); toast("Order returned"); render(); };
+  };
+  main.querySelectorAll("[data-rep]").forEach(b=>b.onclick=()=>toast("Opens the printable Health 730 A (PDF)"));
+};
+
+/* ---- receiving ---- */
+VIEWS.receive = () => {
+  const lines=calc();
+  let rm="";
+  if(rmState==="approved"){
+    const r=rmCalc();
+    const rowsP=[]; SIT.slots.forEach(m=>Object.entries(r.meals[m]).forEach(([k,q])=>rowsP.push({m,k,q})));
+    rm=`<h2 style="margin-top:0">Ready-made meals from ${ARR.vendor}</h2>
+    <div class="tblwrap"><table class="tbl"><thead><tr><th>Meal</th><th>Packet</th><th class="r">Ordered</th><th class="r">Received</th><th>Result</th></tr></thead><tbody>
+    ${rowsP.map((x,i)=>`<tr><td>${MEALS[x.m]}</td><td>${ARR.packets.find(k=>k.k===x.k).n}</td><td class="r num">${x.q}</td><td class="r"><input class="qty-in num" data-rcv="p${i}" data-ord="${x.q}" inputmode="numeric" aria-label="Received ${ARR.packets.find(k=>k.k===x.k).n}"></td><td data-res="p${i}"><span class="note">Not entered</span></td></tr>`).join("")}
+    ${Object.entries(r.extras).map(([n,q],i)=>`<tr><td>Extra</td><td>${n}</td><td class="r num">${q}</td><td class="r"><input class="qty-in num" data-rcv="e${i}" data-ord="${q}" inputmode="numeric" aria-label="Received ${n}"></td><td data-res="e${i}"><span class="note">Not entered</span></td></tr>`).join("")}
+    </tbody></table></div><p class="note">After receiving, send packets to wards using the distribution chart. Nurses confirm on Meal check.</p><h2>Raw provisions</h2>`;
+  }
+  return `<h1>Deliveries</h1>${rm}<p class="sub">2:00 p.m. delivery for today's 12:00 order. Enter what you actually received. Short items go to the Shortage Register (Health 945).</p>
+  ${orderState!=="approved"?`<div class="lead"><div class="big">—</div><p><b>No approved order yet for 2:00 p.m.</b><br>This list fills in once the order is approved. Showing the draft for preview.</p></div>`:""}
+  <div class="tblwrap"><table class="tbl"><thead><tr><th>Item</th><th>Supplier</th><th class="r">Ordered</th><th class="r">Received</th><th>Result</th></tr></thead><tbody>
+  ${lines.map((l,i)=>`<tr><td>${l.item}</td><td class="note">${SUPPLIERS[l.group].name}</td><td class="r num">${l.qtyTxt}</td><td class="r"><input class="qty-in num" data-rcv="${i}" data-ord="${l.ord==='kg'?l.qty.toFixed(2):l.qty}" inputmode="decimal" aria-label="Received ${l.item}"></td><td data-res="${i}"><span class="note">Not entered</span></td></tr>`).join("")}
+  </tbody></table></div>
+  <div class="toolbar" style="margin-top:16px"><button class="btn primary" id="rcvDone">Save receipt</button><span class="note">You cannot receive an order you placed or approved (Circular para 11.1).</span></div>`;
+};
+AFTER.receive = () => {
+  main.querySelectorAll("[data-rcv]").forEach(inp=>inp.oninput=()=>{
+    const cell=main.querySelector(`[data-res="${inp.dataset.rcv}"]`); const v=parseFloat(inp.value), o=parseFloat(inp.dataset.ord);
+    if(isNaN(v)) cell.innerHTML='<span class="note">Not entered</span>';
+    else if(v>=o) cell.innerHTML='<span class="badge good">Received in full</span>';
+    else { const id="sr"+String(inp.dataset.rcv).replace(/\W/g,""); if(!cell.querySelector("select")) cell.innerHTML=`<span class="badge bad">Short ${+(o-v).toFixed(2)}</span>${otherSelect(id,"Reason",["Supplier short","Rejected — poor quality","Wrong item delivered","Late — will supply later"],"e.g. Spoiled in transport")}`; else cell.querySelector(".badge").textContent="Short "+(+(o-v).toFixed(2)); }
+  });
+  $("#rcvDone").onclick=()=>{ const blank=[...main.querySelectorAll("[data-rcv]")].filter(i=>i.value==="").length; if(blank){toast(blank+" items still need a received quantity");return;}
+    if([...main.querySelectorAll("[data-other]")].some(s=>!s.value)){ toast("Choose a reason for each short item"); return; }
+    if(!otherOk(main)) return; toast("Receipt saved. Shortage Register updated."); };
+};
+
+/* ---- distribution ---- */
+VIEWS.dist = () => {
+  const meals=[["et","Evening tea 2:30"],["di","Dinner 5:30"],["mt","Morning tea 6:30"]];
+  const rows=WARDS.map(w=>{
+    const ps=P.filter(p=>p.ward===w.id);
+    const cnt = m => ps.filter(p=>slotsFor(p).includes(m)).reduce((a,p)=>a+factor(p),0);
+    const full = m => ps.filter(p=>slotsFor(p).includes(m)&&p.portion==="full").length;
+    const half = m => ps.filter(p=>slotsFor(p).includes(m)&&p.portion==="half").length;
+    return `<tr><td><b>${w.name}</b></td>${meals.map(([m])=>`<td class="r num">${full(m)} full${half(m)?` + ${half(m)} half`:""}</td>`).join("")}</tr>`;
+  }).join("");
+  let pk="";
+  if(SIT.active && (rmState==="approved"||rmState==="submitted"||rmState==="draft")){ const r=rmCalc(); pk=`<h2>Ready-made meal packets by ward</h2>${rmTables(r,true)}`; }
+  return `<h1>Distribution chart</h1><p class="sub">Portions to send to each ward. Ready from 12:00 noon (Circular para 13.1).</p>${pk}${pk?'<h2>Cooked in the kitchen</h2>':''}
+  <div class="tblwrap"><table class="tbl"><thead><tr><th>Ward</th>${meals.map(m=>`<th class="r">${m[1]}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>
+  <div class="toolbar" style="margin-top:16px"><button class="btn" onclick="window.print()">Print</button><button class="btn" data-email="Kitchen distribution chart">Email</button></div>`;
+};
+AFTER.dist = () => main.querySelectorAll("[data-email]").forEach(b=>b.onclick=()=>emailDlg(b.dataset.email));
+
+/* ---- donations (v1.2): clerk records, kitchen confirms ---- */
+VIEWS.donations = () => {
+  const list = `<div class="tblwrap"><table class="tbl"><thead><tr><th>Date</th><th>Donor</th><th>Item</th><th class="r">Quantity</th><th>Ward</th><th>Status</th><th></th></tr></thead><tbody>
+  ${DONATIONS.map(d=>`<tr><td>${d.date}</td><td>${esc(d.donor)}</td><td>${esc(d.item)}</td><td class="r num">${d.qty} ${d.unit}</td><td>${d.ward}</td>
+  <td>${d.status==="Waiting for kitchen"?'<span class="badge warn">Waiting for kitchen</span>':`<span class="badge good">Received ${d.received} ${d.unit}</span>`}${d.serial?'':'<br><span class="note">Not in Schedule 1 — not deducted</span>'}</td>
+  <td class="r">${role==="kitchen"&&d.status==="Waiting for kitchen"?`<button class="btn small primary" data-rc="${d.id}">Confirm received</button>`:role==="clerk"?`<button class="btn small" data-letter="${d.id}">Letter</button>`:""}</td></tr>`).join("")}
+  </tbody></table></div>`;
+  if(role==="kitchen") return `<h1>Donations</h1><p class="sub">Donations recorded by the diet clerk. Confirm what you actually received. Only received quantities are taken off the next order.</p>${list}`;
+  return `<h1>Donations</h1><p class="sub">Record food donated by individuals or organisations. The kitchen then confirms it received the items (Circular para 19).</p>
+  <div class="panel" style="max-width:820px; margin-bottom:24px">
+    <div class="grid2">
+      <div class="field"><label for="d1">Donor</label><input id="d1" placeholder="Name or organisation"></div>
+      <div class="field"><label for="d2">Date</label><input id="d2" type="date" value="2026-11-29"></div>
+    </div>
+    <div class="grid2">
+      <div>${otherSelect("dItem","Item",["Red raw rice","Sugar","Coconuts (850 g)","Sri Lankan Dhal","Full cream milk powder","Ripe bananas"],"e.g. Kurakkan flour")}</div>
+      <div class="grid2" style="gap:0 10px"><div class="field"><label for="d4">Quantity</label><input id="d4" inputmode="decimal"></div><div class="field"><label for="d5">Unit</label><select id="d5"><option>kg</option><option>each</option><option>packets</option><option>litres</option></select></div></div>
+    </div>
+    <div class="grid2">
+      <div class="field"><label for="d6">For ward <span class="note">(if the donor asks)</span></label><select id="d6"><option>All wards</option>${WARDS.map(w=>`<option>${w.name}</option>`).join("")}</select></div>
+      <label class="switch" style="border:0"><span><b>Packed food approved by Head of Institution</b><br><span class="note">Needed for packed food (para 19.2)</span></span><input type="checkbox" id="d7"></label>
+    </div>
+    <p class="note">Cooked food cannot be accepted as a donation.</p>
+    <button class="btn primary" id="dSave">Record donation</button>
+  </div>
+  <h2>Donation register</h2>${list}`;
+};
+AFTER.donations = () => {
+  const sv=$("#dSave");
+  if(sv) sv.onclick=()=>{
+    const donor=$("#d1").value.trim(), item=$("#dItem").value, qty=parseFloat($("#d4").value);
+    if(!donor||!item||!(qty>0)){ toast("Enter donor, item and quantity"); return; }
+    if(!otherOk(main)) return;
+    const itemTxt=otherVal("dItem"); const serialMap={"Red raw rice":"4031","Sugar":"4026","Coconuts (850 g)":"4045","Sri Lankan Dhal":"4021","Full cream milk powder":"6041","Ripe bananas":"2004"};
+    DONATIONS.unshift({id:Date.now(), donor, date:$("#d2").value.split("-").reverse().join("/"), item:itemTxt, serial:serialMap[item]||null, qty, unit:$("#d5").value, ward:$("#d6").value, status:"Waiting for kitchen", received:null});
+    toast("Donation recorded. Kitchen asked to confirm receipt."); render(); };
+  main.querySelectorAll("[data-rc]").forEach(b=>b.onclick=()=>{
+    const d=DONATIONS.find(x=>x.id==b.dataset.rc); const dl=$("#dlg");
+    dl.innerHTML=`<header><h2 style="margin:0">Confirm donation received</h2><p class="note" style="margin:4px 0 0">${esc(d.donor)} — ${esc(d.item)}, ${d.qty} ${d.unit} recorded by the diet clerk</p></header><div class="body">
+    <div class="field"><label for="rq">Quantity received (${d.unit})</label><input id="rq" inputmode="decimal" value=""></div>
+    <div class="field"><label for="rn">Note <span class="note">(optional)</span></label><input id="rn"></div></div>
+    <footer><button class="btn" onclick="this.closest('dialog').close()">Cancel</button><button class="btn primary" id="rqGo">Confirm received</button></footer>`;
+    dl.showModal(); $("#rqGo").onclick=()=>{ const v=parseFloat($("#rq").value); if(!(v>=0)){toast("Enter the quantity you received");return;} d.received=v; d.status="Received by kitchen"; dl.close(); toast(d.serial?"Confirmed. It will be taken off the next order.":"Confirmed and recorded."); render(); };
+  });
+  main.querySelectorAll("[data-letter]").forEach(b=>b.onclick=()=>toast("Letter of appreciation opens as PDF"));
+};
+
+/* ---- reports ---- */
+const REPORTS = [
+  ["Diet Sheet","Health 31","Per ward, per day"],
+  ["Analysis of Diets","Health 31 A","Monthly totals"],
+  ["Extras Sheet","Health 32","Per ward, per day"],
+  ["Summary of Extras","Health 32 A","Monthly totals"],
+  ["Order for Raw Provisions","Health 730 A","Per order"],
+  ["Shortage Register","Health 945","Short and rejected items"],
+  ["Milk Order and Register","Health 202 / 893","Daily"],
+  ["Monthly limits (CR book)","Schedule 16","Ordered vs approved limit"],
+  ["Kitchen distribution chart","—","Per window"],
+  ["Supplier monthly statement","—","For voucher settlement"],
+  ["Ward meal receipt log","—","Received vs expected, late and wrong-kind meals"],
+  ["Diet reminders","—","Who was emailed, which beds, outcome"],
+  ["Special situations and ready-made orders","—","Declarations, packets, cost"]
+];
+VIEWS.reports = () => `<h1>Reports</h1><p class="sub">Every report can be printed, downloaded or emailed.</p>
+  <div class="toolbar"><div class="field" style="margin:0"><label for="rd">Date</label><input id="rd" type="date" value="2026-11-29"></div><div class="field" style="margin:0"><label for="rw">Ward</label><select id="rw"><option>All wards</option>${WARDS.map(w=>`<option>${w.name}</option>`).join("")}</select></div></div>
+  <div class="rows">${REPORTS.map(([n,f,d])=>`<div class="row"><div class="main"><b>${n}</b><span>${f} · ${d}</span></div>
+    <button class="btn small" data-x="pdf|${n}">PDF</button><button class="btn small" data-x="xlsx|${n}">Excel</button><button class="btn small primary" data-email="${n}">Email</button></div>`).join("")}</div>
+  <h2>Scheduled emails</h2>
+  <div class="rows">
+    <div class="row"><div class="main"><b>Daily summary</b><span>Every day 1:00 p.m. to Director, FMC members · PDF</span></div><span class="badge good">On</span><button class="btn small" data-sched>Edit</button></div>
+    <div class="row"><div class="main"><b>Analysis of Diets (Health 31 A)</b><span>1st of each month to Hospital Secretary · Excel</span></div><span class="badge good">On</span><button class="btn small" data-sched>Edit</button></div>
+  </div>
+  <h2>Email log</h2>
+  <div class="rows">
+    <div class="row"><div class="main"><b>Diet reminder — Medical Ward 1 to Dr. A. Fernando</b><span>Today 11:45 a.m. · 1 bed</span></div><span class="badge good">Sent</span><button class="btn small" data-mail>View</button></div>
+    <div class="row"><div class="main"><b>Order 730A/2026/0331 to Lanka Dry Provisions</b><span>Today 12:09 p.m.</span></div><span class="badge good">Sent</span></div>
+    <div class="row"><div class="main"><b>Order 730A/2026/0331 to Sunrise Vegetable Suppliers</b><span>Today 12:09 p.m. · retried 3 times</span></div><span class="badge bad">Failed — phone supplier</span><button class="btn small" data-resend>Resend</button></div>
+  </div>`;
+AFTER.reports = () => {
+  main.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>{ const [t,n]=b.dataset.x.split("|"); toast(n+" downloaded as "+(t==="pdf"?"PDF":"Excel")); });
+  main.querySelectorAll("[data-email]").forEach(b=>b.onclick=()=>emailDlg(b.dataset.email));
+  main.querySelectorAll("[data-sched]").forEach(b=>b.onclick=()=>toast("Opens schedule: day, time, recipients, format"));
+  main.querySelectorAll("[data-mail]").forEach(b=>b.onclick=reminderDlg);
+  main.querySelectorAll("[data-resend]").forEach(b=>b.onclick=()=>toast("Resending to Sunrise Vegetable Suppliers"));
+};
+function emailDlg(name){
+  const contacts=["Director","FMC members","Hospital Secretary","DD (Finance)","Diet Stewardess","Payment branch"];
+  const d=$("#dlg");
+  d.innerHTML=`<header><h2 style="margin:0">Email ${esc(name)}</h2></header><div class="body">
+    <p style="font-weight:700; margin:0 0 8px">Send to</p>
+    <div class="chips">${contacts.map((c,i)=>`<button class="chip" aria-pressed="${i<2}">${c}</button>`).join("")}</div>
+    <div class="field" style="margin-top:14px"><label for="em1">Other address <span class="note">(optional)</span></label><input id="em1" type="email" placeholder="name@health.gov.lk"></div>
+    <p style="font-weight:700; margin:0 0 8px">Attach as</p>
+    <div class="seg" role="group" aria-label="Format"><button aria-pressed="true" data-fmt>PDF</button><button aria-pressed="false" data-fmt>Excel</button><button aria-pressed="false" data-fmt>Both</button></div>
+    <div class="field" style="margin-top:14px"><label for="em2">Note</label><textarea id="em2" rows="3" placeholder="Short message for the recipients"></textarea></div>
+  </div><footer><button class="btn" onclick="this.closest('dialog').close()">Cancel</button><button class="btn primary" id="emGo">Send email</button></footer>`;
+  d.showModal();
+  d.querySelectorAll(".chip").forEach(c=>c.onclick=()=>c.setAttribute("aria-pressed", c.getAttribute("aria-pressed")!=="true"));
+  d.querySelectorAll("[data-fmt]").forEach(c=>c.onclick=()=>{d.querySelectorAll("[data-fmt]").forEach(x=>x.setAttribute("aria-pressed","false")); c.setAttribute("aria-pressed","true");});
+  $("#emGo").onclick=()=>{ const n=d.querySelectorAll('.chip[aria-pressed="true"]').length + ($("#em1").value?1:0); if(!n){toast("Choose at least one recipient");return;} d.close(); toast("Email sent to "+n+" recipient"+(n>1?"s":"")); };
+}
+
+/* ---- admin ---- */
+VIEWS.setup = () => `<h1>Setup</h1><p class="sub">Finish these once. You can come back to any step.</p>
+  <ol class="steps rows">
+    <li class="done"><div class="main"><b>Hospital details</b><br><span class="note">Base Hospital (sample)</span></div><button class="btn small">Edit</button></li>
+    <li class="done"><div class="main"><b>Wards and beds</b><br><span class="note">4 wards, 80 beds</span></div><button class="btn small">Edit</button></li>
+    <li class="done"><div class="main"><b>Staff accounts</b><br><span class="note">23 users</span></div><button class="btn small">Edit</button></li>
+    <li class="done"><div class="main"><b>Suppliers, prices and monthly limits</b><br><span class="note">4 suppliers · price list valid to 31/12/2026</span></div><button class="btn small">Edit</button></li>
+    <li class="done"><div class="main"><b>Standby ready-made meal arrangement</b><br><span class="note">${ARR.vendor} · valid to ${ARR.validTo}</span></div><button class="btn small" data-goview="standby">View</button></li>
+    <li class="done"><div class="main"><b>Email sending</b><br><span class="note">Test email delivered 24/11/2026</span></div><button class="btn small" id="testMail">Send test email</button></li>
+    <li><div class="main"><b>Check diet scales against the circular</b><br><span class="note">Schedule 2 checked by Admin · waiting for a second person (FMC member)</span></div><span class="badge warn">1 of 2</span></li>
+    <li><div class="main"><b>Weekly diet programme</b><br><span class="note">Set by the Food Management Committee</span></div><button class="btn small primary" id="progBtn">Set programme</button></li>
+  </ol>`;
+AFTER.setup = () => { main.querySelectorAll("[data-goview]").forEach(b=>b.onclick=()=>{view=b.dataset.goview; render();}); $("#testMail").onclick=()=>toast("Test email sent to it.admin@hospital.example"); $("#progBtn").onclick=()=>{view="settings"; render();}; };
+VIEWS.settings = () => `<h1>Times and orders</h1><p class="sub">Changes apply from the next diet day.</p>
+  <div class="panel" style="max-width:760px">
+    <p style="font-weight:700; margin-top:0">Orders per diet day</p>
+    <div class="seg" role="group" aria-label="Orders per day"><button aria-pressed="true">Two (12:00 + 7:00 lunch count)</button><button aria-pressed="false">One (12:00)</button></div>
+    <div class="grid2" style="margin-top:18px">
+      <div class="field"><label for="s0">Email doctors before closing (minutes)</label><input id="s0" type="number" value="15" min="5" max="60"></div>
+      <div class="field"><label for="s0b">Meal counted late after (minutes)</label><input id="s0b" type="number" value="30"></div>
+      <div class="field"><label for="s1">Main order closes</label><input id="s1" type="time" value="12:00"></div>
+      <div class="field"><label for="s2">Delivery</label><input id="s2" type="time" value="14:00"></div>
+      <div class="field"><label for="s3">Lunch count closes</label><input id="s3" type="time" value="07:00"></div>
+      <div class="field"><label for="s4">Lunch delivery</label><input id="s4" type="time" value="08:00"></div>
+    </div>
+    <h2>Weekly diet programme</h2>
+    <div class="tblwrap"><table class="tbl"><thead><tr><th>Day</th><th>Patients</th><th>Minor employees</th></tr></thead><tbody>
+    ${[["Sunday","Vegetable","Vegetable"],["Monday","Egg","Egg"],["Tuesday","Fish","Vegetable"],["Wednesday","Dried fish (cheapest this week)","Fish"],["Thursday","Meat / canned fish","Vegetable"],["Friday","Fish","Meat / canned fish"],["Saturday","Egg (cheapest this week)","Dried fish"]].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("")}
+    </tbody></table></div>
+    <p class="note">Patients: 1 vegetable day, 4 protein days, 2 days chosen by lowest price (Circular para 5.1.2). Employees: 3 vegetable days (para 6.2).</p>
+    <button class="btn primary" id="saveSet">Save changes</button>
+  </div>`;
+AFTER.settings = () => $("#saveSet").onclick=()=>toast("Saved. Applies from Monday 30 November.");
+
+/* ---------- v1.1: reminder email preview ---------- */
+function reminderDlg(){
+  const beds = P.filter(p=>p.ward==="W1" && !p.diet && !p.late);
+  const d=$("#dlg");
+  d.innerHTML=`<header><h2 style="margin:0">Reminder email sent at 11:45 a.m.</h2></header><div class="body">
+  <div class="mailprev"><div class="hdr">To: Dr. A. Fernando<br>Subject: Medical Ward 1: ${beds.length||1} patient${beds.length>1?"s need":" needs"} a diet before 12:00 noon</div>
+  <p>The order for evening tea, dinner and tomorrow's morning tea closes at <b>12:00 noon</b>.</p>
+  <p>These beds have no diet yet:</p>
+  <ul>${(beds.length?beds:[{bed:17,bht:"BHT-4117"}]).map(p=>`<li>Bed ${p.bed} — ${p.bht}</li>`).join("")}</ul>
+  <p><span class="btn small primary" style="pointer-events:none">Open Medical Ward 1</span></p>
+  <p class="note">Diets not entered by 12:00 noon are not ordered, and the patient gets no hospital meal from this order. A diet entered later applies to the next order.</p></div>
+  <p class="note">Patient names are not included in emails.</p></div>
+  <footer><button class="btn primary" onclick="this.closest('dialog').close()">Close</button></footer>`;
+  d.showModal();
+}
+
+/* ---------- v1.1: nurse meal check ---------- */
+let mcMeal="di";
+function expectedLines(ward, meal){
+  const ps=P.filter(p=>p.ward===ward && patientMeals(p).includes(meal));
+  const lines={};
+  const packetMode = SIT.active && SIT.slots.includes(meal) && rmState!=="none";
+  ps.forEach(p=>{
+    let key;
+    if(packetMode){ const k=packetFor(p,meal); key = k ? k.n : "Prepared by kitchen: "+DIETS.find(d=>d.c===p.diet).n; }
+    else key = DIETS.find(d=>d.c===p.diet).n + " — " + (p.portion==="half"?"half":"full");
+    lines[key]=(lines[key]||0)+1;
+  });
+  const none = P.filter(p=>p.ward===ward && !p.diet).length;
+  return {lines, packetMode, none};
+}
+VIEWS.mealcheck = () => {
+  const ex = expectedLines(wardSel, mcMeal);
+  const done = mealChecks.filter(c=>c.ward===wardSel && c.meal===mcMeal);
+  return `<h1>Meal check</h1><p class="sub">${WARDS.find(w=>w.id===wardSel).name}. Check what arrived against what the ward should get.</p>
+  <div class="toolbar">
+    <div class="seg" role="group" aria-label="Ward">${WARDS.map(w=>`<button data-w="${w.id}" aria-pressed="${w.id===wardSel}">${w.name.replace(/(Medical|Surgical) Ward /,"W")}</button>`).join("")}</div>
+    <div class="seg" role="group" aria-label="Meal">${[["di","Dinner 5:30"],["mm","Breakfast 6:30"],["lu","Lunch 11:30"]].map(([m,l])=>`<button data-m="${m}" aria-pressed="${m===mcMeal}">${l}</button>`).join("")}</div>
+  </div>
+  ${ex.packetMode?'<p><span class="badge warn">Ready-made packets</span></p>':''}
+  ${done.length?`<div class="lead okay"><div class="big">✓</div><p><b>Checked by ${done[done.length-1].by} at ${done[done.length-1].at}.</b><br>${done[done.length-1].diff?done[done.length-1].diff:"All received as ordered."}</p></div>`:""}
+  <div class="tblwrap"><table class="tbl"><thead><tr><th>Should arrive</th><th class="r">Expected</th><th class="r">Received</th><th>Wrong kind</th></tr></thead><tbody>
+  ${Object.entries(ex.lines).map(([k,q],i)=>`<tr data-row="${i}"><td>${esc(k)}</td><td class="r num">${q}</td><td class="r"><input class="qty-in num" data-mc="${i}" data-exp="${q}" data-key="${esc(k)}" inputmode="numeric" aria-label="Received ${esc(k)}"></td><td><input type="checkbox" data-wk="${i}" style="width:22px;height:22px;accent-color:var(--alert)" aria-label="Wrong kind ${esc(k)}"></td></tr>`).join("")}
+  </tbody></table></div>
+  ${ex.none?`<p class="note">${ex.none} patient${ex.none>1?"s have":" has"} no diet entered by the cut-off, so no meal was ordered for ${ex.none>1?"them":"them"}.</p>`:""}
+  <div style="margin-top:14px; max-width:620px">${otherSelect("mcWhy","If something was wrong, what was it?",["Fewer meals than expected","Wrong kind of meal","Arrived late","Food spoiled or cold"],"e.g. No spoons sent")}</div>
+  <div class="field" style="max-width:620px"><label for="mcNote">Note <span class="note">(optional)</span></label><input id="mcNote" placeholder="e.g. one diabetic meal replaced with normal rice & curry"></div>
+  <div class="toolbar"><button class="btn primary" id="mcAll">All received as ordered</button><button class="btn" id="mcDiff">Report difference</button></div>
+  <p class="note">The time is saved automatically. Meals received more than 30 minutes after meal time are marked late.</p>`;
+};
+AFTER.mealcheck = () => {
+  main.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>{wardSel=b.dataset.w; render();});
+  main.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{mcMeal=b.dataset.m; render();});
+  const paint=()=>main.querySelectorAll("[data-mc]").forEach(inp=>{ const tr=inp.closest("tr"); const wk=main.querySelector(`[data-wk="${inp.dataset.mc}"]`).checked; const v=inp.value; tr.className = v==="" && !wk ? "" : (wk || +v!==+inp.dataset.exp ? "bad":"ok"); });
+  main.querySelectorAll("[data-mc],[data-wk]").forEach(x=>x.oninput=paint);
+  $("#mcAll").onclick=()=>{ mealChecks.push({ward:wardSel, meal:mcMeal, by:"N.O. S. Kumari", at:"5:34 p.m.", diff:null}); toast("Logged: all received as ordered"); render(); };
+  $("#mcDiff").onclick=()=>{
+    let diffs=[...main.querySelectorAll("[data-mc]")].map(inp=>{ const wk=main.querySelector(`[data-wk="${inp.dataset.mc}"]`).checked; const v=inp.value===""?+inp.dataset.exp:+inp.value; const parts=[]; if(v!==+inp.dataset.exp) parts.push(`received ${v} of ${inp.dataset.exp}`); if(wk) parts.push("wrong kind"); return parts.length?inp.dataset.key+": "+parts.join(", "):null; }).filter(Boolean);
+    if(!$("#mcWhy").value){ toast("Choose what was wrong"); $("#mcWhy").focus(); return; }
+    if(!otherOk(main)) return;
+    diffs.push(otherVal("mcWhy"));
+    mealChecks.push({ward:wardSel, meal:mcMeal, by:"N.O. S. Kumari", at:"5:41 p.m.", diff:"Difference reported: "+diffs.join("; ")+". Kitchen and diet clerk alerted."});
+    toast("Difference logged. Kitchen and diet clerk alerted."); render(); };
+};
+
+/* ---------- v1.1: special situation (clerk) ---------- */
+function rmTables(r, byWardOnly){
+  const pk=k=>ARR.packets.find(x=>x.k===k).n;
+  let html="";
+  if(!byWardOnly){
+    html+=`<div class="tblwrap"><table class="tbl"><thead><tr><th>Meal</th><th>Packet</th><th class="r">Packets</th></tr></thead><tbody>
+    ${SIT.slots.flatMap(m=>Object.entries(r.meals[m]||{}).map(([k,q])=>`<tr><td>${MEALS[m]}</td><td>${pk(k)}</td><td class="r num"><b>${q}</b></td></tr>`)).join("")}
+    ${Object.entries(r.extras).map(([n,q])=>`<tr><td>Extra items</td><td>${n}</td><td class="r num"><b>${q}</b></td></tr>`).join("")}
+    </tbody></table></div>`;
+  }
+  const keys=[...new Set(Object.values(r.wards).flatMap(o=>Object.keys(o)))];
+  html+=`<div class="tblwrap" style="margin-top:12px"><table class="tbl"><thead><tr><th>Ward</th><th>Meal</th>${keys.map(k=>`<th class="r">${pk(k)}</th>`).join("")}</tr></thead><tbody>
+  ${Object.entries(r.wards).sort().map(([wk,o])=>{const [w,m]=wk.split("|"); return `<tr><td>${WARDS.find(x=>x.id===w).name}</td><td>${MEALS[m]}</td>${keys.map(k=>`<td class="r num">${o[k]||""}</td>`).join("")}</tr>`;}).join("")}
+  </tbody></table></div>`;
+  return html;
+}
+let sitDraft={reason:"Pandemic — staff shortage", slots:["di","mm","lu"], from:"2026-11-29", to:"2026-12-05", wards:"All wards"};
+VIEWS.situation = () => {
+  const reasons=["Shutdown or curfew","Pandemic — staff shortage","Travel restrictions — suppliers cannot deliver","Kitchen staff shortage","Kitchen breakdown","Other"];
+  if(!SIT.active){
+    return `<h1>Special situation</h1><p class="sub">Use this when suppliers cannot deliver raw provisions or there are not enough staff to cook. The hospital then orders ready-made meal packets from its standby vendor.</p>
+    <div class="lead okay"><div class="big">✓</div><p><b>Normal operation.</b><br>Meals are cooked in the hospital kitchen.</p></div>
+    <div class="panel" style="max-width:820px">
+      <p style="font-weight:700; margin-top:0">What is happening?</p>
+      <div class="chips">${reasons.map(r=>`<button class="chip" data-reason="${r}" aria-pressed="${sitDraft.reason===r}">${r}</button>`).join("")}</div>
+      ${sitDraft.reason==="Other"?`<div class="field" style="margin-top:12px; max-width:520px"><label for="sitOther">Please specify <span class="badge bad">Required</span></label><input id="sitOther" value="${esc(sitDraft.other||"")}" placeholder="e.g. Flooding — roads to the hospital closed"></div>`:""}
+      <div class="grid2" style="margin-top:16px">
+        <div class="field"><label for="sf">From</label><input id="sf" type="date" value="${sitDraft.from}"></div>
+        <div class="field"><label for="st">Until</label><input id="st" type="date" value="${sitDraft.to}"></div>
+      </div>
+      <p style="font-weight:700">Which meals come ready-made?</p>
+      <div class="cbgrid">${[["di","Dinner"],["mm","Breakfast"],["lu","Lunch"]].map(([m,l])=>`<label><input type="checkbox" data-slot="${m}" ${sitDraft.slots.includes(m)?"checked":""}> ${l}</label>`).join("")}</div>
+      <div class="field" style="margin-top:12px; max-width:360px"><label for="sw">Wards</label><select id="sw"><option>All wards</option>${WARDS.map(w=>`<option ${sitDraft.wards===w.name?"selected":""}>${w.name}</option>`).join("")}</select></div>
+      <div class="panel" style="background:var(--sunken); border:0; margin:8px 0 18px">
+        <b>Standby vendor: ${ARR.vendor}</b><br><span class="note">Contract ${ARR.contract} · valid to ${ARR.validTo} · needs ${ARR.lead} notice · ${ARR.packets.length} packet types</span>
+      </div>
+      <button class="btn primary" id="declare">Declare and prepare meal order</button>
+      <p class="note">Everyone will see a banner while the situation is active. Raw provisions are not ordered for these meals, so nothing is ordered twice.</p>
+    </div>`;
+  }
+  const r=rmCalc();
+  const unm=r.unmapped;
+  const allDecided = unm.every(u=>unmappedDecision[u.p.id]);
+  let status="";
+  if(rmState==="submitted") status=`<div class="lead"><div class="big">⏳</div><p><b>Waiting for approval (urgent).</b><br>Approving officers were emailed at 12:03 p.m.</p></div>`;
+  if(rmState==="approved") status=`<div class="lead okay"><div class="big">✓</div><p><b>Approved and sent to ${ARR.vendor}.</b><br>Delivery to the main kitchen: dinner by 4:30 p.m., breakfast by 6:00 a.m., lunch by 11:00 a.m.</p></div>`;
+  return `<h1>Special situation</h1><p class="sub">${esc(SIT.reason)} · ${SIT.from.split("-").reverse().join("/")} to ${SIT.to.split("-").reverse().join("/")} · ${SIT.wards}</p>
+  ${status}
+  <div class="panel" style="margin-bottom:20px">
+    <div class="facts">
+      <div><span>Vendor</span><b style="font-size:20px">${ARR.vendor}</b><span class="note">${ARR.email}</span></div>
+      <div><span>Meal packets</span><b class="num">${Object.values(r.meals).reduce((a,m)=>a+Object.values(m).reduce((x,y)=>x+y,0),0)}</b></div>
+      <div><span>Extra items</span><b class="num">${Object.values(r.extras).reduce((a,b)=>a+b,0)}</b></div>
+      <div><span>Estimated cost</span><b class="num">${rs(r.total)}</b></div>
+    </div>
+    ${unm.length?`<h2 style="margin-top:0">Arrange separately</h2><p class="note">No packet type covers these diets. Choose how each patient is fed.</p>
+      <div class="rows">${unm.map(u=>`<div class="row"><div class="main"><b>${WARDS.find(w=>w.id===u.p.ward).name}, bed ${u.p.bed}</b><span>${DIETS.find(d=>d.c===u.p.diet).n} diet</span></div>
+      <div class="seg" role="group" aria-label="Decision"><button data-un="${u.p.id}|KITCHEN" aria-pressed="${unmappedDecision[u.p.id]==="KITCHEN"}">Kitchen prepares</button><button data-un="${u.p.id}|EXTRA" aria-pressed="${unmappedDecision[u.p.id]==="EXTRA"}">Order as extra item</button></div></div>`).join("")}</div>`:""}
+    <div class="toolbar" style="margin-top:16px">
+      ${rmState==="none"||rmState==="draft"?`<button class="btn primary" id="rmSubmit" ${allDecided?"":"disabled title='Choose how each listed patient is fed'"}>Submit for approval (urgent)</button>`:""}
+      <button class="btn" id="rmPdf">Preview vendor email</button>
+      <button class="btn" id="extend">Extend</button>
+      <button class="btn danger" id="endSit">End situation</button>
+    </div>
+  </div>
+  <h2>Packets for the next diet day</h2>${rmTables(r)}
+  <p class="note">One packet per patient per meal. Patients bringing that meal from home and ND are left out. Half diets and children get half / child packets.</p>`;
+};
+AFTER.situation = () => {
+  main.querySelectorAll("[data-reason]").forEach(b=>b.onclick=()=>{ const o=$("#sitOther"); if(o) sitDraft.other=o.value; sitDraft.reason=b.dataset.reason; render(); if(sitDraft.reason==="Other") $("#sitOther").focus(); });
+  main.querySelectorAll("[data-slot]").forEach(c=>c.onchange=()=>{ sitDraft.slots=[...main.querySelectorAll("[data-slot]:checked")].map(x=>x.dataset.slot); });
+  const dc=$("#declare"); if(dc) dc.onclick=()=>{
+    sitDraft.from=$("#sf").value; sitDraft.to=$("#st").value; sitDraft.wards=$("#sw").value;
+    if(!sitDraft.slots.length){ toast("Choose at least one meal"); return; }
+    if(sitDraft.reason==="Other"){ const o=$("#sitOther").value.trim(); if(o.length<3){ toast("You chose Other. Please say what it is."); $("#sitOther").focus(); return; } sitDraft.other=o; }
+    Object.assign(SIT,{active:true, reason:sitDraft.reason==="Other"?"Other: "+sitDraft.other:sitDraft.reason, slots:[...sitDraft.slots], from:sitDraft.from, to:sitDraft.to, wards:sitDraft.wards}); rmState="draft";
+    toast("Special situation declared. Meal order prepared."); render(); };
+  main.querySelectorAll("[data-un]").forEach(b=>b.onclick=()=>{ const [id,dcs]=b.dataset.un.split("|"); unmappedDecision[id]=dcs; render(); });
+  const sb=$("#rmSubmit"); if(sb) sb.onclick=()=>{ rmState="submitted"; toast("Submitted. Approving officers emailed."); render(); };
+  const pv=$("#rmPdf"); if(pv) pv.onclick=vendorDlg;
+  const ex=$("#extend"); if(ex) ex.onclick=()=>toast("Choose a new end date — applies from the next order");
+  const en=$("#endSit"); if(en) en.onclick=()=>{ SIT.active=false; SIT.slots=[]; rmState="none"; toast("Special situation ended. Normal ordering from the next order."); render(); };
+};
+function vendorDlg(){
+  const r=rmCalc(); const d=$("#dlg");
+  d.innerHTML=`<header><h2 style="margin:0">Email to ${ARR.vendor}</h2></header><div class="body"><div class="mailprev">
+  <div class="hdr">To: ${ARR.email}<br>Subject: Ready-made meal order RM/2026/0012 — Base Hospital — from 29/11/2026<br>Attached: order PDF, order Excel</div>
+  <p>Under standby arrangement ${ARR.contract}, please supply the following to the main kitchen. Reason: ${esc(SIT.reason)}.</p>
+  ${rmTables(r)}
+  <p>Contact: K. Silva, Diet Clerk, 025 222 0000.</p></div><p class="note">Sent only after approval. No patient names are included.</p></div>
+  <footer><button class="btn primary" onclick="this.closest('dialog').close()">Close</button></footer>`;
+  d.showModal();
+}
+
+/* ---------- v1.1: standby arrangement (admin) ---------- */
+VIEWS.standby = () => `<h1>Standby meals</h1><p class="sub">Arrangements made in advance for ready-made meals during shutdowns, pandemics or staff shortages.</p>
+  <div class="panel" style="margin-bottom:20px">
+    <div class="facts">
+      <div><span>Vendor</span><b style="font-size:20px">${ARR.vendor}</b><span class="note">${ARR.email} · ${ARR.phone}</span></div>
+      <div><span>Contract</span><b style="font-size:20px">${ARR.contract}</b><span class="note">Valid to ${ARR.validTo}</span></div>
+      <div><span>Notice needed</span><b style="font-size:20px">${ARR.lead}</b></div>
+      <div><span>Backup vendor</span><b style="font-size:20px">Not set</b><span class="note">Recommended</span></div>
+    </div>
+    <div class="toolbar"><button class="btn">Edit</button><button class="btn">Add backup vendor</button></div>
+  </div>
+  <h2>Packet types</h2>
+  <div class="tblwrap"><table class="tbl"><thead><tr><th>Packet</th><th>For diets</th><th>Meals</th><th class="r">Price</th></tr></thead><tbody>
+  ${ARR.packets.map(k=>`<tr><td>${k.n}</td><td>${k.diets.map(c=>DIETS.find(d=>d.c===c).n).join(", ")}</td><td>${k.meals.map(m=>MEALS[m].split(" (")[0]).join(", ")}</td><td class="r num">${rs(k.price)}</td></tr>`).join("")}
+  </tbody></table></div>
+  <h2>Extra items</h2>
+  <div class="rows">${ARR.extras.map(e=>`<div class="row"><div class="main"><b>${e.n}</b><span>Not inside packets</span></div><span class="num">${rs(e.price)}</span></div>`).join("")}</div>
+  <p class="note">Liquid diet has no packet type, so those patients are listed for the clerk to arrange.</p>`;
+
+render();
+</script>
+</body>
+</html>

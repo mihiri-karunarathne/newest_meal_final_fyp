@@ -1,0 +1,21 @@
+item,unit,qty_per_employee_day,applies_to_variant,note
+Fresh fish,g,90,F,
+Meat or canned fish,g,90,MCF,
+Dry fish,g,60,DF,
+Egg (45 g),each,1,E,
+Leafy vegetable,g,45,ALL,
+Vegetable fruit,g,60,ALL,
+Pulses,g,30,ALL,
+Grain (green gram / kawpi / gram),g,90,ALL,Unit printed "Ml." — [NEEDS INPUT] confirm g
+Rice,g,130,ALL,Served approx. 390 g cooked (Circ. para 15.3)
+Tea leaves,g,2.5,ALL,
+Sugar,g,8,ALL,
+Limes,each,0.125,ALL,
+Coconut (850 g),each,0.1,ALL,
+Coconut oil,g,3.5,ALL,
+Green chillies,each,1,ALL,
+Salt,g,4,ALL,
+Curry stuff (Sch. 3),portion,0.5,ALL,
+Ripe bananas,each,2,ALL,
+Firewood,kg,0.5,ALL,
+Local dhal,g,30,V,"Sch. 15 note: 30 g local dhal on the 3 vegetable days"

@@ -38,7 +38,7 @@ function escapeHtml(s: string): string {
 }
 
 function getAllowedInternalDomains(): string[] {
-  const raw = process.env.INTERNAL_EMAIL_DOMAINS || 'hospital.local,hospital.example,health.gov.lk';
+  const raw = process.env.INTERNAL_EMAIL_DOMAINS || 'gmail.com,hospital.local,hospital.example,health.gov.lk';
   return raw
     .split(',')
     .map((d) => d.trim().toLowerCase())

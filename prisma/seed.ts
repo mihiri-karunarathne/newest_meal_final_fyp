@@ -368,13 +368,18 @@ async function seedDemoHospital(bySerial: Map<string, { id: string; serial: stri
         name: 'Base Hospital (Sample)',
         address: 'Hospital Road, Anuradhapura',
         phone: '025 222 0000',
-        dietOfficeEmail: 'diet.office@hospital.local',
+        dietOfficeEmail: 'hospitalmeal2@gmail.com',
         setupCompleted: true,
       },
     });
+  } else {
+    await prisma.hospital.update({
+      where: { id: existingHospital.id },
+      data: { dietOfficeEmail: 'hospitalmeal2@gmail.com' },
+    });
   }
 
-  // SMTP default config (Mailpit)
+  // SMTP default config (Mailpit in dev; update to Gmail SMTP in .env or Setup for live delivery)
   const existingSmtp = await prisma.smtpConfig.findFirst();
   if (!existingSmtp) {
     await prisma.smtpConfig.create({
@@ -382,10 +387,18 @@ async function seedDemoHospital(bySerial: Map<string, { id: string; serial: stri
         host: process.env.SMTP_HOST || 'localhost',
         port: parseInt(process.env.SMTP_PORT || '1025', 10),
         secure: false,
-        fromAddress: process.env.SMTP_FROM || 'dietdesk@hospital.local',
-        replyTo: process.env.DIET_OFFICE_EMAIL || 'diet.office@hospital.local',
+        fromAddress: process.env.SMTP_FROM || 'hospitalmeal2@gmail.com',
+        replyTo: process.env.DIET_OFFICE_EMAIL || 'hospitalmeal2@gmail.com',
         lastTestSuccess: true,
         lastTestAt: new Date(),
+      },
+    });
+  } else {
+    await prisma.smtpConfig.update({
+      where: { id: existingSmtp.id },
+      data: {
+        fromAddress: process.env.SMTP_FROM || 'hospitalmeal2@gmail.com',
+        replyTo: process.env.DIET_OFFICE_EMAIL || 'hospitalmeal2@gmail.com',
       },
     });
   }
@@ -429,14 +442,14 @@ async function seedDemoHospital(bySerial: Map<string, { id: string; serial: stri
     roles: Role[];
     wardCodes: string[];
   }> = [
-    { username: 'admin', fullName: 'IT Admin', designation: 'System Administrator', email: 'it.admin@hospital.local', roles: [Role.ADMIN], wardCodes: [] },
-    { username: 'dr.fernando', fullName: 'Dr. A. Fernando', designation: 'Medical Officer', email: 'dr.fernando@hospital.local', roles: [Role.MO], wardCodes: ['W1', 'W2', 'W3', 'W4'] },
-    { username: 'no.kumari', fullName: 'N.O. S. Kumari', designation: 'Nursing Officer in Charge', email: 'no.kumari@hospital.local', roles: [Role.NO], wardCodes: ['W1', 'W2', 'W3', 'W4'] },
-    { username: 'clerk.silva', fullName: 'K. Silva', designation: 'Diet Clerk', email: 'diet.office@hospital.local', roles: [Role.CLERK], wardCodes: [] },
-    { username: 'dr.wijesinghe', fullName: 'Dr. R. Wijesinghe', designation: 'Head of Institution', email: 'director@hospital.local', roles: [Role.APPROVER, Role.MGMT], wardCodes: [] },
-    { username: 'kitchen.herath', fullName: 'M. Herath', designation: 'Receiving Officer / Kitchen', email: 'kitchen@hospital.local', roles: [Role.RECEIVING], wardCodes: [] },
-    { username: 'overseer.perera', fullName: 'D. Perera', designation: 'Overseer', email: 'overseer@hospital.local', roles: [Role.OVERSEER], wardCodes: [] },
-    { username: 'fmc.member', fullName: 'S. Jayawardena', designation: 'FMC Member / Hospital Secretary', email: 'secretary@hospital.local', roles: [Role.MGMT, Role.APPROVER], wardCodes: [] },
+    { username: 'admin', fullName: 'IT Admin', designation: 'System Administrator', email: 'hospitalmeal2@gmail.com', roles: [Role.ADMIN], wardCodes: [] },
+    { username: 'dr.fernando', fullName: 'Dr. A. Fernando', designation: 'Medical Officer', email: 'mihizjp@gmail.com', roles: [Role.MO], wardCodes: ['W1', 'W2', 'W3', 'W4'] },
+    { username: 'no.kumari', fullName: 'N.O. S. Kumari', designation: 'Nursing Officer in Charge', email: 'liliw3492@gmail.com', roles: [Role.NO], wardCodes: ['W1', 'W2', 'W3', 'W4'] },
+    { username: 'clerk.silva', fullName: 'K. Silva', designation: 'Diet Clerk', email: 'hospitalmeal2@gmail.com', roles: [Role.CLERK], wardCodes: [] },
+    { username: 'dr.wijesinghe', fullName: 'Dr. R. Wijesinghe', designation: 'Head of Institution', email: 'mihizjp@gmail.com', roles: [Role.APPROVER, Role.MGMT], wardCodes: [] },
+    { username: 'kitchen.herath', fullName: 'M. Herath', designation: 'Receiving Officer / Kitchen', email: 'liliw3492@gmail.com', roles: [Role.RECEIVING], wardCodes: [] },
+    { username: 'overseer.perera', fullName: 'D. Perera', designation: 'Overseer', email: 'shannos123r@gmail.com', roles: [Role.OVERSEER], wardCodes: [] },
+    { username: 'fmc.member', fullName: 'S. Jayawardena', designation: 'FMC Member / Hospital Secretary', email: 'shannos123r@gmail.com', roles: [Role.MGMT, Role.APPROVER], wardCodes: [] },
   ];
 
   const usersByUsername = new Map<string, { id: string }>();
@@ -480,12 +493,12 @@ async function seedDemoHospital(bySerial: Map<string, { id: string; serial: stri
 
   // Suppliers
   const supDefs = [
-    { code: 'SUNRISE', name: 'Sunrise Vegetable Suppliers', email: 'orders@sunrise.example', phone: '025 222 1001', orderChannel: OrderChannel.EMAIL, groups: ['01', '02'] },
-    { code: 'LANKADRY', name: 'Lanka Dry Provisions', email: 'sales@lankadry.example', phone: '025 222 1002', orderChannel: OrderChannel.EMAIL, groups: ['03', '04', '05'] },
-    { code: 'CITYFOOD', name: 'City Food Distributors', email: 'hospital@cityfood.example', phone: '025 222 1003', orderChannel: OrderChannel.EMAIL, groups: ['06'] },
+    { code: 'SUNRISE', name: 'Sunrise Vegetable Suppliers', email: 'hospitalmeal2@gmail.com', phone: '025 222 1001', orderChannel: OrderChannel.EMAIL, groups: ['01', '02'] },
+    { code: 'LANKADRY', name: 'Lanka Dry Provisions', email: 'shannos123r@gmail.com', phone: '025 222 1002', orderChannel: OrderChannel.EMAIL, groups: ['03', '04', '05'] },
+    { code: 'CITYFOOD', name: 'City Food Distributors', email: 'liliw3492@gmail.com', phone: '025 222 1003', orderChannel: OrderChannel.EMAIL, groups: ['06'] },
     { code: 'CFC', name: 'Ceylon Fisheries Corporation', email: null, phone: '011 252 3227', orderChannel: OrderChannel.PHONE, groups: ['07'] },
     { code: 'WIJAYA', name: 'Wijaya Firewood', email: null, phone: '025 222 1005', orderChannel: OrderChannel.PHONE, groups: ['08'] },
-    { code: 'LANKACAT', name: 'Lanka Catering Services', email: 'orders@lankacatering.example', phone: '011 255 0000', orderChannel: OrderChannel.EMAIL, groups: [] },
+    { code: 'LANKACAT', name: 'Lanka Catering Services', email: 'shannos123r@gmail.com', phone: '011 255 0000', orderChannel: OrderChannel.EMAIL, groups: [] },
   ];
 
   const suppliers = new Map<string, { id: string }>();
@@ -694,27 +707,49 @@ async function seedDemoHospital(bySerial: Map<string, { id: string; serial: stri
   }
 
   // Contacts & Contact Groups
-  const existingGroups = await prisma.contactGroup.count();
-  if (existingGroups === 0) {
-    const contacts = [
-      { name: 'Director', email: 'director@hospital.local', roleLabel: 'Head of Institution', internal: true },
-      { name: 'Hospital Secretary', email: 'secretary@hospital.local', roleLabel: 'Hospital Secretary', internal: true },
-      { name: 'DD (Finance)', email: 'dd.finance@hospital.local', roleLabel: 'Deputy Director Finance', internal: true },
-      { name: 'Diet Stewardess', email: 'stewardess@hospital.local', roleLabel: 'Kitchen', internal: true },
-      { name: 'Payment Branch', email: 'payments@hospital.local', roleLabel: 'Accounts', internal: true },
-    ];
-    const createdContacts = [];
-    for (const c of contacts) {
-      createdContacts.push(await prisma.contact.create({ data: c }));
-    }
-    const fmc = await prisma.contactGroup.create({ data: { name: 'FMC members', description: 'Food Management Committee' } });
-    const progGroup = await prisma.contactGroup.create({ data: { name: 'Weekly programme', description: 'Internal distribution list for weekly programme' } });
-    for (const c of createdContacts) {
-      await prisma.contactGroupMember.create({ data: { groupId: progGroup.id, contactId: c.id } });
-    }
-    for (const c of createdContacts.slice(0, 3)) {
-      await prisma.contactGroupMember.create({ data: { groupId: fmc.id, contactId: c.id } });
-    }
+  const contacts = [
+    { name: 'Director (Dr. R. Wijesinghe)', email: 'mihizjp@gmail.com', roleLabel: 'Head of Institution', internal: true },
+    { name: 'Hospital Secretary', email: 'shannos123r@gmail.com', roleLabel: 'Hospital Secretary', internal: true },
+    { name: 'DD (Finance) & Diet Stewardess', email: 'liliw3492@gmail.com', roleLabel: 'Finance / Kitchen', internal: true },
+    { name: 'Diet Office', email: 'hospitalmeal2@gmail.com', roleLabel: 'Diet Clerk', internal: true },
+  ];
+  const createdContacts = [];
+  for (const c of contacts) {
+    createdContacts.push(
+      await prisma.contact.upsert({
+        where: { email: c.email },
+        update: { name: c.name, roleLabel: c.roleLabel, internal: c.internal, active: true },
+        create: c,
+      }),
+    );
+  }
+  // Deactivate any old sample .local contacts
+  await prisma.contact.updateMany({
+    where: { email: { endsWith: '@hospital.local' } },
+    data: { active: false },
+  });
+
+  const fmc = await prisma.contactGroup.upsert({
+    where: { name: 'FMC members' },
+    update: {},
+    create: { name: 'FMC members', description: 'Food Management Committee' },
+  });
+  const progGroup = await prisma.contactGroup.upsert({
+    where: { name: 'Weekly programme' },
+    update: {},
+    create: { name: 'Weekly programme', description: 'Internal distribution list for weekly programme' },
+  });
+  for (const c of createdContacts) {
+    await prisma.contactGroupMember.upsert({
+      where: { groupId_contactId: { groupId: progGroup.id, contactId: c.id } },
+      update: {},
+      create: { groupId: progGroup.id, contactId: c.id },
+    });
+    await prisma.contactGroupMember.upsert({
+      where: { groupId_contactId: { groupId: fmc.id, contactId: c.id } },
+      update: {},
+      create: { groupId: fmc.id, contactId: c.id },
+    });
   }
 
   // Patients (seed only if none exist)
@@ -897,7 +932,7 @@ async function seedDemoHospital(bySerial: Map<string, { id: string; serial: stri
           time: '08:00',
           dayOfMonth: 1,
           format: 'xlsx',
-          recipients: { groups: ['FMC members'], extraEmails: ['secretary@hospital.local'] },
+          recipients: { groups: ['FMC members'], extraEmails: ['shannos123r@gmail.com'] },
           active: true,
         },
       ],

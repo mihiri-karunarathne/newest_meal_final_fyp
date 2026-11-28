@@ -24,7 +24,7 @@ export default function SetupPage() {
   const { toast } = useApp();
   const [data, setData] = useState<AdminPayload | null>(null);
   const [tab, setTab] = useState<'checklist' | 'scales' | 'users' | 'audit'>('checklist');
-  const [testEmail, setTestEmail] = useState('it.admin@hospital.local');
+  const [testEmail, setTestEmail] = useState('mihizjp@gmail.com');
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {

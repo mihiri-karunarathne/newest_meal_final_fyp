@@ -8,7 +8,11 @@ import { getSettingString } from './day-order.service';
  * Checks every active ward for present patients without an active diet (excl. late admissions).
  * Sends one email per assigned MO per window containing bed + BHT ONLY (no patient names).
  */
-export async function runDietReminders(dietDate: string, window: OrderWindow) {
+export async function runDietReminders(
+  dietDate: string,
+  window: OrderWindow,
+  forceResend = false,
+) {
   const cutoffHHmm =
     window === OrderWindow.B
       ? await getSettingString('window_B_cutoff', '07:00')
@@ -25,7 +29,7 @@ export async function runDietReminders(dietDate: string, window: OrderWindow) {
     const alreadySent = await prisma.dietReminder.findUnique({
       where: { dietDate_window_wardId: { dietDate, window, wardId: ward.id } },
     });
-    if (alreadySent) continue;
+    if (alreadySent && !forceResend) continue;
 
     const patients = await prisma.patient.findMany({
       where: { wardId: ward.id, dischargedAt: null, lateAdmission: false },
@@ -80,20 +84,30 @@ export async function runDietReminders(dietDate: string, window: OrderWindow) {
       }
     }
 
-    const record = await prisma.dietReminder.create({
-      data: {
+    const bedsPayload = missing.map((p) => ({
+      patientId: p.id,
+      bedLabel: p.bed.label,
+      bhtNo: p.bhtNo,
+      outcome: 'PENDING',
+    }));
+
+    const record = await prisma.dietReminder.upsert({
+      where: { dietDate_window_wardId: { dietDate, window, wardId: ward.id } },
+      update: {
+        sentAt: new Date(),
+        recipientUserIds,
+        missingEmailMOs,
+        emailStatus: overallStatus,
+        beds: bedsPayload,
+      },
+      create: {
         dietDate,
         window,
         wardId: ward.id,
         recipientUserIds,
         missingEmailMOs,
         emailStatus: overallStatus,
-        beds: missing.map((p) => ({
-          patientId: p.id,
-          bedLabel: p.bed.label,
-          bhtNo: p.bhtNo,
-          outcome: 'PENDING',
-        })),
+        beds: bedsPayload,
       },
     });
     results.push(record);

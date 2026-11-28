@@ -193,7 +193,7 @@ export async function POST(req: NextRequest) {
 
     if (body.action === 'send_reminders') {
       assertCan(user, 'ward:confirm');
-      const sent = await runDietReminders(body.dietDate, body.window);
+      const sent = await runDietReminders(body.dietDate, body.window, true);
       return NextResponse.json({ sentCount: sent.length, reminders: sent });
     }
 

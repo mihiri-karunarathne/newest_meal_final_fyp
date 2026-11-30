@@ -757,7 +757,7 @@ export async function approveOrder(orderId: string, user: SessionUser) {
   const hospital = await prisma.hospital.findFirst();
   const hospitalName = hospital?.name || 'Base Hospital';
   const dietOfficeEmail = hospital?.dietOfficeEmail || process.env.DIET_OFFICE_EMAIL || 'diet.office@hospital.local';
-  const dietOfficePhone = hospital?.phone || process.env.DIET_OFFICE_PHONE || '025 222 0000';
+  const dietOfficePhone = hospital?.phone || process.env.DIET_OFFICE_PHONE || '0705239939';
 
   let sentCount = 0;
   let failedCount = 0;

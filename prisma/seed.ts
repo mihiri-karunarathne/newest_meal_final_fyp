@@ -368,7 +368,7 @@ async function seedDemoHospital(bySerial: Map<string, { id: string; serial: stri
       data: {
         name: 'Base Hospital (Sample)',
         address: 'Hospital Road, Anuradhapura',
-        phone: '025 222 0000',
+        phone: '0705239939',
         dietOfficeEmail: 'hospitalmeal2@gmail.com',
         setupCompleted: true,
       },
@@ -376,7 +376,7 @@ async function seedDemoHospital(bySerial: Map<string, { id: string; serial: stri
   } else {
     await prisma.hospital.update({
       where: { id: existingHospital.id },
-      data: { dietOfficeEmail: 'hospitalmeal2@gmail.com' },
+      data: { phone: '0705239939', dietOfficeEmail: 'hospitalmeal2@gmail.com' },
     });
   }
 

@@ -38,7 +38,7 @@ function escapeHtml(s: string): string {
 }
 
 function getAllowedInternalDomains(): string[] {
-  const raw = process.env.INTERNAL_EMAIL_DOMAINS || 'gmail.com,hospital.local,hospital.example,health.gov.lk';
+  const raw = process.env.INTERNAL_EMAIL_DOMAINS || 'gmail.com,dietdesk.private,hospital.local';
   return raw
     .split(',')
     .map((d) => d.trim().toLowerCase())
@@ -187,7 +187,7 @@ export async function sendDietDeskEmail(input: SendEmailInput): Promise<{
   const hospital = await prisma.hospital.findFirst();
   const hospitalName = hospital?.name || 'Base Hospital';
   const dietOfficeEmail = hospital?.dietOfficeEmail || process.env.DIET_OFFICE_EMAIL || 'diet.office@hospital.local';
-  const dietOfficePhone = hospital?.phone || process.env.DIET_OFFICE_PHONE || '025 222 0000';
+  const dietOfficePhone = hospital?.phone || process.env.DIET_OFFICE_PHONE || '0705239939';
 
   const count = (await prisma.emailLog.count()) + 1;
   const refNo = `EM-${String(count).padStart(5, '0')}`;

@@ -1,0 +1,15 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
+  "buildCommand": "npm run vercel-build",
+  "crons": [
+    {
+      "path": "/api/v1/cron?job=reminders",
+      "schedule": "15 6 * * *"
+    },
+    {
+      "path": "/api/v1/cron?job=freeze",
+      "schedule": "30 6 * * *"
+    }
+  ]
+}

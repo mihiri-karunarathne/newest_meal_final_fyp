@@ -206,7 +206,9 @@ export async function setSessionCookie(token: string, expiresAt: Date): Promise<
   cookieStore.set(SESSION_COOKIE, token, {
     httpOnly: true,
     sameSite: 'lax',
-    secure: process.env.NODE_ENV === 'production' && (process.env.APP_URL?.startsWith('https://') ?? false),
+    secure:
+      process.env.NODE_ENV === 'production' &&
+      (process.env.VERCEL === '1' || (process.env.APP_URL?.startsWith('https://') ?? false)),
     path: '/',
     expires: expiresAt,
   });

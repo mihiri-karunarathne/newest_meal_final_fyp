@@ -56,6 +56,14 @@ npm test                   # Full unit + PostgreSQL integration suite
 npm run build              # Production Next.js + worker build
 ```
 
+## Web Hosting (Vercel + Neon PostgreSQL — Auto-Deploy on GitHub Push)
+
+1. Create a free PostgreSQL 16 database on [Neon](https://neon.tech) (or add the Neon integration inside Vercel) and copy its `DATABASE_URL`.
+2. Import this GitHub repository (`mihiri-karunarathne/newest_meal_final_fyp`) in [Vercel](https://vercel.com/new).
+3. Add the environment variables (`DATABASE_URL`, `AUTH_SECRET`, `APP_ENCRYPTION_KEY`, `CRON_SECRET`, `SEED_DEMO_DATA=true`, and your SMTP variables).
+4. Click **Deploy** — `scripts/vercel-build.mjs` automatically runs `prisma generate`, syncs the schema, applies PostgreSQL immutability triggers, seeds MOH Circular 01-21/2015 data on first deploy, and builds Next.js.
+5. Every future `git push origin main` automatically rebuilds and updates the live web app for all users.
+
 ## Documentation & Records
 
 - Complete build specifications: `docs/01_project_definition/` – `docs/07_agent_management/`

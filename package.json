@@ -5,9 +5,13 @@
   "description": "DietDesk — Hospital Diet & Meal Management System (MOH General Circular 01-21/2015)",
   "scripts": {
     "dev": "next dev",
+    "postinstall": "prisma generate",
     "build": "next build && npm run build:worker",
+    "vercel-build": "node scripts/vercel-build.mjs",
     "build:worker": "tsc -p tsconfig.worker.json",
     "start": "next start",
+    "db:triggers": "tsx scripts/apply-triggers.ts",
+    "db:init-cloud": "prisma db push --skip-generate && tsx scripts/apply-triggers.ts && tsx prisma/seed.ts",
     "worker:dev": "tsx src/worker/index.ts",
     "worker:start": "node dist/worker/index.js",
     "lint": "eslint src --ext .ts,.tsx",

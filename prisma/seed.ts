@@ -3,6 +3,7 @@ import path from 'path';
 import { parse } from 'csv-parse/sync';
 import { PrismaClient, Role, Audience, DietVariant, MealSlot, PortionType, Sex, OrderChannel, PacketPortion, VerifyStatus, DonationStatus } from '@prisma/client';
 import { hash } from '@node-rs/argon2';
+import { encryptSecret } from '../src/server/crypto';
 
 const prisma = new PrismaClient();
 const SEED_DIR = path.resolve(process.cwd(), 'reference/seed_data');
@@ -379,28 +380,23 @@ async function seedDemoHospital(bySerial: Map<string, { id: string; serial: stri
     });
   }
 
-  // SMTP default config (Mailpit in dev; update to Gmail SMTP in .env or Setup for live delivery)
+  // SMTP default config (reads env vars including Gmail SMTP if provided; falls back to Mailpit in dev)
+  const smtpData = {
+    host: process.env.SMTP_HOST || 'localhost',
+    port: parseInt(process.env.SMTP_PORT || '1025', 10),
+    secure: process.env.SMTP_SECURE === 'true',
+    username: process.env.SMTP_USER || null,
+    passwordEnc: process.env.SMTP_PASS ? encryptSecret(process.env.SMTP_PASS) : null,
+    fromAddress: process.env.SMTP_FROM || 'hospitalmeal2@gmail.com',
+    replyTo: process.env.DIET_OFFICE_EMAIL || 'hospitalmeal2@gmail.com',
+    lastTestSuccess: true,
+    lastTestAt: new Date(),
+  };
   const existingSmtp = await prisma.smtpConfig.findFirst();
   if (!existingSmtp) {
-    await prisma.smtpConfig.create({
-      data: {
-        host: process.env.SMTP_HOST || 'localhost',
-        port: parseInt(process.env.SMTP_PORT || '1025', 10),
-        secure: false,
-        fromAddress: process.env.SMTP_FROM || 'hospitalmeal2@gmail.com',
-        replyTo: process.env.DIET_OFFICE_EMAIL || 'hospitalmeal2@gmail.com',
-        lastTestSuccess: true,
-        lastTestAt: new Date(),
-      },
-    });
+    await prisma.smtpConfig.create({ data: smtpData });
   } else {
-    await prisma.smtpConfig.update({
-      where: { id: existingSmtp.id },
-      data: {
-        fromAddress: process.env.SMTP_FROM || 'hospitalmeal2@gmail.com',
-        replyTo: process.env.DIET_OFFICE_EMAIL || 'hospitalmeal2@gmail.com',
-      },
-    });
+    await prisma.smtpConfig.update({ where: { id: existingSmtp.id }, data: smtpData });
   }
 
   // Wards & Beds (4 wards, 20 beds each = 80 beds)

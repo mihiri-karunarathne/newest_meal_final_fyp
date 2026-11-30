@@ -21,7 +21,7 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
-  output: 'standalone',
+  ...(process.env.DOCKER_BUILD === 'true' ? { output: 'standalone' as const } : {}),
   serverExternalPackages: [
     '@node-rs/argon2',
     '@react-pdf/renderer',

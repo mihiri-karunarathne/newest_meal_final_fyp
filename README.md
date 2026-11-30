@@ -1,5 +1,6 @@
 # DietDesk — Hospital Diet & Meal Management System
 
+**Live Web App:** https://newest-meal-final-fyp.vercel.app  
 Full-stack web application implementing **Sri Lanka Ministry of Health General Circular 01-21/2015** (*Supply of Diets to Patients and Minor Employees in Medical Institutions*).
 
 ## Architecture & Technology Stack

@@ -20,7 +20,9 @@ export async function runDietReminders(
   const cutoffLabel = window === OrderWindow.B ? '7:00 a.m.' : '12:00 noon';
   const windowMeals =
     window === OrderWindow.B ? "today's lunch" : "evening tea, dinner and tomorrow's morning tea";
-  const appUrl = process.env.APP_URL || 'http://localhost:3000';
+  const appUrl =
+    process.env.APP_URL ||
+    (process.env.VERCEL ? 'https://newest-meal-final-fyp.vercel.app' : 'http://localhost:3000');
 
   const wards = await prisma.ward.findMany({ where: { active: true } });
   const results = [];

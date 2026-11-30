@@ -1,5 +1,8 @@
 # Final Handover — DietDesk v1.0.0
 
+- **Live Hosted URL (Vercel + Neon PostgreSQL):** https://newest-meal-final-fyp.vercel.app
+- **GitHub Repository (auto-deploys on push to `main`):** https://github.com/mihiri-karunarathne/newest_meal_final_fyp
+
 ## What Was Built
 
 A full-stack Next.js 15 + React 19 + TypeScript + PostgreSQL 16 + Prisma + pg-boss application implementing **MOH General Circular 01-21/2015** without paper:

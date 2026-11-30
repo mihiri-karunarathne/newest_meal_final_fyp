@@ -673,7 +673,9 @@ export async function submitOrder(orderId: string, user: SessionUser) {
       user.fullName,
     );
 
-    const appUrl = process.env.APP_URL || 'http://localhost:3000';
+    const appUrl =
+      process.env.APP_URL ||
+      (process.env.VERCEL ? 'https://newest-meal-final-fyp.vercel.app' : 'http://localhost:3000');
     for (const appr of approvers) {
       if (!appr.email) continue;
       await sendDietDeskEmail({

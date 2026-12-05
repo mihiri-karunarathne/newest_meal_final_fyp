@@ -3,7 +3,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import Link from 'next/link';
 import { useApp } from '@/components/AppShell';
-import { BoardPatient, DietPanel } from '@/components/DietPanel';
+import { BoardPatient, DietPanel, ExtraFoodOption } from '@/components/DietPanel';
 
 interface WardOption {
   id: string;
@@ -18,7 +18,7 @@ export default function WardBoardPage() {
   const [selectedWardId, setSelectedWardId] = useState<string>('');
   const [patients, setPatients] = useState<BoardPatient[]>([]);
   const [variant, setVariant] = useState('V');
-  const [extraFoodItems, setExtraFoodItems] = useState<Array<{ id: string; serial: string; name: string; baseUnit: string }>>([]);
+  const [extraFoodItems, setExtraFoodItems] = useState<ExtraFoodOption[]>([]);
   const [activePatient, setActivePatient] = useState<BoardPatient | null>(null);
   const [loading, setLoading] = useState(true);
 

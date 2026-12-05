@@ -25,6 +25,9 @@ export type Action =
   | 'standby:view'
   | 'standby:manage'
   | 'distribution:view'
+  | 'kitchen-status:view'
+  | 'limit:view'
+  | 'limit:manage'
   | 'employee:view'
   | 'employee:mark'
   | 'report:view'
@@ -58,6 +61,9 @@ const ACTION_ROLES: Record<Action, Role[]> = {
   'standby:view': [Role.CLERK, Role.APPROVER, Role.RECEIVING, Role.ADMIN, Role.MGMT],
   'standby:manage': [Role.ADMIN],
   'distribution:view': [Role.MO, Role.NO, Role.CLERK, Role.APPROVER, Role.RECEIVING, Role.MGMT],
+  'kitchen-status:view': [Role.CLERK, Role.RECEIVING, Role.APPROVER, Role.MGMT, Role.ADMIN],
+  'limit:view': [Role.CLERK, Role.ADMIN, Role.APPROVER, Role.MGMT, Role.MO],
+  'limit:manage': [Role.CLERK, Role.ADMIN],
   'employee:view': [Role.CLERK, Role.APPROVER, Role.RECEIVING, Role.OVERSEER, Role.ADMIN, Role.MGMT],
   'employee:mark': [Role.OVERSEER],
   'report:view': [Role.MO, Role.NO, Role.CLERK, Role.APPROVER, Role.RECEIVING, Role.OVERSEER, Role.ADMIN, Role.MGMT],

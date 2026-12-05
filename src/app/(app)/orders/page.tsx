@@ -42,9 +42,22 @@ function fmtRs(n: number) {
   return `Rs. ${n.toLocaleString('en-LK', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
+interface ItemBudgetAvailability {
+  status: 'AVAILABLE' | 'LOW' | 'BLOCKED';
+  blocked: boolean;
+  blockReason: string | null;
+  monthlyRemainingRs: number | null;
+  yearlyRemainingRs: number | null;
+  monthlyBudgetRs: number | null;
+  yearlyBudgetRs: number | null;
+  minRemainingRs: number | null;
+  suggestedSubstitutes: Array<{ name: string; unitPriceRs: number | null; note: string }>;
+}
+
 export default function OrdersPage() {
   const { toast } = useApp();
   const [orders, setOrders] = useState<OrderRecord[]>([]);
+  const [itemAvailability, setItemAvailability] = useState<Record<string, ItemBudgetAvailability>>({});
   const [selectedId, setSelectedId] = useState<string>('');
   const [traceLine, setTraceLine] = useState<{ name: string; trace: CalcTrace } | null>(null);
   const [overInputs, setOverInputs] = useState<Record<string, { reason: string; ref: string }>>({});
@@ -59,6 +72,7 @@ export default function OrdersPage() {
         const d = await res.json();
         const rawOrders = (d.orders || []).filter((o: OrderRecord) => o.type !== 'URGENT_READY_MADE');
         setOrders(rawOrders);
+        setItemAvailability(d.itemAvailability || {});
         if (rawOrders.length > 0 && !selectedId) {
           setSelectedId(rawOrders[0].id);
         }
@@ -320,6 +334,12 @@ export default function OrdersPage() {
           >
             Donations
           </Link>
+          <Link
+            href="/limits"
+            className="min-h-[44px] px-4 inline-flex items-center rounded-m border border-line bg-surface hover:bg-sunken font-bold"
+          >
+            Budget &amp; limits
+          </Link>
         </div>
       </div>
 
@@ -362,7 +382,14 @@ export default function OrdersPage() {
                   <tbody>
                     {lines.map((l) => {
                       const pct = l.limitPct ? Number(l.limitPct) : null;
-                      const rowBg = pct && pct > 100 ? 'bg-alert-soft' : pct && pct >= 90 ? 'bg-turmeric-soft' : '';
+                      const av = itemAvailability[l.foodItem.id];
+                      const isBudgetFlag = av?.blocked || av?.status === 'LOW';
+                      const rowBg =
+                        (pct && pct > 100) || av?.blocked
+                          ? 'bg-alert-soft'
+                          : (pct && pct >= 90) || av?.status === 'LOW'
+                            ? 'bg-turmeric-soft'
+                            : '';
                       return (
                         <tr key={l.id} className={`border-t border-line ${rowBg}`}>
                           <td className="py-2.5 px-4">
@@ -391,6 +418,19 @@ export default function OrdersPage() {
                             ) : (
                               <span className="text-[14px] text-muted">Within limit</span>
                             )}
+                            {av?.monthlyRemainingRs !== null && av?.monthlyRemainingRs !== undefined && (
+                              <span className={`block text-[13px] mt-1 tabular-nums ${av.blocked ? 'text-alert font-bold' : 'text-muted'}`}>
+                                Budget rem: {fmtRs(av.monthlyRemainingRs)}
+                                {av.blocked ? ' (Blocked for MO)' : ''}
+                              </span>
+                            )}
+                            {(isBudgetFlag || (pct !== null && pct >= 90)) &&
+                              av?.suggestedSubstitutes &&
+                              av.suggestedSubstitutes.length > 0 && (
+                                <span className="block text-[13px] text-primary font-bold mt-1">
+                                  Suggested substitutes (Sch. 1): {av.suggestedSubstitutes.map((s) => s.name).join(', ')}
+                                </span>
+                              )}
                           </td>
                           <td className="py-2.5 px-4 text-right">
                             <button

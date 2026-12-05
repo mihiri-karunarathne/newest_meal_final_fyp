@@ -7,6 +7,7 @@ import { handleApiError } from '@/server/http';
 import { AppError } from '@/lib/errors';
 import { generateDietCode, isLiquidDietReminderDue } from '@/domain/diet-code';
 import { getDayVariant } from '@/server/services/day-order.service';
+import { getFoodItemAvailabilities } from '@/server/services/item-availability.service';
 import { todayColomboDate } from '@/lib/time';
 import { DietVariantCode } from '@/domain/types';
 
@@ -35,7 +36,11 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
       }),
       prisma.dietType.findMany({ where: { audience: 'PATIENT' }, orderBy: { code: 'asc' } }),
       prisma.foodItem.findMany({
-        where: { serial: { in: ['3001', '5001', '6018', '2002', '2011', '6041', '2004'] } },
+        where: {
+          serial: {
+            in: ['2010', '2009', '2008', '2002', '2004', '2006', '2011', '3001', '5001', '6018', '6041'],
+          },
+        },
         orderBy: { name: 'asc' },
       }),
       prisma.dietReminder.findFirst({ where: { wardId: id, dietDate: today }, orderBy: { sentAt: 'desc' } }),
@@ -98,13 +103,38 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
       };
     });
 
+    const availabilityMap = await getFoodItemAvailabilities({
+      month: today.slice(0, 7),
+      foodItemIds: extraFoodItems.map((f) => f.id),
+    });
+
+    const enrichedExtraFoodItems = extraFoodItems.map((fi) => {
+      const av = availabilityMap.get(fi.id);
+      return {
+        ...fi,
+        unitPriceRs: av?.unitPriceRs ?? 0,
+        availability: av?.availability ?? {
+          status: 'AVAILABLE' as const,
+          blocked: false,
+          blockReason: null,
+          monthlyRemainingRs: null,
+          yearlyRemainingRs: null,
+          monthlyBudgetUsedPct: null,
+          yearlyBudgetUsedPct: null,
+          monthlyQtyUsedPct: null,
+          yearlyQtyUsedPct: null,
+        },
+        suggestedSubstitutes: av?.suggestedSubstitutes ?? [],
+      };
+    });
+
     return NextResponse.json({
       ward,
       dietDate: today,
       variant,
       patients: board,
       dietTypes,
-      extraFoodItems,
+      extraFoodItems: enrichedExtraFoodItems,
       latestReminder,
     });
   } catch (err) {

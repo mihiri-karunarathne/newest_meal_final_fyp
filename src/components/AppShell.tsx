@@ -21,6 +21,7 @@ import {
   UserPlus,
   Utensils,
   Users,
+  Wallet,
   Wrench,
 } from 'lucide-react';
 
@@ -76,6 +77,8 @@ function getNavItems(roles: string[]): NavItem[] {
   if (r.has('CLERK')) {
     pushUnique({ href: '/today', label: 'Today', icon: CalendarClock });
     pushUnique({ href: '/orders', label: 'Orders', icon: ClipboardList });
+    pushUnique({ href: '/limits', label: 'Budget & limits', icon: Wallet });
+    pushUnique({ href: '/kitchen-status', label: 'Kitchen status', icon: Utensils });
     pushUnique({ href: '/situation', label: 'Special situation', icon: ShieldAlert });
     pushUnique({ href: '/donations', label: 'Donations', icon: HeartHandshake });
   }
@@ -98,6 +101,7 @@ function getNavItems(roles: string[]): NavItem[] {
   }
   if (r.has('ADMIN')) {
     pushUnique({ href: '/setup', label: 'Setup', icon: Wrench });
+    pushUnique({ href: '/limits', label: 'Budget & limits', icon: Wallet });
     pushUnique({ href: '/settings', label: 'Times & orders', icon: Sliders });
     pushUnique({ href: '/standby', label: 'Standby meals', icon: Settings });
   }

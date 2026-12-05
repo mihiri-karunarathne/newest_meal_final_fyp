@@ -7,6 +7,7 @@ import { prisma } from '@/server/db';
 import { writeAudit } from '@/server/audit';
 import { handleApiError, parseBody } from '@/server/http';
 import { todayColomboDate } from '@/lib/time';
+import { getFoodItemAvailabilities } from '@/server/services/item-availability.service';
 
 export async function GET(req: NextRequest) {
   try {
@@ -44,7 +45,31 @@ export async function GET(req: NextRequest) {
       return b.createdAt.getTime() - a.createdAt.getTime();
     });
 
-    return NextResponse.json({ orders: sorted });
+    const lineFoodIds = [...new Set(sorted.flatMap((o) => o.lines.map((l) => l.foodItemId)))];
+    const availMap =
+      lineFoodIds.length > 0
+        ? await getFoodItemAvailabilities({
+            month: (dateParam || todayColomboDate()).slice(0, 7),
+            foodItemIds: lineFoodIds,
+          })
+        : new Map();
+
+    const itemAvailability: Record<string, unknown> = {};
+    for (const [k, v] of availMap.entries()) {
+      itemAvailability[k] = {
+        status: v.availability.status,
+        blocked: v.availability.blocked,
+        blockReason: v.availability.blockReason,
+        monthlyRemainingRs: v.availability.monthlyRemainingRs,
+        yearlyRemainingRs: v.availability.yearlyRemainingRs,
+        monthlyBudgetRs: v.monthlyBudgetRs,
+        yearlyBudgetRs: v.yearlyBudgetRs,
+        minRemainingRs: v.minRemainingRs,
+        suggestedSubstitutes: v.suggestedSubstitutes,
+      };
+    }
+
+    return NextResponse.json({ orders: sorted, itemAvailability });
   } catch (err) {
     return handleApiError(err, 'GET /api/v1/orders');
   }

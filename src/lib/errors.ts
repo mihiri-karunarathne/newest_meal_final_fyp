@@ -11,6 +11,7 @@ export type ErrorCode =
   | 'HE_TWO_ITEMS'
   | 'OTHER_REQUIRED'
   | 'NO_ACTIVE_ARRANGEMENT'
+  | 'ITEM_UNAVAILABLE'
   | 'RATE_LIMIT'
   | 'INTERNAL';
 

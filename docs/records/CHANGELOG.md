@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.1.0] - 2026-12-05
+
+### Added
+- Monthly & yearly Rs. money limits and minimum remaining Rs. block threshold on `MonthlyLimit` (nullable, backwards-compatible).
+- Pure domain availability and Schedule 1 substitute suggestion engine (`src/domain/item-availability.ts`) with full unit test coverage.
+- Diet Clerk & Admin **Budget & limits** page (`/limits`, `GET/PUT /api/v1/limits`) with live MTD/YTD spent, remaining Rs., status badges, and Schedule 1 substitutes.
+- Medical Officer **hard block** (no override when funds are unavailable) in `DietPanel` and `PUT /api/v1/patients/[id]/diet` (`422 ITEM_UNAVAILABLE`) with clickable Schedule 1 substitute suggestions (e.g. Apple → Guava / Pears).
+- Remaining Rs. budget and Schedule 1 substitute suggestions shown on Diet Clerk `/orders` screen.
+- Diet Clerk read-only **Kitchen status** dashboard (`/kitchen-status`, `GET /api/v1/kitchen-status`) showing ingredient receipts, Shortage Register (Health 945), meal prep/distribution chart, donations confirmation, and ward meal checks.
+
 ## [1.0.0] - 2026-11-28
 
 ### Added

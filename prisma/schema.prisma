@@ -757,10 +757,14 @@ model PriceListItem {
 }
 
 model MonthlyLimit {
-  id         String  @id @default(cuid())
-  month      String  // YYYY-MM
-  foodItemId String
-  qty        Decimal @db.Decimal(12, 3)
+  id             String   @id @default(cuid())
+  month          String   // YYYY-MM
+  foodItemId     String
+  qty            Decimal  @db.Decimal(12, 3)
+  budgetRs       Decimal? @db.Decimal(12, 2)
+  yearlyQty      Decimal? @db.Decimal(12, 3)
+  yearlyBudgetRs Decimal? @db.Decimal(12, 2)
+  minRemainingRs Decimal? @db.Decimal(12, 2)
 
   foodItem FoodItem @relation(fields: [foodItemId], references: [id])
 

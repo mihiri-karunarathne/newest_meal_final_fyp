@@ -65,6 +65,28 @@ const HE_PROTEIN_OPTIONS = [
   'Soya 60 g (vegan)',
 ];
 
+export interface ExtraFoodOption {
+  id: string;
+  serial: string;
+  name: string;
+  baseUnit: string;
+  unitPriceRs?: number;
+  availability?: {
+    status: 'AVAILABLE' | 'LOW' | 'BLOCKED';
+    blocked: boolean;
+    blockReason: string | null;
+    monthlyRemainingRs: number | null;
+    yearlyRemainingRs: number | null;
+  };
+  suggestedSubstitutes?: Array<{
+    name: string;
+    foodItemId: string | null;
+    serial: string | null;
+    unitPriceRs: number | null;
+    note: string;
+  }>;
+}
+
 export function DietPanel({
   patient,
   variant,
@@ -77,7 +99,7 @@ export function DietPanel({
   patient: BoardPatient | null;
   variant: string;
   isMO: boolean;
-  extraFoodItems: Array<{ id: string; serial: string; name: string; baseUnit: string }>;
+  extraFoodItems: ExtraFoodOption[];
   onClose: () => void;
   onSaved: () => void;
   onToast: (msg: string, tone?: 'default' | 'error') => void;
@@ -150,8 +172,29 @@ export function DietPanel({
 
   const paedInfo = suggestPaediatricMeasure(patient.age);
 
+  const selectedExtraItem = extraFoodItems.find((f) => f.id === extraChoice) ?? null;
+  const isSelectedExtraBlocked = Boolean(selectedExtraItem?.availability?.blocked);
+
+  const pickSubstitute = (sub: { name: string; foodItemId: string | null }) => {
+    if (sub.foodItemId && extraFoodItems.some((f) => f.id === sub.foodItemId)) {
+      setExtraChoice(sub.foodItemId);
+      setExtraOther('');
+      return;
+    }
+    // Schedule 1 nominated substitute not listed as its own dropdown item (e.g. Guava / Pears for Apple)
+    setExtraChoice('OTHER');
+    setExtraOther(`${sub.name} (Sch. 1 substitute)`);
+  };
+
   const addExtra = () => {
     if (!extraChoice) return;
+    if (isSelectedExtraBlocked) {
+      onToast(
+        `${selectedExtraItem!.name} is not available — ${selectedExtraItem!.availability?.blockReason || 'monthly/yearly budget limit reached'}.`,
+        'error',
+      );
+      return;
+    }
     if (extraChoice === 'OTHER') {
       if (extraOther.trim().length < 3) {
         onToast('You chose Other. Please say what it is.', 'error');
@@ -623,8 +666,49 @@ export function DietPanel({
                     onChange={setExtraChoice}
                     onOtherChange={setExtraOther}
                     placeholder="e.g. Soup 200 ml"
-                    options={extraFoodItems.map((fi) => ({ value: fi.id, label: `${fi.name} (${fi.baseUnit})` }))}
+                    options={extraFoodItems.map((fi) => ({
+                      value: fi.id,
+                      label: fi.availability?.blocked
+                        ? `${fi.name} — NOT AVAILABLE (budget limit reached)`
+                        : fi.availability?.status === 'LOW'
+                          ? `${fi.name} (${fi.baseUnit} · Low budget)`
+                          : `${fi.name} (${fi.baseUnit})`,
+                    }))}
                   />
+
+                  {isSelectedExtraBlocked && selectedExtraItem && (
+                    <div
+                      role="alert"
+                      className="p-3.5 rounded-m bg-alert-soft border border-alert text-[14px] space-y-2"
+                    >
+                      <div className="font-bold text-alert">
+                        {selectedExtraItem.name} is not available (hard-blocked — no funds allocated)
+                      </div>
+                      <p className="m-0 text-text">
+                        {selectedExtraItem.availability?.blockReason}
+                      </p>
+                      {selectedExtraItem.suggestedSubstitutes && selectedExtraItem.suggestedSubstitutes.length > 0 && (
+                        <div className="pt-1">
+                          <span className="block font-bold text-[13px] mb-1.5">
+                            Suggested Schedule 1 substitutes (tap to select):
+                          </span>
+                          <div className="flex flex-wrap gap-2">
+                            {selectedExtraItem.suggestedSubstitutes.map((sub) => (
+                              <button
+                                key={sub.name}
+                                type="button"
+                                onClick={() => pickSubstitute(sub)}
+                                className="min-h-[36px] px-3 rounded-full bg-surface border border-primary text-primary font-bold text-[14px] hover:bg-primary-soft"
+                              >
+                                Use {sub.name}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
+
                   <div className="flex items-center gap-2">
                     <input
                       type="number"
@@ -633,12 +717,14 @@ export function DietPanel({
                       value={extraQty}
                       onChange={(e) => setExtraQty(e.target.value)}
                       aria-label="Extra quantity"
-                      className="w-24 min-h-[44px] px-3 rounded-s border border-line bg-surface text-right tabular-nums"
+                      disabled={isSelectedExtraBlocked}
+                      className="w-24 min-h-[44px] px-3 rounded-s border border-line bg-surface text-right tabular-nums disabled:opacity-50"
                     />
                     <button
                       type="button"
+                      disabled={isSelectedExtraBlocked}
                       onClick={addExtra}
-                      className="min-h-[44px] px-4 rounded-m border border-line bg-surface hover:bg-sunken font-bold text-[15px]"
+                      className="min-h-[44px] px-4 rounded-m border border-line bg-surface hover:bg-sunken font-bold text-[15px] disabled:opacity-45 disabled:cursor-not-allowed"
                     >
                       Add extra
                     </button>

@@ -562,6 +562,10 @@ async function seedDemoHospital(bySerial: Map<string, { id: string; serial: stri
     ['FUEL-FW', 'WIJAYA', 45],
     ['5001', 'LANKADRY', 290],
     ['2002', 'SUNRISE', 260],
+    ['2006', 'SUNRISE', 32],
+    ['2008', 'SUNRISE', 90],
+    ['2009', 'SUNRISE', 220],
+    ['2010', 'SUNRISE', 350],
     ['2011', 'SUNRISE', 150],
     ['6018', 'CITYFOOD', 420],
   ];
@@ -585,23 +589,39 @@ async function seedDemoHospital(bySerial: Map<string, { id: string; serial: stri
 
   // Monthly Limits (current month YYYY-MM)
   const nowMonth = new Date().toISOString().slice(0, 7);
-  const limitDefs: Array<[string, number]> = [
-    ['4031', 900],
-    ['4045', 150],
-    ['4044', 64],
-    ['6041', 120],
-    ['4026', 180],
-    ['1010', 300],
-    ['1012', 300],
-    ['1040', 350],
+  const limitDefs: Array<{ serial: string; qty: number; budgetRs?: number; yearlyBudgetRs?: number; minRemainingRs?: number }> = [
+    { serial: '4031', qty: 900, budgetRs: 180000, yearlyBudgetRs: 2100000, minRemainingRs: 500 },
+    { serial: '4045', qty: 150, budgetRs: 18000, yearlyBudgetRs: 200000, minRemainingRs: 500 },
+    { serial: '4044', qty: 64, budgetRs: 55000, yearlyBudgetRs: 650000, minRemainingRs: 500 },
+    { serial: '6041', qty: 120, budgetRs: 300000, yearlyBudgetRs: 3500000, minRemainingRs: 500 },
+    { serial: '4026', qty: 180, budgetRs: 50000, yearlyBudgetRs: 600000, minRemainingRs: 500 },
+    { serial: '1010', qty: 300, budgetRs: 50000, yearlyBudgetRs: 600000, minRemainingRs: 500 },
+    { serial: '1012', qty: 300, budgetRs: 160000, yearlyBudgetRs: 1800000, minRemainingRs: 500 },
+    { serial: '1040', qty: 350, budgetRs: 150000, yearlyBudgetRs: 1700000, minRemainingRs: 500 },
+    // Demo item with monthly allocation under Rs. 500 threshold -> hard-blocked for MO with Guava / Pears suggested
+    { serial: '2010', qty: 20, budgetRs: 450, yearlyBudgetRs: 12000, minRemainingRs: 500 },
+    { serial: '2002', qty: 100, budgetRs: 26000, yearlyBudgetRs: 300000, minRemainingRs: 500 },
+    { serial: '2009', qty: 80, budgetRs: 18000, yearlyBudgetRs: 200000, minRemainingRs: 500 },
   ];
-  for (const [serial, qty] of limitDefs) {
-    const item = bySerial.get(serial);
+  for (const def of limitDefs) {
+    const item = bySerial.get(def.serial);
     if (!item) continue;
     await prisma.monthlyLimit.upsert({
       where: { month_foodItemId: { month: nowMonth, foodItemId: item.id } },
-      update: { qty },
-      create: { month: nowMonth, foodItemId: item.id, qty },
+      update: {
+        qty: def.qty,
+        budgetRs: def.budgetRs ?? null,
+        yearlyBudgetRs: def.yearlyBudgetRs ?? null,
+        minRemainingRs: def.minRemainingRs ?? null,
+      },
+      create: {
+        month: nowMonth,
+        foodItemId: item.id,
+        qty: def.qty,
+        budgetRs: def.budgetRs ?? null,
+        yearlyBudgetRs: def.yearlyBudgetRs ?? null,
+        minRemainingRs: def.minRemainingRs ?? null,
+      },
     });
   }
 

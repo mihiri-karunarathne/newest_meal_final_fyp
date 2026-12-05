@@ -2,12 +2,12 @@
 
 import React, { useEffect, useState, useCallback } from 'react';
 import { useApp } from '@/components/AppShell';
-import { BoardPatient, DietPanel } from '@/components/DietPanel';
+import { BoardPatient, DietPanel, ExtraFoodOption } from '@/components/DietPanel';
 
 export default function DietNeededPage() {
   const { user, toast } = useApp();
   const [items, setItems] = useState<Array<BoardPatient & { wardName: string }>>([]);
-  const [extraFoodItems, setExtraFoodItems] = useState<Array<{ id: string; serial: string; name: string; baseUnit: string }>>([]);
+  const [extraFoodItems, setExtraFoodItems] = useState<ExtraFoodOption[]>([]);
   const [active, setActive] = useState<BoardPatient | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -17,7 +17,7 @@ export default function DietNeededPage() {
       const wRes = await fetch('/api/v1/wards');
       const { wards } = await wRes.json();
       const collected: Array<BoardPatient & { wardName: string }> = [];
-      let extras: Array<{ id: string; serial: string; name: string; baseUnit: string }> = [];
+      let extras: ExtraFoodOption[] = [];
 
       for (const w of wards || []) {
         const bRes = await fetch(`/api/v1/wards/${w.id}/board`, { cache: 'no-store' });

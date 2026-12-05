@@ -10,6 +10,7 @@ import { AppError } from '@/lib/errors';
 import { generateDietCode, validateHeDiet } from '@/domain/diet-code';
 import { OTHER_REQUIRED_MESSAGE } from '@/domain/other-choice';
 import { getDayVariant } from '@/server/services/day-order.service';
+import { getFoodItemAvailabilities } from '@/server/services/item-availability.service';
 import { todayColomboDate } from '@/lib/time';
 import { DietVariantCode } from '@/domain/types';
 
@@ -92,6 +93,31 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
     const now = new Date();
     const today = todayColomboDate(now);
     const variant = await getDayVariant(today);
+
+    // Hard-block any extra food item whose monthly or yearly Rs./qty allocation is exhausted (no override allowed)
+    const extraFoodIds = body.extras.map((e) => e.foodItemId).filter((x): x is string => Boolean(x));
+    if (extraFoodIds.length > 0) {
+      const availMap = await getFoodItemAvailabilities({
+        month: today.slice(0, 7),
+        foodItemIds: extraFoodIds,
+      });
+      for (const fid of extraFoodIds) {
+        const av = availMap.get(fid);
+        if (av?.availability.blocked) {
+          const subsTxt =
+            av.suggestedSubstitutes.length > 0
+              ? ` Suggested substitutes: ${av.suggestedSubstitutes.map((s) => s.name).join(', ')}.`
+              : '';
+          throw new AppError(
+            'ITEM_UNAVAILABLE',
+            `${av.name} is not available — ${av.availability.blockReason}${subsTxt}`,
+            422,
+            'extras',
+            { foodItemId: fid, suggestedSubstitutes: av.suggestedSubstitutes },
+          );
+        }
+      }
+    }
 
     const entry = await prisma.$transaction(async (tx) => {
       const prev = await tx.dietEntry.findFirst({ where: { patientId: id, validTo: null } });

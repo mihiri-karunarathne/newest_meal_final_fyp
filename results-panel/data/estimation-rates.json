@@ -1,0 +1,26 @@
+[
+  {
+    "meal": "Dinner",
+    "share_missed_catchable": 0.2876,
+    "share_wasted_avoidable": 0.2064,
+    "share_wrong_avoidable": 1.0,
+    "new_waste_per_ordered": 0.0,
+    "source": "Synthetic simulation, 30 days, 47 wards"
+  },
+  {
+    "meal": "Breakfast",
+    "share_missed_catchable": 0.1644,
+    "share_wasted_avoidable": 0.1393,
+    "share_wrong_avoidable": 1.0,
+    "new_waste_per_ordered": 0.0038,
+    "source": "Synthetic simulation, 30 days, 47 wards"
+  },
+  {
+    "meal": "Lunch",
+    "share_missed_catchable": 0.5977,
+    "share_wasted_avoidable": 0.8867,
+    "share_wrong_avoidable": 0.4271,
+    "new_waste_per_ordered": 0.012,
+    "source": "Synthetic simulation, 30 days, 47 wards"
+  }
+]

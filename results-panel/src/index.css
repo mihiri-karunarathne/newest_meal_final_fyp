@@ -1,0 +1,94 @@
+@import '@fontsource/atkinson-hyperlegible/400.css';
+@import '@fontsource/atkinson-hyperlegible/700.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #f3f6f4;
+  --surface: #ffffff;
+  --surface-alt: #e9efeb;
+  --border: #d3dcd6;
+  --ink: #14302a;
+  --ink-muted: #49635d;
+  --ward: #1f6b57;
+  --turmeric: #c98f0a;
+  --alert: #b3261e;
+  --ok: #2e7d4f;
+}
+
+.dark {
+  --bg: #0f1b18;
+  --surface: #162622;
+  --surface-alt: #1e332d;
+  --border: #2c4740;
+  --ink: #edf4f1;
+  --ink-muted: #a6beb7;
+  --ward: #36a084;
+  --turmeric: #e5b02c;
+  --alert: #ef6f68;
+  --ok: #55b97d;
+}
+
+@layer base {
+  html {
+    font-size: 17px;
+    font-family: 'Atkinson Hyperlegible', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    background-color: var(--bg);
+    color: var(--ink);
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--bg);
+    color: var(--ink);
+    line-height: 1.5;
+  }
+
+  button,
+  a,
+  select,
+  input,
+  textarea {
+    min-height: 44px;
+  }
+
+  *:focus-visible {
+    outline: 3px solid var(--turmeric);
+    outline-offset: 2px;
+  }
+}
+
+.panel-card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.panel-muted {
+  color: var(--ink-muted);
+}
+
+.panel-table th {
+  background-color: var(--surface-alt);
+  color: var(--ink);
+  font-weight: 700;
+  text-align: left;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.panel-table td {
+  padding: 10px 12px;
+  border-top: 1px solid var(--border);
+  vertical-align: top;
+}
+
+.panel-input {
+  background-color: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 12px;
+}

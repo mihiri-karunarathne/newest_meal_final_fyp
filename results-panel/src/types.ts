@@ -101,6 +101,8 @@ export interface TestResult {
   defectId?: string | null;
   evidence: string;
   durationMs?: number;
+  screenshotUrl?: string | null;
+  videoUrl?: string | null;
 }
 
 export interface Defect {

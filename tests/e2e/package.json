@@ -1,0 +1,14 @@
+{
+  "name": "dietdesk-e2e-playwright",
+  "private": true,
+  "version": "1.1.0",
+  "scripts": {
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "install:browsers": "playwright install chromium"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.52.0",
+    "@types/node": "^22.14.0"
+  }
+}

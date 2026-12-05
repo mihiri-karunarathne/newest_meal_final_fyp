@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Download, Search, X } from 'lucide-react';
+import { Camera, Download, ExternalLink, Film, Search, X } from 'lucide-react';
 import { TestStatusBadge } from '../components/StatusBadge';
 import { TestCase, TestResult, TestResultsPayload, TestStatus } from '../types';
 
@@ -17,7 +17,7 @@ export const TestResultsScreen: React.FC<TestResultsScreenProps> = ({
   testData,
   onSelectDefect,
 }) => {
-  const latestCycleId = testData.cycles[testData.cycles.length - 1]?.id ?? 'C2';
+  const latestCycleId = testData.cycles[testData.cycles.length - 1]?.id ?? 'C3';
   const [selectedCycle, setSelectedCycle] = useState<string>(latestCycleId);
   const [levelFilter, setLevelFilter] = useState<string>('All');
   const [storyFilter, setStoryFilter] = useState<string>('All');
@@ -31,6 +31,15 @@ export const TestResultsScreen: React.FC<TestResultsScreenProps> = ({
   const stories = useMemo(
     () => ['All', ...[...new Set(testData.testCases.map((t) => t.story))].sort()],
     [testData.testCases],
+  );
+
+  const mediaResults = useMemo(
+    () =>
+      testData.results
+        .filter((r) => Boolean(r.screenshotUrl || r.videoUrl))
+        .map((r) => ({ res: r, tc: tcMap.get(r.testCaseId) }))
+        .filter((x): x is { res: TestResult; tc: TestCase } => Boolean(x.tc)),
+    [testData.results, tcMap],
   );
 
   const filteredSingle = useMemo(() => {
@@ -119,7 +128,7 @@ export const TestResultsScreen: React.FC<TestResultsScreenProps> = ({
           <div>
             <h2 className="text-xl font-bold">Test results</h2>
             <p className="text-sm panel-muted">
-              Real multi-cycle automated executions plus owner manual UI queue. Click any row for full steps and evidence.
+              Real Vitest + live Playwright E2E runs against <code>https://newest-meal-final-fyp.vercel.app</code>. Click any row to inspect steps, screenshots, and screen recordings.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -148,11 +157,25 @@ export const TestResultsScreen: React.FC<TestResultsScreenProps> = ({
             >
               Compare cycles
             </button>
-            {selectedCycle !== 'COMPARE' && (
+            {mediaResults.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setSelectedCycle('E2E_MEDIA')}
+                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-bold border ${
+                  selectedCycle === 'E2E_MEDIA'
+                    ? 'bg-ward text-white border-ward'
+                    : 'border-ward text-ward hover:bg-ward hover:text-white'
+                }`}
+              >
+                <Film size={16} />
+                Playwright E2E Evidence ({mediaResults.length})
+              </button>
+            )}
+            {selectedCycle !== 'COMPARE' && selectedCycle !== 'E2E_MEDIA' && (
               <button
                 type="button"
                 onClick={exportCsv}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-ward text-ward font-bold text-sm hover:bg-ward hover:text-white"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-surface-border font-bold text-sm hover:border-ward"
               >
                 <Download size={16} />
                 Export CSV
@@ -162,43 +185,120 @@ export const TestResultsScreen: React.FC<TestResultsScreenProps> = ({
         </div>
 
         {/* One-row filter bar */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-          <select aria-label="Filter by level" value={levelFilter} onChange={(e) => setLevelFilter(e.target.value)} className="panel-input text-sm">
-            {levels.map((l) => (
-              <option key={l} value={l}>{l === 'All' ? 'All levels' : l}</option>
-            ))}
-          </select>
-          <select aria-label="Filter by story" value={storyFilter} onChange={(e) => setStoryFilter(e.target.value)} className="panel-input text-sm">
-            {stories.map((s) => (
-              <option key={s} value={s}>{s === 'All' ? 'All modules / stories' : s}</option>
-            ))}
-          </select>
-          <select aria-label="Filter by status" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="panel-input text-sm">
-            <option value="All">All statuses</option>
-            <option value="Passed">Passed</option>
-            <option value="Failed">Failed</option>
-            <option value="Blocked">Blocked</option>
-            <option value="Not run">Not run</option>
-          </select>
-          <select aria-label="Filter by executor" value={executorFilter} onChange={(e) => setExecutorFilter(e.target.value)} className="panel-input text-sm">
-            <option value="All">All executors</option>
-            <option value="Agent">Agent</option>
-            <option value="Owner">Owner</option>
-          </select>
-          <div className="relative">
-            <Search size={16} className="absolute left-3 top-3.5 panel-muted" />
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search ID or text…"
-              className="panel-input w-full pl-9 text-sm"
-            />
+        {selectedCycle !== 'E2E_MEDIA' && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            <select aria-label="Filter by level" value={levelFilter} onChange={(e) => setLevelFilter(e.target.value)} className="panel-input text-sm">
+              {levels.map((l) => (
+                <option key={l} value={l}>{l === 'All' ? 'All levels' : l}</option>
+              ))}
+            </select>
+            <select aria-label="Filter by story" value={storyFilter} onChange={(e) => setStoryFilter(e.target.value)} className="panel-input text-sm">
+              {stories.map((s) => (
+                <option key={s} value={s}>{s === 'All' ? 'All modules / stories' : s}</option>
+              ))}
+            </select>
+            <select aria-label="Filter by status" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="panel-input text-sm">
+              <option value="All">All statuses</option>
+              <option value="Passed">Passed</option>
+              <option value="Failed">Failed</option>
+              <option value="Blocked">Blocked</option>
+              <option value="Not run">Not run</option>
+            </select>
+            <select aria-label="Filter by executor" value={executorFilter} onChange={(e) => setExecutorFilter(e.target.value)} className="panel-input text-sm">
+              <option value="All">All executors</option>
+              <option value="Agent">Agent</option>
+              <option value="Owner">Owner</option>
+            </select>
+            <div className="relative">
+              <Search size={16} className="absolute left-3 top-3.5 panel-muted" />
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search ID or text…"
+                className="panel-input w-full pl-9 text-sm"
+              />
+            </div>
           </div>
-        </div>
+        )}
       </div>
 
-      {selectedCycle === 'COMPARE' ? (
+      {selectedCycle === 'E2E_MEDIA' ? (
+        <div className="space-y-4">
+          <div className="panel-card p-4 border-l-4 border-l-ward text-sm">
+            <strong>Live Playwright E2E Screenshots &amp; Screen Recordings</strong> — executed against deployed Vercel URL{' '}
+            <code>https://newest-meal-final-fyp.vercel.app</code> using Playwright Chromium (<code>tests/e2e/specs/dietdesk-e2e.spec.ts</code>). Media stored in{' '}
+            <code>results-panel/public/e2e-evidence/</code>.
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            {mediaResults.map(({ tc, res }) => (
+              <article key={`${tc.id}-${res.cycle}`} className="panel-card p-4 space-y-3">
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div>
+                    <div className="text-sm font-bold text-ward">
+                      {tc.id} · {tc.story} · Cycle {res.cycle}
+                    </div>
+                    <h3 className="text-base font-bold">{tc.testCase}</h3>
+                  </div>
+                  <TestStatusBadge status={res.status} />
+                </div>
+
+                <p className="text-xs panel-muted">
+                  Duration: {res.durationMs ? `${(res.durationMs / 1000).toFixed(1)}s` : '—'} · Commit <code>{res.commit}</code> · {res.actual}
+                </p>
+
+                {res.screenshotUrl && (
+                  <div className="space-y-1">
+                    <div className="flex items-center justify-between text-xs font-bold panel-muted">
+                      <span className="inline-flex items-center gap-1"><Camera size={14} /> Full-page screenshot</span>
+                      <a
+                        href={res.screenshotUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1 text-ward underline min-h-0"
+                      >
+                        Open full size <ExternalLink size={12} />
+                      </a>
+                    </div>
+                    <a href={res.screenshotUrl} target="_blank" rel="noreferrer" className="block min-h-0">
+                      <img
+                        src={res.screenshotUrl}
+                        alt={`Playwright screenshot for ${tc.id}: ${tc.testCase}`}
+                        loading="lazy"
+                        className="w-full max-h-60 object-cover object-top rounded-lg border border-surface-border"
+                      />
+                    </a>
+                  </div>
+                )}
+
+                {res.videoUrl && (
+                  <div className="space-y-1">
+                    <div className="flex items-center justify-between text-xs font-bold panel-muted">
+                      <span className="inline-flex items-center gap-1"><Film size={14} /> Screen recording (.webm)</span>
+                      <a
+                        href={res.videoUrl}
+                        download={`${tc.id}-recording.webm`}
+                        className="text-ward underline min-h-0"
+                      >
+                        Download video
+                      </a>
+                    </div>
+                    <video
+                      controls
+                      preload="metadata"
+                      className="w-full rounded-lg border border-surface-border bg-black"
+                      src={res.videoUrl}
+                    >
+                      Your browser does not support embedded WebM playback.
+                    </video>
+                  </div>
+                )}
+              </article>
+            ))}
+          </div>
+        </div>
+      ) : selectedCycle === 'COMPARE' ? (
         <div className="panel-card overflow-x-auto">
           <table className="w-full panel-table text-sm">
             <caption className="text-left p-3 text-sm panel-muted">
@@ -255,7 +355,7 @@ export const TestResultsScreen: React.FC<TestResultsScreenProps> = ({
         <div className="panel-card overflow-x-auto">
           <table className="w-full panel-table text-sm">
             <caption className="text-left p-3 text-sm panel-muted">
-              Showing {filteredSingle.length} test results for cycle {selectedCycle}. Click any row to inspect steps and preconditions.
+              Showing {filteredSingle.length} test results for cycle {selectedCycle}. Click any row to inspect steps, screenshots, and video recordings.
             </caption>
             <thead>
               <tr>
@@ -281,7 +381,14 @@ export const TestResultsScreen: React.FC<TestResultsScreenProps> = ({
                   className="cursor-pointer hover:bg-[var(--surface-alt)]"
                   onClick={() => setDetailItem({ tc, res })}
                 >
-                  <td className="font-bold whitespace-nowrap">{tc.id}</td>
+                  <td className="font-bold whitespace-nowrap">
+                    <div>{tc.id}</div>
+                    {(res.screenshotUrl || res.videoUrl) && (
+                      <span className="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded bg-ward-light text-ward text-[11px] font-bold">
+                        <Film size={11} /> Shot + Video
+                      </span>
+                    )}
+                  </td>
                   <td className="whitespace-nowrap">{tc.story}</td>
                   <td>{tc.scenario}</td>
                   <td>{tc.testCase}</td>
@@ -316,7 +423,7 @@ export const TestResultsScreen: React.FC<TestResultsScreenProps> = ({
         </div>
       )}
 
-      {/* Side drawer for test case detail */}
+      {/* Side drawer for test case detail + live Playwright screenshot & video */}
       {detailItem && (
         <div
           className="fixed inset-0 z-30 bg-black/40 flex justify-end"
@@ -326,7 +433,7 @@ export const TestResultsScreen: React.FC<TestResultsScreenProps> = ({
           onClick={() => setDetailItem(null)}
         >
           <div
-            className="w-full max-w-lg bg-[var(--surface)] h-full overflow-y-auto p-6 space-y-4 border-l border-surface-border"
+            className="w-full max-w-2xl bg-[var(--surface)] h-full overflow-y-auto p-6 space-y-4 border-l border-surface-border"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-3">
@@ -350,6 +457,48 @@ export const TestResultsScreen: React.FC<TestResultsScreenProps> = ({
                 <span className="text-sm panel-muted">
                   Cycle {detailItem.res.cycle} · Commit <code>{detailItem.res.commit}</code> · {detailItem.res.executor}
                 </span>
+              </div>
+            )}
+
+            {detailItem.res?.screenshotUrl && (
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between text-xs font-bold panel-muted">
+                  <span className="inline-flex items-center gap-1"><Camera size={14} /> Live Playwright screenshot</span>
+                  <a
+                    href={detailItem.res.screenshotUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 text-ward underline min-h-0"
+                  >
+                    Open full size <ExternalLink size={12} />
+                  </a>
+                </div>
+                <img
+                  src={detailItem.res.screenshotUrl}
+                  alt={`Screenshot for ${detailItem.tc.id}`}
+                  className="w-full rounded-lg border border-surface-border"
+                />
+              </div>
+            )}
+
+            {detailItem.res?.videoUrl && (
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between text-xs font-bold panel-muted">
+                  <span className="inline-flex items-center gap-1"><Film size={14} /> Live Playwright screen recording (.webm)</span>
+                  <a
+                    href={detailItem.res.videoUrl}
+                    download={`${detailItem.tc.id}-recording.webm`}
+                    className="text-ward underline min-h-0"
+                  >
+                    Download video
+                  </a>
+                </div>
+                <video
+                  controls
+                  preload="metadata"
+                  className="w-full rounded-lg border border-surface-border bg-black"
+                  src={detailItem.res.videoUrl}
+                />
               </div>
             )}
 

@@ -1,0 +1,886 @@
+{
+  "config": {
+    "argv": [
+      "C:\\nvm4w\\nodejs\\node.exe",
+      "D:\\latest-meal-tracker-for-final-fyp\\tests\\e2e\\node_modules\\@playwright\\test\\cli.js",
+      "test"
+    ],
+    "configFile": "D:\\latest-meal-tracker-for-final-fyp\\tests\\e2e\\playwright.config.ts",
+    "rootDir": "D:/latest-meal-tracker-for-final-fyp/tests/e2e/specs",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "D:/latest-meal-tracker-for-final-fyp/tests/e2e/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "chromium-desktop",
+        "name": "chromium-desktop",
+        "testDir": "D:/latest-meal-tracker-for-final-fyp/tests/e2e/specs",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 120000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "D:\\latest-meal-tracker-for-final-fyp\\tests\\e2e\\test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "chromium-desktop",
+        "testDir": "D:\\latest-meal-tracker-for-final-fyp\\tests\\e2e\\specs",
+        "snapshotDir": "D:\\latest-meal-tracker-for-final-fyp\\tests\\e2e\\specs",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 120000,
+        "use": {
+          "baseURL": "https://newest-meal-final-fyp.vercel.app",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "screenshot": "on",
+          "video": {
+            "mode": "on",
+            "size": {
+              "width": 1280,
+              "height": 720
+            }
+          },
+          "trace": "off",
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.6 Safari/537.36",
+          "screen": {
+            "width": 1920,
+            "height": 1080
+          },
+          "deviceScaleFactor": 1,
+          "isMobile": false,
+          "hasTouch": false,
+          "defaultBrowserType": "chromium"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "chromium-desktop"
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "../../test-runs/C3/playwright-results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.65.2",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "dietdesk-e2e.spec.ts",
+      "file": "dietdesk-e2e.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "DietDesk Live Deployed E2E Suite (Vercel)",
+          "file": "dietdesk-e2e.spec.ts",
+          "line": 76,
+          "column": 6,
+          "specs": [
+            {
+              "title": "TC-01: Multi-role login reaches each role dashboard with role-scoped navigation",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-desktop",
+                  "projectName": "chromium-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 81906,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T15:04:58.366Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "D:\\latest-meal-tracker-for-final-fyp\\tests\\e2e\\test-results\\dietdesk-e2e-DietDesk-Live-ddf92-with-role-scoped-navigation-chromium-desktop\\test-finished-1.png"
+                        },
+                        {
+                          "name": "video",
+                          "contentType": "video/webm",
+                          "path": "D:\\latest-meal-tracker-for-final-fyp\\tests\\e2e\\test-results\\dietdesk-e2e-DietDesk-Live-ddf92-with-role-scoped-navigation-chromium-desktop\\video.webm"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "88f0ea38c391d9c63a8d-e6e0c55c2d89e07bb4d6",
+              "file": "dietdesk-e2e.spec.ts",
+              "line": 77,
+              "column": 3
+            },
+            {
+              "title": "TC-11: Nursing Officer cannot prescribe a patient diet (Circular para 7.5)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-desktop",
+                  "projectName": "chromium-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 15729,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T15:06:20.665Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "D:\\latest-meal-tracker-for-final-fyp\\tests\\e2e\\test-results\\dietdesk-e2e-DietDesk-Live-aaf7d-ent-diet-Circular-para-7-5--chromium-desktop\\test-finished-1.png"
+                        },
+                        {
+                          "name": "video",
+                          "contentType": "video/webm",
+                          "path": "D:\\latest-meal-tracker-for-final-fyp\\tests\\e2e\\test-results\\dietdesk-e2e-DietDesk-Live-aaf7d-ent-diet-Circular-para-7-5--chromium-desktop\\video.webm"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "88f0ea38c391d9c63a8d-e62646a0d5f34c5c697f",
+              "file": "dietdesk-e2e.spec.ts",
+              "line": 98,
+              "column": 3
+            },
+            {
+              "title": "TC-14: Administrator has no clinical prescription rights (PUT diet returns 403)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-desktop",
+                  "projectName": "chromium-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 30859,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T15:06:36.445Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "D:\\latest-meal-tracker-for-final-fyp\\tests\\e2e\\test-results\\dietdesk-e2e-DietDesk-Live-0aeb9-ights-PUT-diet-returns-403--chromium-desktop\\test-finished-1.png"
+                        },
+                        {
+                          "name": "video",
+                          "contentType": "video/webm",
+                          "path": "D:\\latest-meal-tracker-for-final-fyp\\tests\\e2e\\test-results\\dietdesk-e2e-DietDesk-Live-0aeb9-ights-PUT-diet-returns-403--chromium-desktop\\video.webm"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "88f0ea38c391d9c63a8d-07b5e96915dbbda1a191",
+              "file": "dietdesk-e2e.spec.ts",
+              "line": 112,
+              "column": 3
+            },
+            {
+              "title": "NEW-LIM-12: Diet Clerk sets Apple (2010) monthly Rs. 450 and block threshold Rs. 500 on /limits -> Blocked + substitutes",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-desktop",
+                  "projectName": "chromium-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 27921,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T15:07:07.347Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "D:\\latest-meal-tracker-for-final-fyp\\tests\\e2e\\test-results\\dietdesk-e2e-DietDesk-Live-5a85a-imits---Blocked-substitutes-chromium-desktop\\test-finished-1.png"
+                        },
+                        {
+                          "name": "video",
+                          "contentType": "video/webm",
+                          "path": "D:\\latest-meal-tracker-for-final-fyp\\tests\\e2e\\test-results\\dietdesk-e2e-DietDesk-Live-5a85a-imits---Blocked-substitutes-chromium-desktop\\video.webm"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "88f0ea38c391d9c63a8d-dc4d7cedeb9c9e0bb98b",
+              "file": "dietdesk-e2e.spec.ts",
+              "line": 126,
+              "column": 3
+            },
+            {
+              "title": "NEW-LIM-14: Changing Apple (2010) block threshold from Rs. 500 to Rs. 1,000 flips status from Available to Blocked live",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-desktop",
+                  "projectName": "chromium-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 32616,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T15:07:35.308Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "D:\\latest-meal-tracker-for-final-fyp\\tests\\e2e\\test-results\\dietdesk-e2e-DietDesk-Live-e8f37-m-Available-to-Blocked-live-chromium-desktop\\test-finished-1.png"
+                        },
+                        {
+                          "name": "video",
+                          "contentType": "video/webm",
+                          "path": "D:\\latest-meal-tracker-for-final-fyp\\tests\\e2e\\test-results\\dietdesk-e2e-DietDesk-Live-e8f37-m-Available-to-Blocked-live-chromium-desktop\\video.webm"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "88f0ea38c391d9c63a8d-3275f86fdd2bb68df293",
+              "file": "dietdesk-e2e.spec.ts",
+              "line": 161,
+              "column": 3
+            },
+            {
+              "title": "NEW-SUB-09: Live GET /api/v1/wards/[id]/board includes availability and suggestedSubstitutes on extra items",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-desktop",
+                  "projectName": "chromium-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 27643,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T15:08:07.964Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "D:\\latest-meal-tracker-for-final-fyp\\tests\\e2e\\test-results\\dietdesk-e2e-DietDesk-Live-b9ad0-dSubstitutes-on-extra-items-chromium-desktop\\test-finished-1.png"
+                        },
+                        {
+                          "name": "video",
+                          "contentType": "video/webm",
+                          "path": "D:\\latest-meal-tracker-for-final-fyp\\tests\\e2e\\test-results\\dietdesk-e2e-DietDesk-Live-b9ad0-dSubstitutes-on-extra-items-chromium-desktop\\video.webm"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "88f0ea38c391d9c63a8d-26b9f7e6513d9d710585",
+              "file": "dietdesk-e2e.spec.ts",
+              "line": 187,
+              "column": 3
+            },
+            {
+              "title": "NEW-SUB-05: MO saving diet with blocked Apple (2010) returns HTTP 422 ITEM_UNAVAILABLE with substitutes",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-desktop",
+                  "projectName": "chromium-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 42505,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T15:08:35.649Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "D:\\latest-meal-tracker-for-final-fyp\\tests\\e2e\\test-results\\dietdesk-e2e-DietDesk-Live-18c9f-NAVAILABLE-with-substitutes-chromium-desktop\\test-finished-1.png"
+                        },
+                        {
+                          "name": "video",
+                          "contentType": "video/webm",
+                          "path": "D:\\latest-meal-tracker-for-final-fyp\\tests\\e2e\\test-results\\dietdesk-e2e-DietDesk-Live-18c9f-NAVAILABLE-with-substitutes-chromium-desktop\\video.webm"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "88f0ea38c391d9c63a8d-03048f0e1be776daaf51",
+              "file": "dietdesk-e2e.spec.ts",
+              "line": 209,
+              "column": 3
+            },
+            {
+              "title": "NEW-SUB-07: MO DietPanel shows hard-block banner, disabled Add extra button, and Schedule 1 substitute buttons",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-desktop",
+                  "projectName": "chromium-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 32954,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T15:09:18.192Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "D:\\latest-meal-tracker-for-final-fyp\\tests\\e2e\\test-results\\dietdesk-e2e-DietDesk-Live-dcca9-hedule-1-substitute-buttons-chromium-desktop\\test-finished-1.png"
+                        },
+                        {
+                          "name": "video",
+                          "contentType": "video/webm",
+                          "path": "D:\\latest-meal-tracker-for-final-fyp\\tests\\e2e\\test-results\\dietdesk-e2e-DietDesk-Live-dcca9-hedule-1-substitute-buttons-chromium-desktop\\video.webm"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "88f0ea38c391d9c63a8d-f91d6ce58b0df9cfcfae",
+              "file": "dietdesk-e2e.spec.ts",
+              "line": 240,
+              "column": 3
+            },
+            {
+              "title": "NEW-SUB-08: MO taps suggested Schedule 1 substitute button and saves diet successfully",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-desktop",
+                  "projectName": "chromium-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 44987,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T15:09:51.182Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "D:\\latest-meal-tracker-for-final-fyp\\tests\\e2e\\test-results\\dietdesk-e2e-DietDesk-Live-f7570-and-saves-diet-successfully-chromium-desktop\\test-finished-1.png"
+                        },
+                        {
+                          "name": "video",
+                          "contentType": "video/webm",
+                          "path": "D:\\latest-meal-tracker-for-final-fyp\\tests\\e2e\\test-results\\dietdesk-e2e-DietDesk-Live-f7570-and-saves-diet-successfully-chromium-desktop\\video.webm"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "88f0ea38c391d9c63a8d-23645777a36017b6ed08",
+              "file": "dietdesk-e2e.spec.ts",
+              "line": 267,
+              "column": 3
+            },
+            {
+              "title": "NEW-SUB-10: Diet Clerk opens /orders and inspects live orders view",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-desktop",
+                  "projectName": "chromium-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 19425,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T15:10:36.195Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "D:\\latest-meal-tracker-for-final-fyp\\tests\\e2e\\test-results\\dietdesk-e2e-DietDesk-Live-0cd38-d-inspects-live-orders-view-chromium-desktop\\test-finished-1.png"
+                        },
+                        {
+                          "name": "video",
+                          "contentType": "video/webm",
+                          "path": "D:\\latest-meal-tracker-for-final-fyp\\tests\\e2e\\test-results\\dietdesk-e2e-DietDesk-Live-0cd38-d-inspects-live-orders-view-chromium-desktop\\video.webm"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "88f0ea38c391d9c63a8d-1ed5c0f0d2f39020ed3b",
+              "file": "dietdesk-e2e.spec.ts",
+              "line": 297,
+              "column": 3
+            },
+            {
+              "title": "NEW-KIT-07: Diet Clerk opens /kitchen-status and sees all 3 read-only tabs with zero edit buttons",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-desktop",
+                  "projectName": "chromium-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 19078,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T15:10:55.646Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "D:\\latest-meal-tracker-for-final-fyp\\tests\\e2e\\test-results\\dietdesk-e2e-DietDesk-Live-d1684-tabs-with-zero-edit-buttons-chromium-desktop\\test-finished-1.png"
+                        },
+                        {
+                          "name": "video",
+                          "contentType": "video/webm",
+                          "path": "D:\\latest-meal-tracker-for-final-fyp\\tests\\e2e\\test-results\\dietdesk-e2e-DietDesk-Live-d1684-tabs-with-zero-edit-buttons-chromium-desktop\\video.webm"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "88f0ea38c391d9c63a8d-4e2b5e65f103f7a4d870",
+              "file": "dietdesk-e2e.spec.ts",
+              "line": 304,
+              "column": 3
+            },
+            {
+              "title": "NEW-KIT-08: Kitchen status Meal prep tab displays distribution & donations section",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-desktop",
+                  "projectName": "chromium-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 20906,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T15:11:14.762Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "D:\\latest-meal-tracker-for-final-fyp\\tests\\e2e\\test-results\\dietdesk-e2e-DietDesk-Live-e298a-tribution-donations-section-chromium-desktop\\test-finished-1.png"
+                        },
+                        {
+                          "name": "video",
+                          "contentType": "video/webm",
+                          "path": "D:\\latest-meal-tracker-for-final-fyp\\tests\\e2e\\test-results\\dietdesk-e2e-DietDesk-Live-e298a-tribution-donations-section-chromium-desktop\\video.webm"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "88f0ea38c391d9c63a8d-4ee37390b1cab5789daf",
+              "file": "dietdesk-e2e.spec.ts",
+              "line": 326,
+              "column": 3
+            },
+            {
+              "title": "TC-28: Approving Officer views /approvals and /reports showing all circular reports",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-desktop",
+                  "projectName": "chromium-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 19584,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T15:11:35.706Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "D:\\latest-meal-tracker-for-final-fyp\\tests\\e2e\\test-results\\dietdesk-e2e-DietDesk-Live-d2a8c-howing-all-circular-reports-chromium-desktop\\test-finished-1.png"
+                        },
+                        {
+                          "name": "video",
+                          "contentType": "video/webm",
+                          "path": "D:\\latest-meal-tracker-for-final-fyp\\tests\\e2e\\test-results\\dietdesk-e2e-DietDesk-Live-d2a8c-howing-all-circular-reports-chromium-desktop\\video.webm"
+                        },
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "D:\\latest-meal-tracker-for-final-fyp\\tests\\e2e\\test-results\\dietdesk-e2e-DietDesk-Live-d2a8c-howing-all-circular-reports-chromium-desktop\\test-finished-2.png"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "88f0ea38c391d9c63a8d-e3ff98cb7edb0121263f",
+              "file": "dietdesk-e2e.spec.ts",
+              "line": 334,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "DietDesk Live Deployed PWA Checks (Deferred in v1.1.0)",
+          "file": "dietdesk-e2e.spec.ts",
+          "line": 378,
+          "column": 6,
+          "specs": [
+            {
+              "title": "NEW-PWA-01: Live deployed app exposes /manifest.webmanifest (expected fail — deferred in v1.1.0)",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-desktop",
+                  "projectName": "chromium-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 3384,
+                      "error": {
+                        "message": "Error: PWA manifest deferred in v1.1.0 per owner decision\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m200\u001b[39m\nReceived: \u001b[31m404\u001b[39m",
+                        "stack": "Error: PWA manifest deferred in v1.1.0 per owner decision\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m200\u001b[39m\nReceived: \u001b[31m404\u001b[39m\n    at D:\\latest-meal-tracker-for-final-fyp\\tests\\e2e\\specs\\dietdesk-e2e.spec.ts:383:80",
+                        "location": {
+                          "file": "D:\\latest-meal-tracker-for-final-fyp\\tests\\e2e\\specs\\dietdesk-e2e.spec.ts",
+                          "column": 80,
+                          "line": 383
+                        },
+                        "snippet": " \u001b[90m 381 |\u001b[39m     \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mgoto(\u001b[32m'/login'\u001b[39m\u001b[33m,\u001b[39m { waitUntil\u001b[33m:\u001b[39m \u001b[32m'load'\u001b[39m })\u001b[33m;\u001b[39m\n \u001b[90m 382 |\u001b[39m     \u001b[36mawait\u001b[39m captureShot(page\u001b[33m,\u001b[39m \u001b[32m'NEW-PWA-01.png'\u001b[39m)\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 383 |\u001b[39m     expect(res\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'PWA manifest deferred in v1.1.0 per owner decision'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m200\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                                                                                \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 384 |\u001b[39m   })\u001b[33m;\u001b[39m\n \u001b[90m 385 |\u001b[39m\n \u001b[90m 386 |\u001b[39m   test(\u001b[32m'NEW-PWA-02: Live deployed app exposes /sw.js service worker (expected fail — deferred in v1.1.0)'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m ({ page }) \u001b[33m=>\u001b[39m {"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "D:\\latest-meal-tracker-for-final-fyp\\tests\\e2e\\specs\\dietdesk-e2e.spec.ts",
+                            "column": 80,
+                            "line": 383
+                          },
+                          "message": "Error: PWA manifest deferred in v1.1.0 per owner decision\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m200\u001b[39m\nReceived: \u001b[31m404\u001b[39m\n\n  381 |     await page.goto('/login', { waitUntil: 'load' });\n  382 |     await captureShot(page, 'NEW-PWA-01.png');\n> 383 |     expect(res.status(), 'PWA manifest deferred in v1.1.0 per owner decision').toBe(200);\n      |                                                                                ^\n  384 |   });\n  385 |\n  386 |   test('NEW-PWA-02: Live deployed app exposes /sw.js service worker (expected fail — deferred in v1.1.0)', async ({ page }) => {\n    at D:\\latest-meal-tracker-for-final-fyp\\tests\\e2e\\specs\\dietdesk-e2e.spec.ts:383:80"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T15:12:07.391Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "D:\\latest-meal-tracker-for-final-fyp\\tests\\e2e\\test-results\\dietdesk-e2e-DietDesk-Live-55305--fail-—-deferred-in-v1-1-0--chromium-desktop\\test-failed-1.png"
+                        },
+                        {
+                          "name": "video",
+                          "contentType": "video/webm",
+                          "path": "D:\\latest-meal-tracker-for-final-fyp\\tests\\e2e\\test-results\\dietdesk-e2e-DietDesk-Live-55305--fail-—-deferred-in-v1-1-0--chromium-desktop\\video.webm"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\latest-meal-tracker-for-final-fyp\\tests\\e2e\\test-results\\dietdesk-e2e-DietDesk-Live-55305--fail-—-deferred-in-v1-1-0--chromium-desktop\\error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "D:\\latest-meal-tracker-for-final-fyp\\tests\\e2e\\specs\\dietdesk-e2e.spec.ts",
+                        "column": 80,
+                        "line": 383
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "88f0ea38c391d9c63a8d-b6b4d236a1904b23bd5b",
+              "file": "dietdesk-e2e.spec.ts",
+              "line": 379,
+              "column": 3
+            },
+            {
+              "title": "NEW-PWA-02: Live deployed app exposes /sw.js service worker (expected fail — deferred in v1.1.0)",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-desktop",
+                  "projectName": "chromium-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 3371,
+                      "error": {
+                        "message": "Error: Service worker deferred in v1.1.0 per owner decision\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m200\u001b[39m\nReceived: \u001b[31m404\u001b[39m",
+                        "stack": "Error: Service worker deferred in v1.1.0 per owner decision\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m200\u001b[39m\nReceived: \u001b[31m404\u001b[39m\n    at D:\\latest-meal-tracker-for-final-fyp\\tests\\e2e\\specs\\dietdesk-e2e.spec.ts:390:82",
+                        "location": {
+                          "file": "D:\\latest-meal-tracker-for-final-fyp\\tests\\e2e\\specs\\dietdesk-e2e.spec.ts",
+                          "column": 82,
+                          "line": 390
+                        },
+                        "snippet": " \u001b[90m 388 |\u001b[39m     \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mgoto(\u001b[32m'/login'\u001b[39m\u001b[33m,\u001b[39m { waitUntil\u001b[33m:\u001b[39m \u001b[32m'load'\u001b[39m })\u001b[33m;\u001b[39m\n \u001b[90m 389 |\u001b[39m     \u001b[36mawait\u001b[39m captureShot(page\u001b[33m,\u001b[39m \u001b[32m'NEW-PWA-02.png'\u001b[39m)\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 390 |\u001b[39m     expect(res\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'Service worker deferred in v1.1.0 per owner decision'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m200\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                                                                                  \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 391 |\u001b[39m   })\u001b[33m;\u001b[39m\n \u001b[90m 392 |\u001b[39m })\u001b[33m;\u001b[39m\n \u001b[90m 393 |\u001b[39m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "D:\\latest-meal-tracker-for-final-fyp\\tests\\e2e\\specs\\dietdesk-e2e.spec.ts",
+                            "column": 82,
+                            "line": 390
+                          },
+                          "message": "Error: Service worker deferred in v1.1.0 per owner decision\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m200\u001b[39m\nReceived: \u001b[31m404\u001b[39m\n\n  388 |     await page.goto('/login', { waitUntil: 'load' });\n  389 |     await captureShot(page, 'NEW-PWA-02.png');\n> 390 |     expect(res.status(), 'Service worker deferred in v1.1.0 per owner decision').toBe(200);\n      |                                                                                  ^\n  391 |   });\n  392 | });\n  393 |\n    at D:\\latest-meal-tracker-for-final-fyp\\tests\\e2e\\specs\\dietdesk-e2e.spec.ts:390:82"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T15:12:11.840Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "D:\\latest-meal-tracker-for-final-fyp\\tests\\e2e\\test-results\\dietdesk-e2e-DietDesk-Live-667b3--fail-—-deferred-in-v1-1-0--chromium-desktop\\test-failed-1.png"
+                        },
+                        {
+                          "name": "video",
+                          "contentType": "video/webm",
+                          "path": "D:\\latest-meal-tracker-for-final-fyp\\tests\\e2e\\test-results\\dietdesk-e2e-DietDesk-Live-667b3--fail-—-deferred-in-v1-1-0--chromium-desktop\\video.webm"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\latest-meal-tracker-for-final-fyp\\tests\\e2e\\test-results\\dietdesk-e2e-DietDesk-Live-667b3--fail-—-deferred-in-v1-1-0--chromium-desktop\\error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "D:\\latest-meal-tracker-for-final-fyp\\tests\\e2e\\specs\\dietdesk-e2e.spec.ts",
+                        "column": 82,
+                        "line": 390
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "88f0ea38c391d9c63a8d-56f7b9ee3f420173a516",
+              "file": "dietdesk-e2e.spec.ts",
+              "line": 386,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-05T15:04:55.668Z",
+    "duration": 439901.34400000004,
+    "expected": 13,
+    "skipped": 0,
+    "unexpected": 2,
+    "flaky": 0
+  }
+}

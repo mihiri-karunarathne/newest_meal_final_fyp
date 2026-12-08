@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-05T15:15:13.726Z",
+  "generatedAt": "2026-12-08T15:25:59.339Z",
   "cycles": [
     {
       "id": "C1",
@@ -1512,7 +1512,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C1/vitest-results.json",
-      "durationMs": 6
+      "durationMs": 6,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-SEC-02",
@@ -1524,7 +1529,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C1/vitest-results.json",
-      "durationMs": 3
+      "durationMs": 3,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-SEC-03",
@@ -1536,7 +1546,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C1/vitest-results.json",
-      "durationMs": 1
+      "durationMs": 1,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-RPT-01",
@@ -1548,7 +1563,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C1/vitest-results.json",
-      "durationMs": 2
+      "durationMs": 2,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-RPT-02",
@@ -1560,7 +1580,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C1/vitest-results.json",
-      "durationMs": 270
+      "durationMs": 270,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-EML-01",
@@ -1572,7 +1597,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C1/vitest-results.json",
-      "durationMs": 2
+      "durationMs": 2,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-EML-02",
@@ -1584,7 +1614,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C1/vitest-results.json",
-      "durationMs": 1
+      "durationMs": 1,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-EML-03",
@@ -1596,7 +1631,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C1/vitest-results.json",
-      "durationMs": 0
+      "durationMs": 0,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "NEW-LIM-01",
@@ -1608,7 +1648,12 @@
       "executor": "Agent",
       "defectId": "DEF-001",
       "evidence": "test-runs/C1/vitest-results.json",
-      "durationMs": 8
+      "durationMs": 8,
+      "screenshotUrl": "/e2e-evidence/cards/C1-NEW-LIM-01.svg",
+      "videoUrl": null,
+      "evidenceKind": "card",
+      "plainDescription": "In the older baseline version, the system could not block a food item when its monthly or yearly rupee budget ran low. This has since been added and verified.",
+      "howToSee": "No screen for this test — the result card shows the expected behaviour and the failure message recorded by the automated runner."
     },
     {
       "testCaseId": "NEW-LIM-02",
@@ -1620,7 +1665,12 @@
       "executor": "Agent",
       "defectId": "DEF-001",
       "evidence": "test-runs/C1/vitest-results.json",
-      "durationMs": 1
+      "durationMs": 1,
+      "screenshotUrl": "/e2e-evidence/cards/C1-NEW-LIM-02.svg",
+      "videoUrl": null,
+      "evidenceKind": "card",
+      "plainDescription": "In the older baseline version, the system could not block a food item when its monthly or yearly rupee budget ran low. This has since been added and verified.",
+      "howToSee": "No screen for this test — the result card shows the expected behaviour and the failure message recorded by the automated runner."
     },
     {
       "testCaseId": "NEW-LIM-03",
@@ -1632,7 +1682,12 @@
       "executor": "Agent",
       "defectId": "DEF-001",
       "evidence": "test-runs/C1/vitest-results.json",
-      "durationMs": 1
+      "durationMs": 1,
+      "screenshotUrl": "/e2e-evidence/cards/C1-NEW-LIM-03.svg",
+      "videoUrl": null,
+      "evidenceKind": "card",
+      "plainDescription": "In the older baseline version, the system could not block a food item when its monthly or yearly rupee budget ran low. This has since been added and verified.",
+      "howToSee": "No screen for this test — the result card shows the expected behaviour and the failure message recorded by the automated runner."
     },
     {
       "testCaseId": "NEW-LIM-04",
@@ -1644,7 +1699,12 @@
       "executor": "Agent",
       "defectId": "DEF-001",
       "evidence": "test-runs/C1/vitest-results.json",
-      "durationMs": 1
+      "durationMs": 1,
+      "screenshotUrl": "/e2e-evidence/cards/C1-NEW-LIM-04.svg",
+      "videoUrl": null,
+      "evidenceKind": "card",
+      "plainDescription": "In the older baseline version, the system could not block a food item when its monthly or yearly rupee budget ran low. This has since been added and verified.",
+      "howToSee": "No screen for this test — the result card shows the expected behaviour and the failure message recorded by the automated runner."
     },
     {
       "testCaseId": "NEW-LIM-05",
@@ -1656,7 +1716,12 @@
       "executor": "Agent",
       "defectId": "DEF-001",
       "evidence": "test-runs/C1/vitest-results.json",
-      "durationMs": 1
+      "durationMs": 1,
+      "screenshotUrl": "/e2e-evidence/cards/C1-NEW-LIM-05.svg",
+      "videoUrl": null,
+      "evidenceKind": "card",
+      "plainDescription": "In the older baseline version, the system could not block a food item when its monthly or yearly rupee budget ran low. This has since been added and verified.",
+      "howToSee": "No screen for this test — the result card shows the expected behaviour and the failure message recorded by the automated runner."
     },
     {
       "testCaseId": "NEW-LIM-06",
@@ -1668,7 +1733,12 @@
       "executor": "Agent",
       "defectId": "DEF-001",
       "evidence": "test-runs/C1/vitest-results.json",
-      "durationMs": 1
+      "durationMs": 1,
+      "screenshotUrl": "/e2e-evidence/cards/C1-NEW-LIM-06.svg",
+      "videoUrl": null,
+      "evidenceKind": "card",
+      "plainDescription": "In the older baseline version, the system could not block a food item when its monthly or yearly rupee budget ran low. This has since been added and verified.",
+      "howToSee": "No screen for this test — the result card shows the expected behaviour and the failure message recorded by the automated runner."
     },
     {
       "testCaseId": "NEW-LIM-07",
@@ -1680,7 +1750,12 @@
       "executor": "Agent",
       "defectId": "DEF-001",
       "evidence": "test-runs/C1/vitest-results.json",
-      "durationMs": 1
+      "durationMs": 1,
+      "screenshotUrl": "/e2e-evidence/cards/C1-NEW-LIM-07.svg",
+      "videoUrl": null,
+      "evidenceKind": "card",
+      "plainDescription": "In the older baseline version, the system could not block a food item when its monthly or yearly rupee budget ran low. This has since been added and verified.",
+      "howToSee": "No screen for this test — the result card shows the expected behaviour and the failure message recorded by the automated runner."
     },
     {
       "testCaseId": "NEW-LIM-08",
@@ -1692,7 +1767,12 @@
       "executor": "Agent",
       "defectId": "DEF-001",
       "evidence": "test-runs/C1/vitest-results.json",
-      "durationMs": 1
+      "durationMs": 1,
+      "screenshotUrl": "/e2e-evidence/cards/C1-NEW-LIM-08.svg",
+      "videoUrl": null,
+      "evidenceKind": "card",
+      "plainDescription": "In the older baseline version, the system could not block a food item when its monthly or yearly rupee budget ran low. This has since been added and verified.",
+      "howToSee": "No screen for this test — the result card shows the expected behaviour and the failure message recorded by the automated runner."
     },
     {
       "testCaseId": "NEW-LIM-09",
@@ -1704,7 +1784,12 @@
       "executor": "Agent",
       "defectId": "DEF-002",
       "evidence": "test-runs/C1/vitest-results.json",
-      "durationMs": 1
+      "durationMs": 1,
+      "screenshotUrl": "/e2e-evidence/cards/C1-NEW-LIM-09.svg",
+      "videoUrl": null,
+      "evidenceKind": "card",
+      "plainDescription": "In the older baseline version, Diet Clerks had no screen to enter or change rupee limits per food item. This screen is now built and working.",
+      "howToSee": "No screen for this test — the result card shows the expected behaviour and the failure message recorded by the automated runner."
     },
     {
       "testCaseId": "NEW-LIM-10",
@@ -1716,7 +1801,12 @@
       "executor": "Agent",
       "defectId": "DEF-002",
       "evidence": "test-runs/C1/vitest-results.json",
-      "durationMs": 12
+      "durationMs": 12,
+      "screenshotUrl": "/e2e-evidence/cards/C1-NEW-LIM-10.svg",
+      "videoUrl": null,
+      "evidenceKind": "card",
+      "plainDescription": "In the older baseline version, Diet Clerks had no screen to enter or change rupee limits per food item. This screen is now built and working.",
+      "howToSee": "No screen for this test — the result card shows the expected behaviour and the failure message recorded by the automated runner."
     },
     {
       "testCaseId": "NEW-LIM-11",
@@ -1728,7 +1818,12 @@
       "executor": "Agent",
       "defectId": "DEF-002",
       "evidence": "test-runs/C1/vitest-results.json",
-      "durationMs": 1
+      "durationMs": 1,
+      "screenshotUrl": "/e2e-evidence/cards/C1-NEW-LIM-11.svg",
+      "videoUrl": null,
+      "evidenceKind": "card",
+      "plainDescription": "In the older baseline version, Diet Clerks had no screen to enter or change rupee limits per food item. This screen is now built and working.",
+      "howToSee": "No screen for this test — the result card shows the expected behaviour and the failure message recorded by the automated runner."
     },
     {
       "testCaseId": "NEW-LIM-12",
@@ -1740,7 +1835,12 @@
       "executor": "Agent",
       "defectId": "DEF-002",
       "evidence": "test-runs/C1/vitest-results.json",
-      "durationMs": 1
+      "durationMs": 1,
+      "screenshotUrl": "/e2e-evidence/cards/C1-NEW-LIM-12.svg",
+      "videoUrl": null,
+      "evidenceKind": "card",
+      "plainDescription": "In the older baseline version, Diet Clerks had no screen to enter or change rupee limits per food item. This screen is now built and working.",
+      "howToSee": "No screen for this test — the result card shows the expected behaviour and the failure message recorded by the automated runner."
     },
     {
       "testCaseId": "NEW-LIM-13",
@@ -1752,7 +1852,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C1/vitest-results.json",
-      "durationMs": 3
+      "durationMs": 3,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "NEW-LIM-14",
@@ -1764,7 +1869,12 @@
       "executor": "Agent",
       "defectId": "DEF-001",
       "evidence": "test-runs/C1/vitest-results.json",
-      "durationMs": 2
+      "durationMs": 2,
+      "screenshotUrl": "/e2e-evidence/cards/C1-NEW-LIM-14.svg",
+      "videoUrl": null,
+      "evidenceKind": "card",
+      "plainDescription": "In the older baseline version, the system could not block a food item when its monthly or yearly rupee budget ran low. This has since been added and verified.",
+      "howToSee": "No screen for this test — the result card shows the expected behaviour and the failure message recorded by the automated runner."
     },
     {
       "testCaseId": "NEW-SUB-01",
@@ -1776,7 +1886,12 @@
       "executor": "Agent",
       "defectId": "DEF-003",
       "evidence": "test-runs/C1/vitest-results.json",
-      "durationMs": 2
+      "durationMs": 2,
+      "screenshotUrl": "/e2e-evidence/cards/C1-NEW-SUB-01.svg",
+      "videoUrl": null,
+      "evidenceKind": "card",
+      "plainDescription": "In the older baseline version, doctors were not stopped from ordering an extra item whose budget had run out and were not offered circular substitutes. Both the hard block and substitute buttons are now active.",
+      "howToSee": "No screen for this test — the result card shows the expected behaviour and the failure message recorded by the automated runner."
     },
     {
       "testCaseId": "NEW-SUB-02",
@@ -1788,7 +1903,12 @@
       "executor": "Agent",
       "defectId": "DEF-003",
       "evidence": "test-runs/C1/vitest-results.json",
-      "durationMs": 1
+      "durationMs": 1,
+      "screenshotUrl": "/e2e-evidence/cards/C1-NEW-SUB-02.svg",
+      "videoUrl": null,
+      "evidenceKind": "card",
+      "plainDescription": "In the older baseline version, doctors were not stopped from ordering an extra item whose budget had run out and were not offered circular substitutes. Both the hard block and substitute buttons are now active.",
+      "howToSee": "No screen for this test — the result card shows the expected behaviour and the failure message recorded by the automated runner."
     },
     {
       "testCaseId": "NEW-SUB-03",
@@ -1800,7 +1920,12 @@
       "executor": "Agent",
       "defectId": "DEF-003",
       "evidence": "test-runs/C1/vitest-results.json",
-      "durationMs": 1
+      "durationMs": 1,
+      "screenshotUrl": "/e2e-evidence/cards/C1-NEW-SUB-03.svg",
+      "videoUrl": null,
+      "evidenceKind": "card",
+      "plainDescription": "In the older baseline version, doctors were not stopped from ordering an extra item whose budget had run out and were not offered circular substitutes. Both the hard block and substitute buttons are now active.",
+      "howToSee": "No screen for this test — the result card shows the expected behaviour and the failure message recorded by the automated runner."
     },
     {
       "testCaseId": "NEW-SUB-04",
@@ -1812,7 +1937,12 @@
       "executor": "Agent",
       "defectId": "DEF-003",
       "evidence": "test-runs/C1/vitest-results.json",
-      "durationMs": 1
+      "durationMs": 1,
+      "screenshotUrl": "/e2e-evidence/cards/C1-NEW-SUB-04.svg",
+      "videoUrl": null,
+      "evidenceKind": "card",
+      "plainDescription": "In the older baseline version, doctors were not stopped from ordering an extra item whose budget had run out and were not offered circular substitutes. Both the hard block and substitute buttons are now active.",
+      "howToSee": "No screen for this test — the result card shows the expected behaviour and the failure message recorded by the automated runner."
     },
     {
       "testCaseId": "NEW-SUB-05",
@@ -1824,7 +1954,12 @@
       "executor": "Agent",
       "defectId": "DEF-003",
       "evidence": "test-runs/C1/vitest-results.json",
-      "durationMs": 37
+      "durationMs": 37,
+      "screenshotUrl": "/e2e-evidence/cards/C1-NEW-SUB-05.svg",
+      "videoUrl": null,
+      "evidenceKind": "card",
+      "plainDescription": "In the older baseline version, doctors were not stopped from ordering an extra item whose budget had run out and were not offered circular substitutes. Both the hard block and substitute buttons are now active.",
+      "howToSee": "No screen for this test — the result card shows the expected behaviour and the failure message recorded by the automated runner."
     },
     {
       "testCaseId": "NEW-SUB-09",
@@ -1836,7 +1971,12 @@
       "executor": "Agent",
       "defectId": "DEF-003",
       "evidence": "test-runs/C1/vitest-results.json",
-      "durationMs": 34
+      "durationMs": 34,
+      "screenshotUrl": "/e2e-evidence/cards/C1-NEW-SUB-09.svg",
+      "videoUrl": null,
+      "evidenceKind": "card",
+      "plainDescription": "In the older baseline version, doctors were not stopped from ordering an extra item whose budget had run out and were not offered circular substitutes. Both the hard block and substitute buttons are now active.",
+      "howToSee": "No screen for this test — the result card shows the expected behaviour and the failure message recorded by the automated runner."
     },
     {
       "testCaseId": "NEW-KIT-01",
@@ -1848,7 +1988,12 @@
       "executor": "Agent",
       "defectId": "DEF-004",
       "evidence": "test-runs/C1/vitest-results.json",
-      "durationMs": 2
+      "durationMs": 2,
+      "screenshotUrl": "/e2e-evidence/cards/C1-NEW-KIT-01.svg",
+      "videoUrl": null,
+      "evidenceKind": "card",
+      "plainDescription": "In the older baseline version, Diet Clerks could not check whether the kitchen received ingredients or prepared meals from one read-only screen. That page is now live with three read-only tabs.",
+      "howToSee": "No screen for this test — the result card shows the expected behaviour and the failure message recorded by the automated runner."
     },
     {
       "testCaseId": "NEW-KIT-02",
@@ -1860,7 +2005,12 @@
       "executor": "Agent",
       "defectId": "DEF-004",
       "evidence": "test-runs/C1/vitest-results.json",
-      "durationMs": 4
+      "durationMs": 4,
+      "screenshotUrl": "/e2e-evidence/cards/C1-NEW-KIT-02.svg",
+      "videoUrl": null,
+      "evidenceKind": "card",
+      "plainDescription": "In the older baseline version, Diet Clerks could not check whether the kitchen received ingredients or prepared meals from one read-only screen. That page is now live with three read-only tabs.",
+      "howToSee": "No screen for this test — the result card shows the expected behaviour and the failure message recorded by the automated runner."
     },
     {
       "testCaseId": "NEW-KIT-03",
@@ -1872,7 +2022,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C1/vitest-results.json",
-      "durationMs": 0
+      "durationMs": 0,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "NEW-KIT-04",
@@ -1884,7 +2039,12 @@
       "executor": "Agent",
       "defectId": "DEF-004",
       "evidence": "test-runs/C1/vitest-results.json",
-      "durationMs": 1
+      "durationMs": 1,
+      "screenshotUrl": "/e2e-evidence/cards/C1-NEW-KIT-04.svg",
+      "videoUrl": null,
+      "evidenceKind": "card",
+      "plainDescription": "In the older baseline version, Diet Clerks could not check whether the kitchen received ingredients or prepared meals from one read-only screen. That page is now live with three read-only tabs.",
+      "howToSee": "No screen for this test — the result card shows the expected behaviour and the failure message recorded by the automated runner."
     },
     {
       "testCaseId": "NEW-KIT-05",
@@ -1896,7 +2056,12 @@
       "executor": "Agent",
       "defectId": "DEF-004",
       "evidence": "test-runs/C1/vitest-results.json",
-      "durationMs": 1
+      "durationMs": 1,
+      "screenshotUrl": "/e2e-evidence/cards/C1-NEW-KIT-05.svg",
+      "videoUrl": null,
+      "evidenceKind": "card",
+      "plainDescription": "In the older baseline version, Diet Clerks could not check whether the kitchen received ingredients or prepared meals from one read-only screen. That page is now live with three read-only tabs.",
+      "howToSee": "No screen for this test — the result card shows the expected behaviour and the failure message recorded by the automated runner."
     },
     {
       "testCaseId": "NEW-KIT-06",
@@ -1908,7 +2073,12 @@
       "executor": "Agent",
       "defectId": "DEF-004",
       "evidence": "test-runs/C1/vitest-results.json",
-      "durationMs": 1
+      "durationMs": 1,
+      "screenshotUrl": "/e2e-evidence/cards/C1-NEW-KIT-06.svg",
+      "videoUrl": null,
+      "evidenceKind": "card",
+      "plainDescription": "In the older baseline version, Diet Clerks could not check whether the kitchen received ingredients or prepared meals from one read-only screen. That page is now live with three read-only tabs.",
+      "howToSee": "No screen for this test — the result card shows the expected behaviour and the failure message recorded by the automated runner."
     },
     {
       "testCaseId": "NEW-KIT-07",
@@ -1920,7 +2090,12 @@
       "executor": "Agent",
       "defectId": "DEF-004",
       "evidence": "test-runs/C1/vitest-results.json",
-      "durationMs": 1
+      "durationMs": 1,
+      "screenshotUrl": "/e2e-evidence/cards/C1-NEW-KIT-07.svg",
+      "videoUrl": null,
+      "evidenceKind": "card",
+      "plainDescription": "In the older baseline version, Diet Clerks could not check whether the kitchen received ingredients or prepared meals from one read-only screen. That page is now live with three read-only tabs.",
+      "howToSee": "No screen for this test — the result card shows the expected behaviour and the failure message recorded by the automated runner."
     },
     {
       "testCaseId": "NEW-PWA-01",
@@ -1932,7 +2107,12 @@
       "executor": "Agent",
       "defectId": "DEF-005",
       "evidence": "test-runs/C1/vitest-results.json",
-      "durationMs": 2
+      "durationMs": 2,
+      "screenshotUrl": "/e2e-evidence/cards/C1-NEW-PWA-01.svg",
+      "videoUrl": null,
+      "evidenceKind": "card",
+      "plainDescription": "The app cannot yet be added to a phone or tablet home screen like a normal app. Staff can still use it in the web browser; this is planned for a later version.",
+      "howToSee": "The video opens the app’s install file (/manifest.webmanifest) and the screen shows \"not found\", which means the install option is missing."
     },
     {
       "testCaseId": "NEW-PWA-02",
@@ -1944,7 +2124,12 @@
       "executor": "Agent",
       "defectId": "DEF-005",
       "evidence": "test-runs/C1/vitest-results.json",
-      "durationMs": 1
+      "durationMs": 1,
+      "screenshotUrl": "/e2e-evidence/cards/C1-NEW-PWA-02.svg",
+      "videoUrl": null,
+      "evidenceKind": "card",
+      "plainDescription": "The app does not yet include an offline helper file, so if the hospital network drops it shows the browser’s standard offline message instead of a custom notice. Staff can continue once connection returns; offline support is planned for a later version.",
+      "howToSee": "The video opens the offline helper file (/sw.js) and the screen shows \"not found\", highlighted with a red outline and banner."
     },
     {
       "testCaseId": "NEW-REG-01",
@@ -1956,7 +2141,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C1/vitest-results.json",
-      "durationMs": 1
+      "durationMs": 1,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "NEW-REG-02",
@@ -1968,7 +2158,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C1/vitest-results.json",
-      "durationMs": 9
+      "durationMs": 9,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "NEW-REG-03",
@@ -1980,7 +2175,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C1/vitest-results.json",
-      "durationMs": 1
+      "durationMs": 1,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "NEW-REG-04",
@@ -1992,7 +2192,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C1/vitest-results.json",
-      "durationMs": 0
+      "durationMs": 0,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "NEW-REG-05",
@@ -2004,7 +2209,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C1/vitest-results.json",
-      "durationMs": 0
+      "durationMs": 0,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "NEW-REG-06",
@@ -2016,7 +2226,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C1/vitest-results.json",
-      "durationMs": 30
+      "durationMs": 30,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-CAL-01",
@@ -2028,7 +2243,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C1/vitest-results.json",
-      "durationMs": 31
+      "durationMs": 31,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-CAL-02",
@@ -2040,7 +2260,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C1/vitest-results.json",
-      "durationMs": 8
+      "durationMs": 8,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-CAL-04",
@@ -2052,7 +2277,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C1/vitest-results.json",
-      "durationMs": 2
+      "durationMs": 2,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-CAL-05",
@@ -2064,7 +2294,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C1/vitest-results.json",
-      "durationMs": 6
+      "durationMs": 6,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-CAL-07",
@@ -2076,7 +2311,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C1/vitest-results.json",
-      "durationMs": 8
+      "durationMs": 8,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-CAL-09",
@@ -2088,7 +2328,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C1/vitest-results.json",
-      "durationMs": 1
+      "durationMs": 1,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-CAL-14",
@@ -2100,7 +2345,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C1/vitest-results.json",
-      "durationMs": 105
+      "durationMs": 105,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-CON-02",
@@ -2112,7 +2362,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C1/vitest-results.json",
-      "durationMs": 2
+      "durationMs": 2,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-CON-04",
@@ -2124,7 +2379,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C1/vitest-results.json",
-      "durationMs": 1
+      "durationMs": 1,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-CON-05",
@@ -2136,7 +2396,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C1/vitest-results.json",
-      "durationMs": 1
+      "durationMs": 1,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-LIM-01",
@@ -2148,7 +2413,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C1/vitest-results.json",
-      "durationMs": 1
+      "durationMs": 1,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-SEP-01",
@@ -2160,7 +2430,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C1/vitest-results.json",
-      "durationMs": 1
+      "durationMs": 1,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-TAL-01",
@@ -2172,7 +2447,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C1/vitest-results.json",
-      "durationMs": 1
+      "durationMs": 1,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-OTH-01",
@@ -2184,7 +2464,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C1/vitest-results.json",
-      "durationMs": 5
+      "durationMs": 5,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-DAY-01",
@@ -2229,7 +2514,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C2/vitest-results.json",
-      "durationMs": 5
+      "durationMs": 5,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-SEC-02",
@@ -2241,7 +2531,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C2/vitest-results.json",
-      "durationMs": 2
+      "durationMs": 2,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-SEC-03",
@@ -2253,7 +2548,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C2/vitest-results.json",
-      "durationMs": 1
+      "durationMs": 1,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-RPT-01",
@@ -2265,7 +2565,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C2/vitest-results.json",
-      "durationMs": 1
+      "durationMs": 1,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-RPT-02",
@@ -2277,7 +2582,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C2/vitest-results.json",
-      "durationMs": 222
+      "durationMs": 222,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-EML-01",
@@ -2289,7 +2599,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C2/vitest-results.json",
-      "durationMs": 1
+      "durationMs": 1,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-EML-02",
@@ -2301,7 +2616,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C2/vitest-results.json",
-      "durationMs": 1
+      "durationMs": 1,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-EML-03",
@@ -2313,7 +2633,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C2/vitest-results.json",
-      "durationMs": 0
+      "durationMs": 0,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "NEW-LIM-01",
@@ -2325,7 +2650,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C2/vitest-results.json",
-      "durationMs": 11
+      "durationMs": 11,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "NEW-LIM-02",
@@ -2337,7 +2667,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C2/vitest-results.json",
-      "durationMs": 3
+      "durationMs": 3,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "NEW-LIM-03",
@@ -2349,7 +2684,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C2/vitest-results.json",
-      "durationMs": 12
+      "durationMs": 12,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "NEW-LIM-04",
@@ -2361,7 +2701,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C2/vitest-results.json",
-      "durationMs": 2
+      "durationMs": 2,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "NEW-LIM-05",
@@ -2373,7 +2718,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C2/vitest-results.json",
-      "durationMs": 2
+      "durationMs": 2,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "NEW-LIM-06",
@@ -2385,7 +2735,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C2/vitest-results.json",
-      "durationMs": 2
+      "durationMs": 2,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "NEW-LIM-07",
@@ -2397,7 +2752,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C2/vitest-results.json",
-      "durationMs": 10
+      "durationMs": 10,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "NEW-LIM-08",
@@ -2409,7 +2769,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C2/vitest-results.json",
-      "durationMs": 2
+      "durationMs": 2,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "NEW-LIM-09",
@@ -2421,7 +2786,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C2/vitest-results.json",
-      "durationMs": 2
+      "durationMs": 2,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "NEW-LIM-10",
@@ -2433,7 +2803,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C2/vitest-results.json",
-      "durationMs": 2
+      "durationMs": 2,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "NEW-LIM-11",
@@ -2445,7 +2820,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C2/vitest-results.json",
-      "durationMs": 2
+      "durationMs": 2,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "NEW-LIM-12",
@@ -2457,7 +2837,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C2/vitest-results.json",
-      "durationMs": 3
+      "durationMs": 3,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "NEW-LIM-13",
@@ -2469,7 +2854,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C2/vitest-results.json",
-      "durationMs": 1
+      "durationMs": 1,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "NEW-LIM-14",
@@ -2481,7 +2871,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C2/vitest-results.json",
-      "durationMs": 3
+      "durationMs": 3,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "NEW-SUB-01",
@@ -2493,7 +2888,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C2/vitest-results.json",
-      "durationMs": 2
+      "durationMs": 2,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "NEW-SUB-02",
@@ -2505,7 +2905,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C2/vitest-results.json",
-      "durationMs": 2
+      "durationMs": 2,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "NEW-SUB-03",
@@ -2517,7 +2922,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C2/vitest-results.json",
-      "durationMs": 2
+      "durationMs": 2,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "NEW-SUB-04",
@@ -2529,7 +2939,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C2/vitest-results.json",
-      "durationMs": 3
+      "durationMs": 3,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "NEW-SUB-05",
@@ -2541,7 +2956,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C2/vitest-results.json",
-      "durationMs": 2
+      "durationMs": 2,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "NEW-SUB-09",
@@ -2553,7 +2973,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C2/vitest-results.json",
-      "durationMs": 1
+      "durationMs": 1,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "NEW-KIT-01",
@@ -2565,7 +2990,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C2/vitest-results.json",
-      "durationMs": 1
+      "durationMs": 1,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "NEW-KIT-02",
@@ -2577,7 +3007,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C2/vitest-results.json",
-      "durationMs": 1
+      "durationMs": 1,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "NEW-KIT-03",
@@ -2589,7 +3024,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C2/vitest-results.json",
-      "durationMs": 0
+      "durationMs": 0,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "NEW-KIT-04",
@@ -2601,7 +3041,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C2/vitest-results.json",
-      "durationMs": 1
+      "durationMs": 1,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "NEW-KIT-05",
@@ -2613,7 +3058,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C2/vitest-results.json",
-      "durationMs": 1
+      "durationMs": 1,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "NEW-KIT-06",
@@ -2625,7 +3075,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C2/vitest-results.json",
-      "durationMs": 0
+      "durationMs": 0,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "NEW-KIT-07",
@@ -2637,7 +3092,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C2/vitest-results.json",
-      "durationMs": 2
+      "durationMs": 2,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "NEW-PWA-01",
@@ -2649,7 +3109,12 @@
       "executor": "Agent",
       "defectId": "DEF-005",
       "evidence": "test-runs/C2/vitest-results.json",
-      "durationMs": 15
+      "durationMs": 15,
+      "screenshotUrl": "/e2e-evidence/cards/C2-NEW-PWA-01.svg",
+      "videoUrl": null,
+      "evidenceKind": "card",
+      "plainDescription": "The app cannot yet be added to a phone or tablet home screen like a normal app. Staff can still use it in the web browser; this is planned for a later version.",
+      "howToSee": "The video opens the app’s install file (/manifest.webmanifest) and the screen shows \"not found\", which means the install option is missing."
     },
     {
       "testCaseId": "NEW-PWA-02",
@@ -2661,7 +3126,12 @@
       "executor": "Agent",
       "defectId": "DEF-005",
       "evidence": "test-runs/C2/vitest-results.json",
-      "durationMs": 1
+      "durationMs": 1,
+      "screenshotUrl": "/e2e-evidence/cards/C2-NEW-PWA-02.svg",
+      "videoUrl": null,
+      "evidenceKind": "card",
+      "plainDescription": "The app does not yet include an offline helper file, so if the hospital network drops it shows the browser’s standard offline message instead of a custom notice. Staff can continue once connection returns; offline support is planned for a later version.",
+      "howToSee": "The video opens the offline helper file (/sw.js) and the screen shows \"not found\", highlighted with a red outline and banner."
     },
     {
       "testCaseId": "NEW-REG-01",
@@ -2673,7 +3143,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C2/vitest-results.json",
-      "durationMs": 1
+      "durationMs": 1,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "NEW-REG-02",
@@ -2685,7 +3160,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C2/vitest-results.json",
-      "durationMs": 15
+      "durationMs": 15,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "NEW-REG-03",
@@ -2697,7 +3177,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C2/vitest-results.json",
-      "durationMs": 1
+      "durationMs": 1,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "NEW-REG-04",
@@ -2709,7 +3194,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C2/vitest-results.json",
-      "durationMs": 0
+      "durationMs": 0,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "NEW-REG-05",
@@ -2721,7 +3211,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C2/vitest-results.json",
-      "durationMs": 0
+      "durationMs": 0,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "NEW-REG-06",
@@ -2733,7 +3228,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C2/vitest-results.json",
-      "durationMs": 3
+      "durationMs": 3,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-CAL-01",
@@ -2745,7 +3245,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C2/vitest-results.json",
-      "durationMs": 45
+      "durationMs": 45,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-CAL-02",
@@ -2757,7 +3262,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C2/vitest-results.json",
-      "durationMs": 13
+      "durationMs": 13,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-CAL-04",
@@ -2769,7 +3279,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C2/vitest-results.json",
-      "durationMs": 2
+      "durationMs": 2,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-CAL-05",
@@ -2781,7 +3296,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C2/vitest-results.json",
-      "durationMs": 5
+      "durationMs": 5,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-CAL-07",
@@ -2793,7 +3313,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C2/vitest-results.json",
-      "durationMs": 10
+      "durationMs": 10,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-CAL-09",
@@ -2805,7 +3330,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C2/vitest-results.json",
-      "durationMs": 2
+      "durationMs": 2,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-CAL-14",
@@ -2817,7 +3347,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C2/vitest-results.json",
-      "durationMs": 112
+      "durationMs": 112,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-CON-02",
@@ -2829,7 +3364,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C2/vitest-results.json",
-      "durationMs": 3
+      "durationMs": 3,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-CON-04",
@@ -2841,7 +3381,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C2/vitest-results.json",
-      "durationMs": 2
+      "durationMs": 2,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-CON-05",
@@ -2853,7 +3398,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C2/vitest-results.json",
-      "durationMs": 3
+      "durationMs": 3,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-LIM-01",
@@ -2865,7 +3415,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C2/vitest-results.json",
-      "durationMs": 1
+      "durationMs": 1,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-SEP-01",
@@ -2877,7 +3432,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C2/vitest-results.json",
-      "durationMs": 1
+      "durationMs": 1,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-TAL-01",
@@ -2889,7 +3449,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C2/vitest-results.json",
-      "durationMs": 2
+      "durationMs": 2,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-OTH-01",
@@ -2901,7 +3466,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C2/vitest-results.json",
-      "durationMs": 10
+      "durationMs": 10,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-DAY-01",
@@ -2946,7 +3516,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C3/vitest-results.json",
-      "durationMs": 9
+      "durationMs": 9,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-SEC-02",
@@ -2958,7 +3533,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C3/vitest-results.json",
-      "durationMs": 6
+      "durationMs": 6,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-SEC-03",
@@ -2970,7 +3550,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C3/vitest-results.json",
-      "durationMs": 2
+      "durationMs": 2,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-RPT-01",
@@ -2982,7 +3567,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C3/vitest-results.json",
-      "durationMs": 2
+      "durationMs": 2,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-RPT-02",
@@ -2994,7 +3584,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C3/vitest-results.json",
-      "durationMs": 440
+      "durationMs": 440,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-EML-01",
@@ -3006,7 +3601,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C3/vitest-results.json",
-      "durationMs": 4
+      "durationMs": 4,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-EML-02",
@@ -3018,7 +3618,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C3/vitest-results.json",
-      "durationMs": 3
+      "durationMs": 3,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-EML-03",
@@ -3030,7 +3635,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C3/vitest-results.json",
-      "durationMs": 1
+      "durationMs": 1,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "NEW-LIM-01",
@@ -3042,7 +3652,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C3/vitest-results.json",
-      "durationMs": 21
+      "durationMs": 21,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "NEW-LIM-02",
@@ -3054,7 +3669,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C3/vitest-results.json",
-      "durationMs": 15
+      "durationMs": 15,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "NEW-LIM-03",
@@ -3066,7 +3686,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C3/vitest-results.json",
-      "durationMs": 6
+      "durationMs": 6,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "NEW-LIM-04",
@@ -3078,7 +3703,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C3/vitest-results.json",
-      "durationMs": 4
+      "durationMs": 4,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "NEW-LIM-05",
@@ -3090,7 +3720,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C3/vitest-results.json",
-      "durationMs": 5
+      "durationMs": 5,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "NEW-LIM-06",
@@ -3102,7 +3737,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C3/vitest-results.json",
-      "durationMs": 4
+      "durationMs": 4,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "NEW-LIM-07",
@@ -3114,7 +3754,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C3/vitest-results.json",
-      "durationMs": 14
+      "durationMs": 14,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "NEW-LIM-08",
@@ -3126,7 +3771,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C3/vitest-results.json",
-      "durationMs": 4
+      "durationMs": 4,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "NEW-LIM-09",
@@ -3138,7 +3788,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C3/vitest-results.json",
-      "durationMs": 4
+      "durationMs": 4,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "NEW-LIM-10",
@@ -3150,7 +3805,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C3/vitest-results.json",
-      "durationMs": 4
+      "durationMs": 4,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "NEW-LIM-11",
@@ -3162,7 +3822,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C3/vitest-results.json",
-      "durationMs": 2
+      "durationMs": 2,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "NEW-LIM-12",
@@ -3176,7 +3841,10 @@
       "evidence": "test-runs/C3/playwright-results.json (NEW-LIM-12.png + NEW-LIM-12.webm)",
       "durationMs": 27921,
       "screenshotUrl": "/e2e-evidence/screenshots/NEW-LIM-12.png",
-      "videoUrl": "/e2e-evidence/videos/NEW-LIM-12.webm"
+      "videoUrl": "/e2e-evidence/videos/NEW-LIM-12.webm",
+      "evidenceKind": "screen",
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "NEW-LIM-13",
@@ -3188,7 +3856,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C3/vitest-results.json",
-      "durationMs": 2
+      "durationMs": 2,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "NEW-LIM-14",
@@ -3202,7 +3875,10 @@
       "evidence": "test-runs/C3/playwright-results.json (NEW-LIM-14.png + NEW-LIM-14.webm)",
       "durationMs": 32616,
       "screenshotUrl": "/e2e-evidence/screenshots/NEW-LIM-14.png",
-      "videoUrl": "/e2e-evidence/videos/NEW-LIM-14.webm"
+      "videoUrl": "/e2e-evidence/videos/NEW-LIM-14.webm",
+      "evidenceKind": "screen",
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "NEW-SUB-01",
@@ -3214,7 +3890,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C3/vitest-results.json",
-      "durationMs": 4
+      "durationMs": 4,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "NEW-SUB-02",
@@ -3226,7 +3907,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C3/vitest-results.json",
-      "durationMs": 3
+      "durationMs": 3,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "NEW-SUB-03",
@@ -3238,7 +3924,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C3/vitest-results.json",
-      "durationMs": 3
+      "durationMs": 3,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "NEW-SUB-04",
@@ -3250,7 +3941,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C3/vitest-results.json",
-      "durationMs": 3
+      "durationMs": 3,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "NEW-SUB-05",
@@ -3264,7 +3960,10 @@
       "evidence": "test-runs/C3/playwright-results.json (NEW-SUB-05.png + NEW-SUB-05.webm)",
       "durationMs": 42505,
       "screenshotUrl": "/e2e-evidence/screenshots/NEW-SUB-05.png",
-      "videoUrl": "/e2e-evidence/videos/NEW-SUB-05.webm"
+      "videoUrl": "/e2e-evidence/videos/NEW-SUB-05.webm",
+      "evidenceKind": "screen",
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "NEW-SUB-09",
@@ -3278,7 +3977,10 @@
       "evidence": "test-runs/C3/playwright-results.json (NEW-SUB-09.png + NEW-SUB-09.webm)",
       "durationMs": 27643,
       "screenshotUrl": "/e2e-evidence/screenshots/NEW-SUB-09.png",
-      "videoUrl": "/e2e-evidence/videos/NEW-SUB-09.webm"
+      "videoUrl": "/e2e-evidence/videos/NEW-SUB-09.webm",
+      "evidenceKind": "screen",
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "NEW-KIT-01",
@@ -3290,7 +3992,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C3/vitest-results.json",
-      "durationMs": 4
+      "durationMs": 4,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "NEW-KIT-02",
@@ -3302,7 +4009,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C3/vitest-results.json",
-      "durationMs": 3
+      "durationMs": 3,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "NEW-KIT-03",
@@ -3314,7 +4026,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C3/vitest-results.json",
-      "durationMs": 1
+      "durationMs": 1,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "NEW-KIT-04",
@@ -3326,7 +4043,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C3/vitest-results.json",
-      "durationMs": 2
+      "durationMs": 2,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "NEW-KIT-05",
@@ -3338,7 +4060,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C3/vitest-results.json",
-      "durationMs": 1
+      "durationMs": 1,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "NEW-KIT-06",
@@ -3350,7 +4077,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C3/vitest-results.json",
-      "durationMs": 1
+      "durationMs": 1,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "NEW-KIT-07",
@@ -3364,7 +4096,10 @@
       "evidence": "test-runs/C3/playwright-results.json (NEW-KIT-07.png + NEW-KIT-07.webm)",
       "durationMs": 19078,
       "screenshotUrl": "/e2e-evidence/screenshots/NEW-KIT-07.png",
-      "videoUrl": "/e2e-evidence/videos/NEW-KIT-07.webm"
+      "videoUrl": "/e2e-evidence/videos/NEW-KIT-07.webm",
+      "evidenceKind": "screen",
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "NEW-PWA-01",
@@ -3378,7 +4113,10 @@
       "evidence": "test-runs/C3/playwright-results.json (NEW-PWA-01.png + NEW-PWA-01.webm)",
       "durationMs": 3384,
       "screenshotUrl": "/e2e-evidence/screenshots/NEW-PWA-01.png",
-      "videoUrl": "/e2e-evidence/videos/NEW-PWA-01.webm"
+      "videoUrl": "/e2e-evidence/videos/NEW-PWA-01.webm",
+      "evidenceKind": "screen",
+      "plainDescription": "The app cannot yet be added to a phone or tablet home screen like a normal app. Staff can still use it in the web browser; this is planned for a later version.",
+      "howToSee": "The video opens the app’s install file (/manifest.webmanifest) and the screen shows \"not found\", which means the install option is missing."
     },
     {
       "testCaseId": "NEW-PWA-02",
@@ -3392,7 +4130,10 @@
       "evidence": "test-runs/C3/playwright-results.json (NEW-PWA-02.png + NEW-PWA-02.webm)",
       "durationMs": 3371,
       "screenshotUrl": "/e2e-evidence/screenshots/NEW-PWA-02.png",
-      "videoUrl": "/e2e-evidence/videos/NEW-PWA-02.webm"
+      "videoUrl": "/e2e-evidence/videos/NEW-PWA-02.webm",
+      "evidenceKind": "screen",
+      "plainDescription": "The app does not yet include an offline helper file, so if the hospital network drops it shows the browser’s standard offline message instead of a custom notice. Staff can continue once connection returns; offline support is planned for a later version.",
+      "howToSee": "The video opens the offline helper file (/sw.js) and the screen shows \"not found\", highlighted with a red outline and banner."
     },
     {
       "testCaseId": "NEW-REG-01",
@@ -3404,7 +4145,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C3/vitest-results.json",
-      "durationMs": 2
+      "durationMs": 2,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "NEW-REG-02",
@@ -3416,7 +4162,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C3/vitest-results.json",
-      "durationMs": 23
+      "durationMs": 23,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "NEW-REG-03",
@@ -3428,7 +4179,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C3/vitest-results.json",
-      "durationMs": 1
+      "durationMs": 1,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "NEW-REG-04",
@@ -3440,7 +4196,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C3/vitest-results.json",
-      "durationMs": 1
+      "durationMs": 1,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "NEW-REG-05",
@@ -3452,7 +4213,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C3/vitest-results.json",
-      "durationMs": 1
+      "durationMs": 1,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "NEW-REG-06",
@@ -3464,7 +4230,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C3/vitest-results.json",
-      "durationMs": 6
+      "durationMs": 6,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-CAL-01",
@@ -3476,7 +4247,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C3/vitest-results.json",
-      "durationMs": 89
+      "durationMs": 89,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-CAL-02",
@@ -3488,7 +4264,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C3/vitest-results.json",
-      "durationMs": 35
+      "durationMs": 35,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-CAL-04",
@@ -3500,7 +4281,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C3/vitest-results.json",
-      "durationMs": 2
+      "durationMs": 2,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-CAL-05",
@@ -3512,7 +4298,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C3/vitest-results.json",
-      "durationMs": 8
+      "durationMs": 8,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-CAL-07",
@@ -3524,7 +4315,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C3/vitest-results.json",
-      "durationMs": 33
+      "durationMs": 33,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-CAL-09",
@@ -3536,7 +4332,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C3/vitest-results.json",
-      "durationMs": 4
+      "durationMs": 4,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-CAL-14",
@@ -3548,7 +4349,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C3/vitest-results.json",
-      "durationMs": 342
+      "durationMs": 342,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-CON-02",
@@ -3560,7 +4366,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C3/vitest-results.json",
-      "durationMs": 6
+      "durationMs": 6,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-CON-04",
@@ -3572,7 +4383,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C3/vitest-results.json",
-      "durationMs": 5
+      "durationMs": 5,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-CON-05",
@@ -3584,7 +4400,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C3/vitest-results.json",
-      "durationMs": 3
+      "durationMs": 3,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-LIM-01",
@@ -3596,7 +4417,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C3/vitest-results.json",
-      "durationMs": 2
+      "durationMs": 2,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-SEP-01",
@@ -3608,7 +4434,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C3/vitest-results.json",
-      "durationMs": 2
+      "durationMs": 2,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-TAL-01",
@@ -3620,7 +4451,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C3/vitest-results.json",
-      "durationMs": 2
+      "durationMs": 2,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-OTH-01",
@@ -3632,7 +4468,12 @@
       "executor": "Agent",
       "defectId": null,
       "evidence": "test-runs/C3/vitest-results.json",
-      "durationMs": 13
+      "durationMs": 13,
+      "screenshotUrl": null,
+      "videoUrl": null,
+      "evidenceKind": null,
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-01",
@@ -3646,7 +4487,10 @@
       "evidence": "test-runs/C3/playwright-results.json (TC-01.png + TC-01.webm)",
       "durationMs": 81906,
       "screenshotUrl": "/e2e-evidence/screenshots/TC-01.png",
-      "videoUrl": "/e2e-evidence/videos/TC-01.webm"
+      "videoUrl": "/e2e-evidence/videos/TC-01.webm",
+      "evidenceKind": "screen",
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-11",
@@ -3660,7 +4504,10 @@
       "evidence": "test-runs/C3/playwright-results.json (TC-11.png + TC-11.webm)",
       "durationMs": 15729,
       "screenshotUrl": "/e2e-evidence/screenshots/TC-11.png",
-      "videoUrl": "/e2e-evidence/videos/TC-11.webm"
+      "videoUrl": "/e2e-evidence/videos/TC-11.webm",
+      "evidenceKind": "screen",
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-14",
@@ -3674,7 +4521,10 @@
       "evidence": "test-runs/C3/playwright-results.json (TC-14.png + TC-14.webm)",
       "durationMs": 30859,
       "screenshotUrl": "/e2e-evidence/screenshots/TC-14.png",
-      "videoUrl": "/e2e-evidence/videos/TC-14.webm"
+      "videoUrl": "/e2e-evidence/videos/TC-14.webm",
+      "evidenceKind": "screen",
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "NEW-SUB-07",
@@ -3688,7 +4538,10 @@
       "evidence": "test-runs/C3/playwright-results.json (NEW-SUB-07.png + NEW-SUB-07.webm)",
       "durationMs": 32954,
       "screenshotUrl": "/e2e-evidence/screenshots/NEW-SUB-07.png",
-      "videoUrl": "/e2e-evidence/videos/NEW-SUB-07.webm"
+      "videoUrl": "/e2e-evidence/videos/NEW-SUB-07.webm",
+      "evidenceKind": "screen",
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "NEW-SUB-08",
@@ -3702,7 +4555,10 @@
       "evidence": "test-runs/C3/playwright-results.json (NEW-SUB-08.png + NEW-SUB-08.webm)",
       "durationMs": 44987,
       "screenshotUrl": "/e2e-evidence/screenshots/NEW-SUB-08.png",
-      "videoUrl": "/e2e-evidence/videos/NEW-SUB-08.webm"
+      "videoUrl": "/e2e-evidence/videos/NEW-SUB-08.webm",
+      "evidenceKind": "screen",
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "NEW-SUB-10",
@@ -3716,7 +4572,10 @@
       "evidence": "test-runs/C3/playwright-results.json (NEW-SUB-10.png + NEW-SUB-10.webm)",
       "durationMs": 19425,
       "screenshotUrl": "/e2e-evidence/screenshots/NEW-SUB-10.png",
-      "videoUrl": "/e2e-evidence/videos/NEW-SUB-10.webm"
+      "videoUrl": "/e2e-evidence/videos/NEW-SUB-10.webm",
+      "evidenceKind": "screen",
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "NEW-KIT-08",
@@ -3730,7 +4589,10 @@
       "evidence": "test-runs/C3/playwright-results.json (NEW-KIT-08.png + NEW-KIT-08.webm)",
       "durationMs": 20906,
       "screenshotUrl": "/e2e-evidence/screenshots/NEW-KIT-08.png",
-      "videoUrl": "/e2e-evidence/videos/NEW-KIT-08.webm"
+      "videoUrl": "/e2e-evidence/videos/NEW-KIT-08.webm",
+      "evidenceKind": "screen",
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-28",
@@ -3744,7 +4606,10 @@
       "evidence": "test-runs/C3/playwright-results.json (TC-28.png + TC-28.webm)",
       "durationMs": 19584,
       "screenshotUrl": "/e2e-evidence/screenshots/TC-28.png",
-      "videoUrl": "/e2e-evidence/videos/TC-28.webm"
+      "videoUrl": "/e2e-evidence/videos/TC-28.webm",
+      "evidenceKind": "screen",
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-DAY-01",
@@ -3788,40 +4653,48 @@
       "runAt": "2026-12-05T15:13:55.112Z",
       "executor": "Owner",
       "defectId": null,
-      "evidence": "docs/testing/MANUAL_RESULTS.csv"
+      "evidence": "docs/testing/MANUAL_RESULTS.csv",
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "NEW-PWA-03",
       "cycle": "C3",
       "status": "Not run",
-      "actual": "Not run — Blocked/deferred — PWA intentionally deferred in v1.1.0",
+      "actual": "Not run — Deferred — PWA intentionally deferred in v1.1.0",
       "commit": "3a4f5a4",
       "runAt": "2026-12-05T15:13:55.112Z",
       "executor": "Owner",
       "defectId": "DEF-005",
-      "evidence": "docs/testing/MANUAL_RESULTS.csv"
+      "evidence": "docs/testing/MANUAL_RESULTS.csv",
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "NEW-PWA-04",
       "cycle": "C3",
       "status": "Not run",
-      "actual": "Not run — Blocked/deferred — PWA intentionally deferred in v1.1.0",
+      "actual": "Not run — Deferred — PWA intentionally deferred in v1.1.0",
       "commit": "3a4f5a4",
       "runAt": "2026-12-05T15:13:55.112Z",
       "executor": "Owner",
       "defectId": "DEF-005",
-      "evidence": "docs/testing/MANUAL_RESULTS.csv"
+      "evidence": "docs/testing/MANUAL_RESULTS.csv",
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "NEW-PWA-05",
       "cycle": "C3",
       "status": "Not run",
-      "actual": "Not run — Blocked/deferred — PWA intentionally deferred in v1.1.0",
+      "actual": "Not run — Deferred — PWA intentionally deferred in v1.1.0",
       "commit": "3a4f5a4",
       "runAt": "2026-12-05T15:13:55.112Z",
       "executor": "Owner",
       "defectId": "DEF-005",
-      "evidence": "docs/testing/MANUAL_RESULTS.csv"
+      "evidence": "docs/testing/MANUAL_RESULTS.csv",
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-02",
@@ -3832,7 +4705,9 @@
       "runAt": "2026-12-05T15:13:55.112Z",
       "executor": "Owner",
       "defectId": null,
-      "evidence": "docs/testing/MANUAL_RESULTS.csv"
+      "evidence": "docs/testing/MANUAL_RESULTS.csv",
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-03",
@@ -3843,7 +4718,9 @@
       "runAt": "2026-12-05T15:13:55.112Z",
       "executor": "Owner",
       "defectId": null,
-      "evidence": "docs/testing/MANUAL_RESULTS.csv"
+      "evidence": "docs/testing/MANUAL_RESULTS.csv",
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-04",
@@ -3854,7 +4731,9 @@
       "runAt": "2026-12-05T15:13:55.112Z",
       "executor": "Owner",
       "defectId": null,
-      "evidence": "docs/testing/MANUAL_RESULTS.csv"
+      "evidence": "docs/testing/MANUAL_RESULTS.csv",
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-05",
@@ -3865,7 +4744,9 @@
       "runAt": "2026-12-05T15:13:55.112Z",
       "executor": "Owner",
       "defectId": null,
-      "evidence": "docs/testing/MANUAL_RESULTS.csv"
+      "evidence": "docs/testing/MANUAL_RESULTS.csv",
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-06",
@@ -3876,7 +4757,9 @@
       "runAt": "2026-12-05T15:13:55.112Z",
       "executor": "Owner",
       "defectId": null,
-      "evidence": "docs/testing/MANUAL_RESULTS.csv"
+      "evidence": "docs/testing/MANUAL_RESULTS.csv",
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-07",
@@ -3887,7 +4770,9 @@
       "runAt": "2026-12-05T15:13:55.112Z",
       "executor": "Owner",
       "defectId": null,
-      "evidence": "docs/testing/MANUAL_RESULTS.csv"
+      "evidence": "docs/testing/MANUAL_RESULTS.csv",
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-08",
@@ -3898,7 +4783,9 @@
       "runAt": "2026-12-05T15:13:55.112Z",
       "executor": "Owner",
       "defectId": null,
-      "evidence": "docs/testing/MANUAL_RESULTS.csv"
+      "evidence": "docs/testing/MANUAL_RESULTS.csv",
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-09",
@@ -3909,7 +4796,9 @@
       "runAt": "2026-12-05T15:13:55.112Z",
       "executor": "Owner",
       "defectId": null,
-      "evidence": "docs/testing/MANUAL_RESULTS.csv"
+      "evidence": "docs/testing/MANUAL_RESULTS.csv",
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-10",
@@ -3920,7 +4809,9 @@
       "runAt": "2026-12-05T15:13:55.112Z",
       "executor": "Owner",
       "defectId": null,
-      "evidence": "docs/testing/MANUAL_RESULTS.csv"
+      "evidence": "docs/testing/MANUAL_RESULTS.csv",
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-12",
@@ -3931,7 +4822,9 @@
       "runAt": "2026-12-05T15:13:55.112Z",
       "executor": "Owner",
       "defectId": null,
-      "evidence": "docs/testing/MANUAL_RESULTS.csv"
+      "evidence": "docs/testing/MANUAL_RESULTS.csv",
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-13",
@@ -3942,7 +4835,9 @@
       "runAt": "2026-12-05T15:13:55.112Z",
       "executor": "Owner",
       "defectId": null,
-      "evidence": "docs/testing/MANUAL_RESULTS.csv"
+      "evidence": "docs/testing/MANUAL_RESULTS.csv",
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-15",
@@ -3953,7 +4848,9 @@
       "runAt": "2026-12-05T15:13:55.112Z",
       "executor": "Owner",
       "defectId": null,
-      "evidence": "docs/testing/MANUAL_RESULTS.csv"
+      "evidence": "docs/testing/MANUAL_RESULTS.csv",
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-16",
@@ -3964,7 +4861,9 @@
       "runAt": "2026-12-05T15:13:55.112Z",
       "executor": "Owner",
       "defectId": null,
-      "evidence": "docs/testing/MANUAL_RESULTS.csv"
+      "evidence": "docs/testing/MANUAL_RESULTS.csv",
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-17",
@@ -3975,7 +4874,9 @@
       "runAt": "2026-12-05T15:13:55.112Z",
       "executor": "Owner",
       "defectId": null,
-      "evidence": "docs/testing/MANUAL_RESULTS.csv"
+      "evidence": "docs/testing/MANUAL_RESULTS.csv",
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-18",
@@ -3986,7 +4887,9 @@
       "runAt": "2026-12-05T15:13:55.112Z",
       "executor": "Owner",
       "defectId": null,
-      "evidence": "docs/testing/MANUAL_RESULTS.csv"
+      "evidence": "docs/testing/MANUAL_RESULTS.csv",
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-19",
@@ -3997,7 +4900,9 @@
       "runAt": "2026-12-05T15:13:55.112Z",
       "executor": "Owner",
       "defectId": null,
-      "evidence": "docs/testing/MANUAL_RESULTS.csv"
+      "evidence": "docs/testing/MANUAL_RESULTS.csv",
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-20",
@@ -4008,7 +4913,9 @@
       "runAt": "2026-12-05T15:13:55.112Z",
       "executor": "Owner",
       "defectId": null,
-      "evidence": "docs/testing/MANUAL_RESULTS.csv"
+      "evidence": "docs/testing/MANUAL_RESULTS.csv",
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-21",
@@ -4019,7 +4926,9 @@
       "runAt": "2026-12-05T15:13:55.112Z",
       "executor": "Owner",
       "defectId": null,
-      "evidence": "docs/testing/MANUAL_RESULTS.csv"
+      "evidence": "docs/testing/MANUAL_RESULTS.csv",
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-22",
@@ -4030,7 +4939,9 @@
       "runAt": "2026-12-05T15:13:55.112Z",
       "executor": "Owner",
       "defectId": null,
-      "evidence": "docs/testing/MANUAL_RESULTS.csv"
+      "evidence": "docs/testing/MANUAL_RESULTS.csv",
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-23",
@@ -4041,7 +4952,9 @@
       "runAt": "2026-12-05T15:13:55.112Z",
       "executor": "Owner",
       "defectId": null,
-      "evidence": "docs/testing/MANUAL_RESULTS.csv"
+      "evidence": "docs/testing/MANUAL_RESULTS.csv",
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-24",
@@ -4052,7 +4965,9 @@
       "runAt": "2026-12-05T15:13:55.112Z",
       "executor": "Owner",
       "defectId": null,
-      "evidence": "docs/testing/MANUAL_RESULTS.csv"
+      "evidence": "docs/testing/MANUAL_RESULTS.csv",
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-25",
@@ -4063,7 +4978,9 @@
       "runAt": "2026-12-05T15:13:55.112Z",
       "executor": "Owner",
       "defectId": null,
-      "evidence": "docs/testing/MANUAL_RESULTS.csv"
+      "evidence": "docs/testing/MANUAL_RESULTS.csv",
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-26",
@@ -4074,7 +4991,9 @@
       "runAt": "2026-12-05T15:13:55.112Z",
       "executor": "Owner",
       "defectId": null,
-      "evidence": "docs/testing/MANUAL_RESULTS.csv"
+      "evidence": "docs/testing/MANUAL_RESULTS.csv",
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-27",
@@ -4085,7 +5004,9 @@
       "runAt": "2026-12-05T15:13:55.112Z",
       "executor": "Owner",
       "defectId": null,
-      "evidence": "docs/testing/MANUAL_RESULTS.csv"
+      "evidence": "docs/testing/MANUAL_RESULTS.csv",
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-29",
@@ -4096,7 +5017,9 @@
       "runAt": "2026-12-05T15:13:55.112Z",
       "executor": "Owner",
       "defectId": null,
-      "evidence": "docs/testing/MANUAL_RESULTS.csv"
+      "evidence": "docs/testing/MANUAL_RESULTS.csv",
+      "plainDescription": null,
+      "howToSee": null
     },
     {
       "testCaseId": "TC-30",
@@ -4107,7 +5030,9 @@
       "runAt": "2026-12-05T15:13:55.112Z",
       "executor": "Owner",
       "defectId": null,
-      "evidence": "docs/testing/MANUAL_RESULTS.csv"
+      "evidence": "docs/testing/MANUAL_RESULTS.csv",
+      "plainDescription": null,
+      "howToSee": null
     }
   ],
   "defects": [
@@ -4119,6 +5044,12 @@
       "expected": "evaluateItemAvailability evaluates monthly/yearly Rs. caps and per-item minRemainingRs threshold with Decimal precision",
       "actual": "AssertionError: Missing v1.1.0 module src/domain/item-availability.ts (expected null not to be null)",
       "severity": "High",
+      "category": "Not implemented (baseline)",
+      "foundByLevel": "Unit",
+      "plainDescription": "In the older baseline version, the system could not block a food item when its monthly or yearly rupee budget ran low. This has since been added and verified.",
+      "howToSee": "The before card shows the automated check failing on the older baseline because the budget-limit calculator did not exist yet; the after screenshot shows Apple flipping live to Blocked when the threshold changes.",
+      "beforeEvidence": "/e2e-evidence/cards/before-DEF-001.svg",
+      "afterEvidence": "/e2e-evidence/screenshots/NEW-LIM-14.png",
       "rootCause": "v1.0.0 only supported monthly quantity limits; Rs. allocation tracking and hard-block threshold were not yet implemented",
       "foundInCycle": "C1",
       "fixCommit": "739b202",
@@ -4135,6 +5066,12 @@
       "expected": "CLERK and ADMIN can configure per-item Rs. caps and minRemainingRs via /limits and PUT /api/v1/limits with AuditLog",
       "actual": "AssertionError: Missing src/app/api/v1/limits/route.ts and src/app/(app)/limits/page.tsx",
       "severity": "High",
+      "category": "Not implemented (baseline)",
+      "foundByLevel": "API",
+      "plainDescription": "In the older baseline version, Diet Clerks had no screen to enter or change rupee limits per food item. This screen is now built and working.",
+      "howToSee": "The before card shows the automated test reporting the missing limits screen in the baseline; the after screenshot shows the live Budget & Item Limits page with Apple blocked and substitutes listed.",
+      "beforeEvidence": "/e2e-evidence/cards/before-DEF-002.svg",
+      "afterEvidence": "/e2e-evidence/screenshots/NEW-LIM-12.png",
       "rootCause": "No UI page or API existed for Diet Clerk to manage Rs. budget caps and block thresholds",
       "foundInCycle": "C1",
       "fixCommit": "739b202",
@@ -4151,6 +5088,12 @@
       "expected": "Blocked extra items return HTTP 422 ITEM_UNAVAILABLE to MO with available cheaper Schedule 1 substitutes and ward board availability map",
       "actual": "AssertionError: Missing selectSuggestedSubstitutes and ITEM_UNAVAILABLE guard in PUT /api/v1/patients/[id]/diet",
       "severity": "Critical",
+      "category": "Not implemented (baseline)",
+      "foundByLevel": "Unit",
+      "plainDescription": "In the older baseline version, doctors were not stopped from ordering an extra item whose budget had run out and were not offered circular substitutes. Both the hard block and substitute buttons are now active.",
+      "howToSee": "The before card shows the substitute check failing in the baseline; the after screenshot shows the Medical Officer diet panel blocking Apple and offering one-tap Guava and Pears buttons.",
+      "beforeEvidence": "/e2e-evidence/cards/before-DEF-003.svg",
+      "afterEvidence": "/e2e-evidence/screenshots/NEW-SUB-07.png",
       "rootCause": "v1.0.0 stored Schedule 1 substitutes for receiving only and did not block doctors from prescribing exhausted items",
       "foundInCycle": "C1",
       "fixCommit": "739b202",
@@ -4164,16 +5107,22 @@
       "testCaseId": "NEW-KIT-01",
       "summary": "Read-only Kitchen Status view (/kitchen-status and GET /api/v1/kitchen-status) missing in v1.0.0 baseline",
       "stepsToReproduce": "Run Vitest QA suite (NEW-KIT-01..02, NEW-KIT-04..07) against commit 7bbde68",
-      "expected": "CLERK/RECEIVING/APPROVER/MGMT/ADMIN can inspect ingredients received",
-      "actual": "Health 945 shortages",
-      "severity": "meal prep",
-      "rootCause": "and nurse ward meal checks read-only",
+      "expected": "CLERK/RECEIVING/APPROVER/MGMT/ADMIN can inspect ingredients received, Health 945 shortages, meal prep, and nurse ward meal checks read-only",
+      "actual": "AssertionError: Missing src/app/api/v1/kitchen-status/route.ts and src/app/(app)/kitchen-status/page.tsx",
+      "severity": "Medium",
+      "category": "Not implemented (baseline)",
+      "foundByLevel": "API",
+      "plainDescription": "In the older baseline version, Diet Clerks could not check whether the kitchen received ingredients or prepared meals from one read-only screen. That page is now live with three read-only tabs.",
+      "howToSee": "The before card shows the kitchen status check failing in the baseline; the after screenshot shows the live read-only Kitchen Status screen with Ingredients, Meal Prep, and Ward Meal Checks tabs.",
+      "beforeEvidence": "/e2e-evidence/cards/before-DEF-004.svg",
+      "afterEvidence": "/e2e-evidence/screenshots/NEW-KIT-07.png",
+      "rootCause": "Diet Clerk had no consolidated read-only view of kitchen receipts, prep, and ward meal checks while preserving Circ. 11.1 separation",
       "foundInCycle": "C1",
-      "fixCommit": "AssertionError: Missing src/app/api/v1/kitchen-status/route.ts and src/app/(app)/kitchen-status/page.tsx",
-      "fixedInCycle": "Medium",
-      "retestCycle": "Diet Clerk had no consolidated read-only view of kitchen receipts",
-      "retestResult": null,
-      "status": "and ward meal checks while preserving Circ. 11.1 separation"
+      "fixCommit": "739b202",
+      "fixedInCycle": "C2",
+      "retestCycle": "C2",
+      "retestResult": "Passed",
+      "status": "Closed"
     },
     {
       "id": "DEF-005",
@@ -4183,13 +5132,227 @@
       "expected": "Web app manifest (/manifest.webmanifest) and service worker (public/sw.js) exist with DietDesk standalone metadata",
       "actual": "AssertionError: PWA manifest and public/sw.js not present (expected false to be true)",
       "severity": "Low",
+      "category": "Deferred",
+      "foundByLevel": "Non-functional",
+      "plainDescription": "The app cannot yet be added to a phone or tablet home screen like a normal app. Staff can still use it in the web browser; this is planned for a later version.",
+      "howToSee": "The video opens the app's install file and the screen shows 'not found', which means the install option is missing.",
+      "beforeEvidence": "/e2e-evidence/screenshots/NEW-PWA-01.png",
+      "afterEvidence": null,
       "rootCause": "Owner explicitly deferred PWA installability from v1.1.0 (1. no in this update); kept open for traceability in future release",
       "foundInCycle": "C1",
       "fixCommit": null,
       "fixedInCycle": null,
-      "retestCycle": "C2",
+      "retestCycle": "C3",
       "retestResult": "Failed",
       "status": "Open"
     }
-  ]
+  ],
+  "byLevel": {
+    "C1": [
+      {
+        "level": "Unit",
+        "total": 36,
+        "passed": 24,
+        "failed": 12,
+        "blocked": 0,
+        "notRun": 0,
+        "executed": 36,
+        "passRatePct": 66.7
+      },
+      {
+        "level": "Integration",
+        "total": 8,
+        "passed": 1,
+        "failed": 4,
+        "blocked": 3,
+        "notRun": 0,
+        "executed": 5,
+        "passRatePct": 20
+      },
+      {
+        "level": "API",
+        "total": 11,
+        "passed": 4,
+        "failed": 7,
+        "blocked": 0,
+        "notRun": 0,
+        "executed": 11,
+        "passRatePct": 36.4
+      },
+      {
+        "level": "E2E",
+        "total": 2,
+        "passed": 0,
+        "failed": 2,
+        "blocked": 0,
+        "notRun": 0,
+        "executed": 2,
+        "passRatePct": 0
+      },
+      {
+        "level": "Non-functional",
+        "total": 3,
+        "passed": 1,
+        "failed": 2,
+        "blocked": 0,
+        "notRun": 0,
+        "executed": 3,
+        "passRatePct": 33.3
+      },
+      {
+        "level": "Manual",
+        "total": 0,
+        "passed": 0,
+        "failed": 0,
+        "blocked": 0,
+        "notRun": 0,
+        "executed": 0,
+        "passRatePct": null
+      }
+    ],
+    "C2": [
+      {
+        "level": "Unit",
+        "total": 36,
+        "passed": 36,
+        "failed": 0,
+        "blocked": 0,
+        "notRun": 0,
+        "executed": 36,
+        "passRatePct": 100
+      },
+      {
+        "level": "Integration",
+        "total": 8,
+        "passed": 5,
+        "failed": 0,
+        "blocked": 3,
+        "notRun": 0,
+        "executed": 5,
+        "passRatePct": 100
+      },
+      {
+        "level": "API",
+        "total": 11,
+        "passed": 11,
+        "failed": 0,
+        "blocked": 0,
+        "notRun": 0,
+        "executed": 11,
+        "passRatePct": 100
+      },
+      {
+        "level": "E2E",
+        "total": 2,
+        "passed": 2,
+        "failed": 0,
+        "blocked": 0,
+        "notRun": 0,
+        "executed": 2,
+        "passRatePct": 100
+      },
+      {
+        "level": "Non-functional",
+        "total": 3,
+        "passed": 1,
+        "failed": 2,
+        "blocked": 0,
+        "notRun": 0,
+        "executed": 3,
+        "passRatePct": 33.3
+      },
+      {
+        "level": "Manual",
+        "total": 0,
+        "passed": 0,
+        "failed": 0,
+        "blocked": 0,
+        "notRun": 0,
+        "executed": 0,
+        "passRatePct": null
+      }
+    ],
+    "C3": [
+      {
+        "level": "Unit",
+        "total": 36,
+        "passed": 36,
+        "failed": 0,
+        "blocked": 0,
+        "notRun": 0,
+        "executed": 36,
+        "passRatePct": 100
+      },
+      {
+        "level": "Integration",
+        "total": 8,
+        "passed": 5,
+        "failed": 0,
+        "blocked": 3,
+        "notRun": 0,
+        "executed": 5,
+        "passRatePct": 100
+      },
+      {
+        "level": "API",
+        "total": 12,
+        "passed": 11,
+        "failed": 0,
+        "blocked": 0,
+        "notRun": 1,
+        "executed": 11,
+        "passRatePct": 100
+      },
+      {
+        "level": "E2E",
+        "total": 12,
+        "passed": 10,
+        "failed": 0,
+        "blocked": 0,
+        "notRun": 2,
+        "executed": 10,
+        "passRatePct": 100
+      },
+      {
+        "level": "Non-functional",
+        "total": 3,
+        "passed": 1,
+        "failed": 2,
+        "blocked": 0,
+        "notRun": 0,
+        "executed": 3,
+        "passRatePct": 33.3
+      },
+      {
+        "level": "Manual",
+        "total": 27,
+        "passed": 0,
+        "failed": 0,
+        "blocked": 0,
+        "notRun": 27,
+        "executed": 0,
+        "passRatePct": null
+      }
+    ]
+  },
+  "defectCounts": {
+    "total": 5,
+    "bySeverity": {
+      "Critical": 1,
+      "High": 2,
+      "Medium": 1,
+      "Low": 1
+    },
+    "byStatus": {
+      "Open": 1,
+      "Fixed": 0,
+      "Closed": 4,
+      "Reopened": 0
+    },
+    "byCategory": {
+      "Not implemented (baseline)": 4,
+      "Defect": 0,
+      "Deferred": 1
+    }
+  }
 }

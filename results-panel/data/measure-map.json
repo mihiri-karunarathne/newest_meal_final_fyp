@@ -1,0 +1,76 @@
+{
+  "version": "1.0",
+  "note": "Editable mapping from Outcome Measures (C-4) to exact test case IDs in TEST_CATALOGUE.csv.",
+  "measures": [
+    {
+      "id": "ingredient-calculation-accuracy",
+      "group": "Accuracy",
+      "name": "Ingredient calculation accuracy",
+      "definition": "Order lines equal to the reference value ÷ lines checked (BR-5 worked example, TC-CAL-01…14, 1,500-patient precision test)",
+      "source": "Vitest results C3",
+      "label": "Measured",
+      "kind": "accuracy",
+      "testIds": ["TC-CAL-01", "TC-CAL-02", "TC-CAL-04", "TC-CAL-05", "TC-CAL-07", "TC-CAL-14", "NEW-REG-02"]
+    },
+    {
+      "id": "diet-code-accuracy",
+      "group": "Accuracy",
+      "name": "Diet code accuracy",
+      "definition": "Generated codes (V, V/2, V/N, V/D, V/ND, ND for all variants) equal to the circular rule ÷ cases",
+      "source": "Vitest results C3",
+      "label": "Measured",
+      "kind": "accuracy",
+      "testIds": ["TC-CAL-04", "TC-CAL-09"]
+    },
+    {
+      "id": "frozen-count-accuracy",
+      "group": "Accuracy",
+      "name": "Frozen count accuracy",
+      "definition": "System snapshot counts equal to the scripted-day expected counts ÷ checks (Demo pack Count Checks)",
+      "source": "Manual results, owner",
+      "label": "Measured",
+      "kind": "accuracy",
+      "testIds": ["TC-05", "TC-09", "TC-16", "TC-26"]
+    },
+    {
+      "id": "substitute-suggestion-accuracy",
+      "group": "Accuracy",
+      "name": "Substitute suggestion accuracy",
+      "definition": "Suggestions that follow Schedule 1 order, are available, and cost ≤ blocked item ÷ cases (NEW-SUB-01…04)",
+      "source": "Vitest results C3",
+      "label": "Measured",
+      "kind": "accuracy",
+      "testIds": ["NEW-SUB-01", "NEW-SUB-02", "NEW-SUB-03", "NEW-SUB-04"]
+    },
+    {
+      "id": "block-rule-accuracy",
+      "group": "Accuracy",
+      "name": "Block rule accuracy",
+      "definition": "Correct Available / Low / Blocked status ÷ cases, incl. changed block amount (NEW-LIM-01…07, 14)",
+      "source": "Vitest results C3",
+      "label": "Measured",
+      "kind": "accuracy",
+      "testIds": ["NEW-LIM-01", "NEW-LIM-02", "NEW-LIM-03", "NEW-LIM-04", "NEW-LIM-05", "NEW-LIM-06", "NEW-LIM-07", "NEW-LIM-14"]
+    },
+    {
+      "id": "order-calculation-time",
+      "group": "Time",
+      "name": "Order calculation time",
+      "definition": "Freeze + calculate duration for a full hospital (1,500 patients; target < 10 s, NFR5)",
+      "source": "Vitest TC-CAL-14 duration (ms)",
+      "label": "Measured",
+      "kind": "duration",
+      "testIds": ["TC-CAL-14"]
+    },
+    {
+      "id": "usability-sus",
+      "group": "Usability",
+      "name": "SUS score, task success, time on task",
+      "definition": "Representative-user session (not yet run with hospital staff)",
+      "source": "Usability results (if run)",
+      "label": "Measured",
+      "kind": "accuracy",
+      "testIds": []
+    }
+  ]
+}

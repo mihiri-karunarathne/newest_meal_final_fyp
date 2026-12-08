@@ -1,16 +1,18 @@
 import React, { useState } from 'react';
 import { Download, RotateCcw, Upload } from 'lucide-react';
 import { parseDayRecordsImport, recordsToCsv } from '../calc/outcomes';
-import { DayRecord, EstimationRate } from '../types';
+import { DayRecord, EstimationRate, LimitationsConfig } from '../types';
 
 interface DataScreenProps {
   records: DayRecord[];
   rates: EstimationRate[];
   reviewMinutesPerWard: number;
+  limitations: LimitationsConfig;
   dataLabel: string;
   onReplaceRecords: (recs: DayRecord[]) => void;
   onUpdateRates: (rates: EstimationRate[]) => void;
   onUpdateReviewMinutes: (mins: number) => void;
+  onUpdateLimitations: (cfg: LimitationsConfig) => void;
   onResetToSeed: () => void;
 }
 
@@ -28,10 +30,12 @@ export const DataScreen: React.FC<DataScreenProps> = ({
   records,
   rates,
   reviewMinutesPerWard,
+  limitations,
   dataLabel,
   onReplaceRecords,
   onUpdateRates,
   onUpdateReviewMinutes,
+  onUpdateLimitations,
   onResetToSeed,
 }) => {
   const [importMode, setImportMode] = useState<'replace' | 'merge'>('merge');
@@ -216,6 +220,40 @@ export const DataScreen: React.FC<DataScreenProps> = ({
           className="panel-input w-36 text-sm"
           aria-label="Review minutes per ward"
         />
+      </section>
+
+      {/* C-3: Limitations settings (planned date for manual tests) */}
+      <section className="panel-card p-5 space-y-3">
+        <div>
+          <h3 className="text-lg font-bold">Limitations settings</h3>
+          <p className="text-sm panel-muted">
+            Editable text shown inside the Limitations card on Overview (persisted in browser storage alongside your other edits).
+          </p>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+          <label className="space-y-1">
+            <span className="font-bold">Planned date for owner manual tests</span>
+            <input
+              type="date"
+              value={limitations.plannedManualDate}
+              onChange={(e) =>
+                onUpdateLimitations({ ...limitations, plannedManualDate: e.target.value })
+              }
+              className="panel-input w-full"
+            />
+          </label>
+          <label className="space-y-1">
+            <span className="font-bold">E2E environment URL</span>
+            <input
+              type="text"
+              value={limitations.e2eTargetUrl}
+              onChange={(e) =>
+                onUpdateLimitations({ ...limitations, e2eTargetUrl: e.target.value })
+              }
+              className="panel-input w-full"
+            />
+          </label>
+        </div>
       </section>
     </div>
   );

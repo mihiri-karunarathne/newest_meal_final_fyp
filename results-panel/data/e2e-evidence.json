@@ -9,7 +9,9 @@
     "targetUrl": "https://newest-meal-final-fyp.vercel.app",
     "screenshotUrl": "/e2e-evidence/screenshots/TC-01.png",
     "videoUrl": "/e2e-evidence/videos/TC-01.webm",
-    "actual": "Playwright live E2E passed on Vercel — TC-01: Multi-role login reaches each role dashboard with role-scoped navigation"
+    "actual": "Playwright live E2E passed on Vercel — TC-01: Multi-role login reaches each role dashboard with role-scoped navigation",
+    "plainDescription": null,
+    "howToSee": null
   },
   {
     "testCaseId": "TC-11",
@@ -21,7 +23,9 @@
     "targetUrl": "https://newest-meal-final-fyp.vercel.app",
     "screenshotUrl": "/e2e-evidence/screenshots/TC-11.png",
     "videoUrl": "/e2e-evidence/videos/TC-11.webm",
-    "actual": "Playwright live E2E passed on Vercel — TC-11: Nursing Officer cannot prescribe a patient diet (Circular para 7.5)"
+    "actual": "Playwright live E2E passed on Vercel — TC-11: Nursing Officer cannot prescribe a patient diet (Circular para 7.5)",
+    "plainDescription": null,
+    "howToSee": null
   },
   {
     "testCaseId": "TC-14",
@@ -33,7 +37,9 @@
     "targetUrl": "https://newest-meal-final-fyp.vercel.app",
     "screenshotUrl": "/e2e-evidence/screenshots/TC-14.png",
     "videoUrl": "/e2e-evidence/videos/TC-14.webm",
-    "actual": "Playwright live E2E passed on Vercel — TC-14: Administrator has no clinical prescription rights (PUT diet returns 403)"
+    "actual": "Playwright live E2E passed on Vercel — TC-14: Administrator has no clinical prescription rights (PUT diet returns 403)",
+    "plainDescription": null,
+    "howToSee": null
   },
   {
     "testCaseId": "NEW-LIM-12",
@@ -45,7 +51,9 @@
     "targetUrl": "https://newest-meal-final-fyp.vercel.app",
     "screenshotUrl": "/e2e-evidence/screenshots/NEW-LIM-12.png",
     "videoUrl": "/e2e-evidence/videos/NEW-LIM-12.webm",
-    "actual": "Playwright live E2E passed on Vercel — NEW-LIM-12: Diet Clerk sets Apple (2010) monthly Rs. 450 and block threshold Rs. 500 on /limits -> Blocked + substitutes"
+    "actual": "Playwright live E2E passed on Vercel — NEW-LIM-12: Diet Clerk sets Apple (2010) monthly Rs. 450 and block threshold Rs. 500 on /limits -> Blocked + substitutes",
+    "plainDescription": null,
+    "howToSee": null
   },
   {
     "testCaseId": "NEW-LIM-14",
@@ -57,7 +65,9 @@
     "targetUrl": "https://newest-meal-final-fyp.vercel.app",
     "screenshotUrl": "/e2e-evidence/screenshots/NEW-LIM-14.png",
     "videoUrl": "/e2e-evidence/videos/NEW-LIM-14.webm",
-    "actual": "Playwright live E2E passed on Vercel — NEW-LIM-14: Changing Apple (2010) block threshold from Rs. 500 to Rs. 1,000 flips status from Available to Blocked live"
+    "actual": "Playwright live E2E passed on Vercel — NEW-LIM-14: Changing Apple (2010) block threshold from Rs. 500 to Rs. 1,000 flips status from Available to Blocked live",
+    "plainDescription": null,
+    "howToSee": null
   },
   {
     "testCaseId": "NEW-SUB-09",
@@ -69,7 +79,9 @@
     "targetUrl": "https://newest-meal-final-fyp.vercel.app",
     "screenshotUrl": "/e2e-evidence/screenshots/NEW-SUB-09.png",
     "videoUrl": "/e2e-evidence/videos/NEW-SUB-09.webm",
-    "actual": "Playwright live E2E passed on Vercel — NEW-SUB-09: Live GET /api/v1/wards/[id]/board includes availability and suggestedSubstitutes on extra items"
+    "actual": "Playwright live E2E passed on Vercel — NEW-SUB-09: Live GET /api/v1/wards/[id]/board includes availability and suggestedSubstitutes on extra items",
+    "plainDescription": null,
+    "howToSee": null
   },
   {
     "testCaseId": "NEW-SUB-05",
@@ -81,7 +93,9 @@
     "targetUrl": "https://newest-meal-final-fyp.vercel.app",
     "screenshotUrl": "/e2e-evidence/screenshots/NEW-SUB-05.png",
     "videoUrl": "/e2e-evidence/videos/NEW-SUB-05.webm",
-    "actual": "Playwright live E2E passed on Vercel — NEW-SUB-05: MO saving diet with blocked Apple (2010) returns HTTP 422 ITEM_UNAVAILABLE with substitutes"
+    "actual": "Playwright live E2E passed on Vercel — NEW-SUB-05: MO saving diet with blocked Apple (2010) returns HTTP 422 ITEM_UNAVAILABLE with substitutes",
+    "plainDescription": null,
+    "howToSee": null
   },
   {
     "testCaseId": "NEW-SUB-07",
@@ -93,7 +107,9 @@
     "targetUrl": "https://newest-meal-final-fyp.vercel.app",
     "screenshotUrl": "/e2e-evidence/screenshots/NEW-SUB-07.png",
     "videoUrl": "/e2e-evidence/videos/NEW-SUB-07.webm",
-    "actual": "Playwright live E2E passed on Vercel — NEW-SUB-07: MO DietPanel shows hard-block banner, disabled Add extra button, and Schedule 1 substitute buttons"
+    "actual": "Playwright live E2E passed on Vercel — NEW-SUB-07: MO DietPanel shows hard-block banner, disabled Add extra button, and Schedule 1 substitute buttons",
+    "plainDescription": null,
+    "howToSee": null
   },
   {
     "testCaseId": "NEW-SUB-08",
@@ -105,7 +121,9 @@
     "targetUrl": "https://newest-meal-final-fyp.vercel.app",
     "screenshotUrl": "/e2e-evidence/screenshots/NEW-SUB-08.png",
     "videoUrl": "/e2e-evidence/videos/NEW-SUB-08.webm",
-    "actual": "Playwright live E2E passed on Vercel — NEW-SUB-08: MO taps suggested Schedule 1 substitute button and saves diet successfully"
+    "actual": "Playwright live E2E passed on Vercel — NEW-SUB-08: MO taps suggested Schedule 1 substitute button and saves diet successfully",
+    "plainDescription": null,
+    "howToSee": null
   },
   {
     "testCaseId": "NEW-SUB-10",
@@ -117,7 +135,9 @@
     "targetUrl": "https://newest-meal-final-fyp.vercel.app",
     "screenshotUrl": "/e2e-evidence/screenshots/NEW-SUB-10.png",
     "videoUrl": "/e2e-evidence/videos/NEW-SUB-10.webm",
-    "actual": "Playwright live E2E passed on Vercel — NEW-SUB-10: Diet Clerk opens /orders and inspects live orders view"
+    "actual": "Playwright live E2E passed on Vercel — NEW-SUB-10: Diet Clerk opens /orders and inspects live orders view",
+    "plainDescription": null,
+    "howToSee": null
   },
   {
     "testCaseId": "NEW-KIT-07",
@@ -129,7 +149,9 @@
     "targetUrl": "https://newest-meal-final-fyp.vercel.app",
     "screenshotUrl": "/e2e-evidence/screenshots/NEW-KIT-07.png",
     "videoUrl": "/e2e-evidence/videos/NEW-KIT-07.webm",
-    "actual": "Playwright live E2E passed on Vercel — NEW-KIT-07: Diet Clerk opens /kitchen-status and sees all 3 read-only tabs with zero edit buttons"
+    "actual": "Playwright live E2E passed on Vercel — NEW-KIT-07: Diet Clerk opens /kitchen-status and sees all 3 read-only tabs with zero edit buttons",
+    "plainDescription": null,
+    "howToSee": null
   },
   {
     "testCaseId": "NEW-KIT-08",
@@ -141,7 +163,9 @@
     "targetUrl": "https://newest-meal-final-fyp.vercel.app",
     "screenshotUrl": "/e2e-evidence/screenshots/NEW-KIT-08.png",
     "videoUrl": "/e2e-evidence/videos/NEW-KIT-08.webm",
-    "actual": "Playwright live E2E passed on Vercel — NEW-KIT-08: Kitchen status Meal prep tab displays distribution & donations section"
+    "actual": "Playwright live E2E passed on Vercel — NEW-KIT-08: Kitchen status Meal prep tab displays distribution & donations section",
+    "plainDescription": null,
+    "howToSee": null
   },
   {
     "testCaseId": "TC-28",
@@ -153,7 +177,9 @@
     "targetUrl": "https://newest-meal-final-fyp.vercel.app",
     "screenshotUrl": "/e2e-evidence/screenshots/TC-28.png",
     "videoUrl": "/e2e-evidence/videos/TC-28.webm",
-    "actual": "Playwright live E2E passed on Vercel — TC-28: Approving Officer views /approvals and /reports showing all circular reports"
+    "actual": "Playwright live E2E passed on Vercel — TC-28: Approving Officer views /approvals and /reports showing all circular reports",
+    "plainDescription": null,
+    "howToSee": null
   },
   {
     "testCaseId": "NEW-PWA-01",
@@ -165,7 +191,9 @@
     "targetUrl": "https://newest-meal-final-fyp.vercel.app",
     "screenshotUrl": "/e2e-evidence/screenshots/NEW-PWA-01.png",
     "videoUrl": "/e2e-evidence/videos/NEW-PWA-01.webm",
-    "actual": "Error: PWA manifest deferred in v1.1.0 per owner decision"
+    "actual": "Error: PWA manifest deferred in v1.1.0 per owner decision",
+    "plainDescription": "The app cannot yet be added to a phone or tablet home screen like a normal app. Staff can still use it in the web browser; this is planned for a later version.",
+    "howToSee": "The video opens the app’s install file (/manifest.webmanifest) and the screen shows \"not found\", which means the install option is missing."
   },
   {
     "testCaseId": "NEW-PWA-02",
@@ -177,6 +205,8 @@
     "targetUrl": "https://newest-meal-final-fyp.vercel.app",
     "screenshotUrl": "/e2e-evidence/screenshots/NEW-PWA-02.png",
     "videoUrl": "/e2e-evidence/videos/NEW-PWA-02.webm",
-    "actual": "Error: Service worker deferred in v1.1.0 per owner decision"
+    "actual": "Error: Service worker deferred in v1.1.0 per owner decision",
+    "plainDescription": "The app does not yet include an offline helper file, so if the hospital network drops it shows the browser’s standard offline message instead of a custom notice. Staff can continue once connection returns; offline support is planned for a later version.",
+    "howToSee": "The video opens the offline helper file (/sw.js) and the screen shows \"not found\", highlighted with a red outline and banner."
   }
 ]

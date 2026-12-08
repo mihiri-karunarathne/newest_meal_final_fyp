@@ -103,7 +103,12 @@ export interface TestResult {
   durationMs?: number;
   screenshotUrl?: string | null;
   videoUrl?: string | null;
+  evidenceKind?: 'screen' | 'card' | null;
+  plainDescription?: string | null;
+  howToSee?: string | null;
 }
+
+export type DefectCategory = 'Not implemented (baseline)' | 'Defect' | 'Deferred';
 
 export interface Defect {
   id: string;
@@ -113,6 +118,12 @@ export interface Defect {
   expected?: string;
   actual?: string;
   severity: 'Critical' | 'High' | 'Medium' | 'Low';
+  category?: DefectCategory;
+  foundByLevel?: string;
+  plainDescription?: string;
+  howToSee?: string;
+  beforeEvidence?: string | null;
+  afterEvidence?: string | null;
   rootCause?: string;
   foundInCycle: string;
   fixCommit?: string | null;
@@ -138,11 +149,52 @@ export interface OutcomeFilters {
   source: 'All' | DataSource;
 }
 
+export interface MeasuredOutcomeItem {
+  id: string;
+  group: string;
+  name: string;
+  definition: string;
+  source: string;
+  label: 'Measured' | 'Modelled' | 'Assumption-based' | 'Structural';
+  kind: 'accuracy' | 'duration';
+  numerator: number;
+  denominator: number;
+  durationMs: number | null;
+  testIds: string[];
+  cycle: string;
+  commit: string;
+}
+
+export interface OutcomeMeasuresPayload {
+  generatedAt: string;
+  cycle: string;
+  commit: string;
+  measured: MeasuredOutcomeItem[];
+  quality: {
+    defectRemovalEfficiencyAll: { numerator: number; denominator: number };
+    defectRemovalEfficiencyDefectOnly: { numerator: number; denominator: number };
+    meanTimeToFixDays: number | null;
+    meanTimeToFixSamples: number;
+    regressions: number;
+    requirementCoverage: { numerator: number; denominator: number };
+    automationRate: { numerator: number; denominator: number };
+  };
+}
+
+export interface LimitationsConfig {
+  blockedReason: string;
+  unblockCommand: string;
+  plannedManualDate: string;
+  e2eTargetUrl: string;
+  e2eNote: string;
+}
+
 export type NavKey =
   | 'overview'
   | 'test-results'
   | 'defects'
   | 'outcomes'
   | 'averages'
+  | 'outcome-measures'
   | 'can-cannot'
   | 'data';

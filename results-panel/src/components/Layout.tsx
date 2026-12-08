@@ -6,6 +6,7 @@ import {
   CalendarDays,
   CheckSquare,
   Database,
+  Gauge,
   LayoutDashboard,
   Moon,
   Sun,
@@ -28,6 +29,7 @@ const NAV_ITEMS: Array<{ key: NavKey; label: string; icon: React.ReactNode }> = 
   { key: 'defects', label: 'Defects', icon: <AlertTriangle size={18} /> },
   { key: 'outcomes', label: 'Outcomes by day', icon: <CalendarDays size={18} /> },
   { key: 'averages', label: 'Averages', icon: <BarChart2 size={18} /> },
+  { key: 'outcome-measures', label: 'Outcome measures', icon: <Gauge size={18} /> },
   { key: 'can-cannot', label: 'What the system can and cannot improve', icon: <Activity size={18} /> },
   { key: 'data', label: 'Data', icon: <Database size={18} /> },
 ];

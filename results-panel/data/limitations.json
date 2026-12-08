@@ -1,0 +1,7 @@
+{
+  "blockedReason": "they need a running PostgreSQL database that was not available for the cycle",
+  "unblockCommand": "docker/compose.dev.yml",
+  "plannedManualDate": "",
+  "e2eTargetUrl": "https://newest-meal-final-fyp.vercel.app",
+  "e2eNote": "Playwright ran against the live deployment with seeded demo data; results may differ on a hospital server."
+}

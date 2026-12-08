@@ -1,39 +1,39 @@
-Test Case ID,Cycle,Commit,Executed at,Actual Result,Status,Screenshot file,Notes
-NEW-SUB-06,C2,3a4f5a4,,,Not run,,Owner manual verification on running app (live DB)
-NEW-SUB-07,C2,3a4f5a4,,,Not run,,Owner manual UI check in MO DietPanel
-NEW-SUB-08,C2,3a4f5a4,,,Not run,,Owner manual UI check in MO DietPanel
-NEW-SUB-10,C2,3a4f5a4,,,Not run,,Owner manual UI check on /orders
-NEW-KIT-08,C2,3a4f5a4,,,Not run,,Owner manual UI check on /kitchen-status Meal prep tab
-NEW-PWA-03,C2,3a4f5a4,,,Not run,,Blocked/deferred — PWA intentionally deferred in v1.1.0
-NEW-PWA-04,C2,3a4f5a4,,,Not run,,Blocked/deferred — PWA intentionally deferred in v1.1.0
-NEW-PWA-05,C2,3a4f5a4,,,Not run,,Blocked/deferred — PWA intentionally deferred in v1.1.0
-TC-01,C2,3a4f5a4,,,Not run,,Owner scripted demo run
-TC-02,C2,3a4f5a4,,,Not run,,Owner scripted demo run
-TC-03,C2,3a4f5a4,,,Not run,,Owner scripted demo run
-TC-04,C2,3a4f5a4,,,Not run,,Owner scripted demo run
-TC-05,C2,3a4f5a4,,,Not run,,Owner scripted demo run
-TC-06,C2,3a4f5a4,,,Not run,,Owner scripted demo run
-TC-07,C2,3a4f5a4,,,Not run,,Owner scripted demo run
-TC-08,C2,3a4f5a4,,,Not run,,Owner scripted demo run
-TC-09,C2,3a4f5a4,,,Not run,,Owner scripted demo run
-TC-10,C2,3a4f5a4,,,Not run,,Owner scripted demo run
-TC-11,C2,3a4f5a4,,,Not run,,Owner scripted demo run
-TC-12,C2,3a4f5a4,,,Not run,,Owner scripted demo run
-TC-13,C2,3a4f5a4,,,Not run,,Owner scripted demo run
-TC-14,C2,3a4f5a4,,,Not run,,Owner scripted demo run
-TC-15,C2,3a4f5a4,,,Not run,,Owner scripted demo run
-TC-16,C2,3a4f5a4,,,Not run,,Owner scripted demo run
-TC-17,C2,3a4f5a4,,,Not run,,Owner scripted demo run
-TC-18,C2,3a4f5a4,,,Not run,,Owner scripted demo run
-TC-19,C2,3a4f5a4,,,Not run,,Owner scripted demo run
-TC-20,C2,3a4f5a4,,,Not run,,Owner scripted demo run
-TC-21,C2,3a4f5a4,,,Not run,,Owner scripted demo run
-TC-22,C2,3a4f5a4,,,Not run,,Owner scripted demo run
-TC-23,C2,3a4f5a4,,,Not run,,Owner scripted demo run
-TC-24,C2,3a4f5a4,,,Not run,,Owner scripted demo run
-TC-25,C2,3a4f5a4,,,Not run,,Owner scripted demo run
-TC-26,C2,3a4f5a4,,,Not run,,Owner scripted demo run
-TC-27,C2,3a4f5a4,,,Not run,,Owner scripted demo run
-TC-28,C2,3a4f5a4,,,Not run,,Owner scripted demo run
-TC-29,C2,3a4f5a4,,,Not run,,Owner scripted demo run
-TC-30,C2,3a4f5a4,,,Not run,,Owner scripted demo run
+Test Case ID,Cycle,Commit,Executed at,Actual Result,Status,Screenshot file,Notes,Planned date,Plain description,How to see
+NEW-SUB-06,C3,3a4f5a4,,,Not run,,Owner manual verification on running app (live DB),,,
+NEW-SUB-07,C3,3a4f5a4,,,Not run,,Automated in C3 Playwright E2E,,,
+NEW-SUB-08,C3,3a4f5a4,,,Not run,,Automated in C3 Playwright E2E,,,
+NEW-SUB-10,C3,3a4f5a4,,,Not run,,Automated in C3 Playwright E2E,,,
+NEW-KIT-08,C3,3a4f5a4,,,Not run,,Automated in C3 Playwright E2E,,,
+NEW-PWA-03,C3,3a4f5a4,,,Not run,,Deferred — PWA intentionally deferred in v1.1.0,,,
+NEW-PWA-04,C3,3a4f5a4,,,Not run,,Deferred — PWA intentionally deferred in v1.1.0,,,
+NEW-PWA-05,C3,3a4f5a4,,,Not run,,Deferred — PWA intentionally deferred in v1.1.0,,,
+TC-01,C3,3a4f5a4,,,Not run,,Automated in C3 Playwright E2E,,,
+TC-02,C3,3a4f5a4,,,Not run,,Owner scripted demo run,,,
+TC-03,C3,3a4f5a4,,,Not run,,Owner scripted demo run,,,
+TC-04,C3,3a4f5a4,,,Not run,,Owner scripted demo run,,,
+TC-05,C3,3a4f5a4,,,Not run,,Owner scripted demo run,,,
+TC-06,C3,3a4f5a4,,,Not run,,Owner scripted demo run,,,
+TC-07,C3,3a4f5a4,,,Not run,,Owner scripted demo run,,,
+TC-08,C3,3a4f5a4,,,Not run,,Owner scripted demo run,,,
+TC-09,C3,3a4f5a4,,,Not run,,Owner scripted demo run,,,
+TC-10,C3,3a4f5a4,,,Not run,,Owner scripted demo run,,,
+TC-11,C3,3a4f5a4,,,Not run,,Automated in C3 Playwright E2E,,,
+TC-12,C3,3a4f5a4,,,Not run,,Owner scripted demo run,,,
+TC-13,C3,3a4f5a4,,,Not run,,Owner scripted demo run,,,
+TC-14,C3,3a4f5a4,,,Not run,,Automated in C3 Playwright E2E,,,
+TC-15,C3,3a4f5a4,,,Not run,,Owner scripted demo run,,,
+TC-16,C3,3a4f5a4,,,Not run,,Owner scripted demo run,,,
+TC-17,C3,3a4f5a4,,,Not run,,Owner scripted demo run,,,
+TC-18,C3,3a4f5a4,,,Not run,,Owner scripted demo run,,,
+TC-19,C3,3a4f5a4,,,Not run,,Owner scripted demo run,,,
+TC-20,C3,3a4f5a4,,,Not run,,Owner scripted demo run,,,
+TC-21,C3,3a4f5a4,,,Not run,,Owner scripted demo run,,,
+TC-22,C3,3a4f5a4,,,Not run,,Owner scripted demo run,,,
+TC-23,C3,3a4f5a4,,,Not run,,Owner scripted demo run,,,
+TC-24,C3,3a4f5a4,,,Not run,,Owner scripted demo run,,,
+TC-25,C3,3a4f5a4,,,Not run,,Owner scripted demo run,,,
+TC-26,C3,3a4f5a4,,,Not run,,Owner scripted demo run,,,
+TC-27,C3,3a4f5a4,,,Not run,,Owner scripted demo run,,,
+TC-28,C3,3a4f5a4,,,Not run,,Automated in C3 Playwright E2E,,,
+TC-29,C3,3a4f5a4,,,Not run,,Owner scripted demo run,,,
+TC-30,C3,3a4f5a4,,,Not run,,Owner scripted demo run,,,

@@ -20,6 +20,7 @@ interface AveragesScreenProps {
   summary: AveragesSummary;
   filters: OutcomeFilters;
   onChangeFilters: (f: OutcomeFilters) => void;
+  onOpenLimitations?: () => void;
 }
 
 export const AveragesScreen: React.FC<AveragesScreenProps> = ({
@@ -27,6 +28,7 @@ export const AveragesScreen: React.FC<AveragesScreenProps> = ({
   summary,
   filters,
   onChangeFilters,
+  onOpenLimitations,
 }) => {
   const scopes = useMemo(() => {
     const map = new Map<string, string>();
@@ -63,6 +65,18 @@ export const AveragesScreen: React.FC<AveragesScreenProps> = ({
           <h2 className="text-xl font-bold">Averages over date range</h2>
           <p className="text-sm panel-muted">
             Every figure shows its data source, date range, and sample size n. Synthetic and hospital records are never silently blended.
+            {onOpenLimitations && (
+              <>
+                {' '}
+                <button
+                  type="button"
+                  onClick={onOpenLimitations}
+                  className="text-ward underline font-bold min-h-0"
+                >
+                  See Limitations
+                </button>
+              </>
+            )}
           </p>
         </div>
 

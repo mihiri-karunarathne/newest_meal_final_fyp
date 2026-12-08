@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540" role="img" aria-label="Evidence card for DEF-004 (NEW-KIT-01)">
+  <rect width="960" height="540" rx="14" fill="#F3F6F4"/>
+  <rect x="16" y="16" width="928" height="508" rx="12" fill="#FFFFFF" stroke="#B3261E" stroke-width="4"/>
+
+  <!-- Top notice strip -->
+  <rect x="16" y="16" width="928" height="44" rx="10" fill="#14302A"/>
+  <text x="36" y="44" fill="#FFFFFF" font-size="15" font-weight="700" font-family="Segoe UI, Arial, sans-serif">No screen for this test — result card from the test run</text>
+  <rect x="752" y="25" width="172" height="26" rx="13" fill="#B3261E"/>
+  <text x="838" y="43" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="700" font-family="Segoe UI, Arial, sans-serif">Cycle C1 · 7bbde68</text>
+
+  <!-- Title -->
+  <text x="36" y="94" fill="#B3261E" font-size="20" font-weight="700" font-family="Segoe UI, Arial, sans-serif">DEF-004 (NEW-KIT-01) — Read-only Kitchen Status view</text>
+<text x="36" y="120" fill="#B3261E" font-size="20" font-weight="700" font-family="Segoe UI, Arial, sans-serif">(/kitchen-status and GET /api/v1/kitchen-status) missing in v1.0.0</text>
+
+  <!-- Plain description box -->
+  <rect x="36" y="140" width="888" height="92" rx="8" fill="#FBF0D3" stroke="#C98F0A" stroke-width="1.5"/>
+  <text x="52" y="164" fill="#7D5700" font-size="13" font-weight="700" font-family="Segoe UI, Arial, sans-serif">WHAT THIS MEANS (PLAIN LANGUAGE)</text>
+  <text x="52" y="188" fill="#14302A" font-size="15" font-weight="400" font-family="Segoe UI, Arial, sans-serif">In the older baseline version, Diet Clerks could not check whether the kitchen</text>
+<text x="52" y="209" fill="#14302A" font-size="15" font-weight="400" font-family="Segoe UI, Arial, sans-serif">received ingredients or prepared meals from one read-only screen. That page is</text>
+<text x="52" y="230" fill="#14302A" font-size="15" font-weight="400" font-family="Segoe UI, Arial, sans-serif">now live with three read-only tabs.</text>
+
+  <!-- Expected box -->
+  <rect x="36" y="248" width="888" height="92" rx="8" fill="#E9F2EE" stroke="#1F6B57" stroke-width="1.5"/>
+  <text x="52" y="272" fill="#1F6B57" font-size="13" font-weight="700" font-family="Segoe UI, Arial, sans-serif">EXPECTED</text>
+  <text x="52" y="296" fill="#14302A" font-size="15" font-weight="400" font-family="Segoe UI, Arial, sans-serif">CLERK/RECEIVING/APPROVER/MGMT/ADMIN can inspect ingredients received, Health</text>
+<text x="52" y="317" fill="#14302A" font-size="15" font-weight="400" font-family="Segoe UI, Arial, sans-serif">945 shortages, meal prep, and nurse ward meal checks read-only</text>
+
+  <!-- Actual box -->
+  <rect x="36" y="356" width="888" height="96" rx="8" fill="#F9E1DE" stroke="#B3261E" stroke-width="1.5"/>
+  <text x="52" y="380" fill="#B3261E" font-size="13" font-weight="700" font-family="Segoe UI, Arial, sans-serif">ACTUAL (OBSERVED FROM RUNNER OUTPUT)</text>
+  <text x="52" y="404" fill="#14302A" font-size="15" font-weight="700" font-family="Segoe UI, Arial, sans-serif">AssertionError: Missing src/app/api/v1/kitchen-status/route.ts: expected null</text>
+<text x="52" y="425" fill="#14302A" font-size="15" font-weight="700" font-family="Segoe UI, Arial, sans-serif">not to be null</text>
+
+  <!-- Footer -->
+  <text x="36" y="492" fill="#49635D" font-size="14" font-family="Consolas, monospace">Source: tests/qa-suite/new-features-and-controls.test.ts</text>
+</svg>

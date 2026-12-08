@@ -1,18 +1,44 @@
 import React from 'react';
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { byLevel, computeErrorRates, computeTimeMetrics, defectCounts, formatAccuracy } from '../calc/metrics';
 import { AveragesSummary } from '../calc/outcomes';
 import { ChartToggle } from '../components/ChartToggle';
-import { TestResultsPayload } from '../types';
+import { LimitationsCard } from '../components/LimitationsCard';
+import {
+  DayOperation,
+  DayRecord,
+  EstimationRate,
+  LimitationsConfig,
+  OutcomeFilters,
+  OutcomeMeasuresPayload,
+  TestResultsPayload,
+} from '../types';
 
 interface OverviewScreenProps {
   testData: TestResultsPayload;
   avgSummary: AveragesSummary;
-  onNavigate: (dest: 'test-results' | 'defects' | 'averages') => void;
+  outcomeMeasures: OutcomeMeasuresPayload;
+  records: DayRecord[];
+  operations: DayOperation[];
+  rates: EstimationRate[];
+  filters: OutcomeFilters;
+  reviewMinutesPerWard: number;
+  limitations: LimitationsConfig;
+  openLimitations: boolean;
+  onNavigate: (dest: 'test-results' | 'defects' | 'averages' | 'outcome-measures' | 'data') => void;
 }
 
 export const OverviewScreen: React.FC<OverviewScreenProps> = ({
   testData,
   avgSummary,
+  outcomeMeasures,
+  records,
+  operations,
+  rates,
+  filters,
+  reviewMinutesPerWard,
+  limitations,
+  openLimitations,
   onNavigate,
 }) => {
   const latestCycle = testData.cycles[testData.cycles.length - 1];
@@ -42,6 +68,20 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
       executed: ex.length,
     };
   });
+
+  const levelSummary = byLevel(testData.testCases, testData.results, latestCycle?.id ?? 'C3');
+  const defSummary = defectCounts(testData.defects, testData.testCases);
+  const errorRates = computeErrorRates(records, rates, filters);
+  const timeMetrics = computeTimeMetrics(operations, filters, reviewMinutesPerWard);
+  const calcAccItem = outcomeMeasures.measured.find((m) => m.id === 'ingredient-calculation-accuracy');
+  const calcAccText = calcAccItem
+    ? formatAccuracy(calcAccItem.numerator, calcAccItem.denominator)
+    : 'Not run';
+  const dreText = formatAccuracy(
+    outcomeMeasures.quality.defectRemovalEfficiencyAll.numerator,
+    outcomeMeasures.quality.defectRemovalEfficiencyAll.denominator,
+  );
+  const sevMap = Object.fromEntries(defSummary.bySeverity.map((s) => [s.severity, s.count]));
 
   return (
     <div className="space-y-5">
@@ -106,6 +146,115 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
         </button>
       </div>
 
+      {/* C-4: New row of outcome-measure tiles */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <button
+          type="button"
+          onClick={() => onNavigate('outcome-measures')}
+          className="panel-card p-4 text-left hover:border-ward transition-colors"
+        >
+          <div className="text-sm panel-muted font-bold">Calculation accuracy</div>
+          <div className="text-2xl font-bold mt-1 text-ok">{calcAccText}</div>
+          <div className="text-xs panel-muted mt-1">Measured · BR-5, TC-CAL, 1,500-patient test</div>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onNavigate('outcome-measures')}
+          className="panel-card p-4 text-left hover:border-ward transition-colors"
+        >
+          <div className="text-sm panel-muted font-bold">Clerk time saved per clerk</div>
+          <div className="text-2xl font-bold mt-1 text-ward">
+            {timeMetrics.nDays > 0 ? `${timeMetrics.clerkMinSavedPerClerk} min / day` : 'No data'}
+          </div>
+          <div className="text-xs panel-muted mt-1">
+            Modelled · {timeMetrics.manualClerkMinPerClerk} → {timeMetrics.systemClerkMinPerClerk} min
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onNavigate('outcome-measures')}
+          className="panel-card p-4 text-left hover:border-ward transition-colors"
+        >
+          <div className="text-sm panel-muted font-bold">Missed patients per 100</div>
+          <div className="text-2xl font-bold mt-1 text-ok">
+            {errorRates.missedPer100Needed.manual.toFixed(1)} → {errorRates.missedPer100Needed.system.toFixed(1)}
+          </div>
+          <div className="text-xs panel-muted mt-1">
+            Modelled ({avgSummary.dataLabel}) · {errorRates.missedPer100Needed.change.toFixed(1)} per 100 needed
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onNavigate('outcome-measures')}
+          className="panel-card p-4 text-left hover:border-ward transition-colors"
+        >
+          <div className="text-sm panel-muted font-bold">Defect removal efficiency</div>
+          <div className="text-2xl font-bold mt-1">{dreText}</div>
+          <div className="text-xs panel-muted mt-1">Measured · Closed ÷ found (all categories)</div>
+        </button>
+      </div>
+
+      {/* C-1 & C-2: Tests by type (latest cycle) + Defects by severity summary line */}
+      <section className="panel-card p-5 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="text-lg font-bold">Tests by type ({latestCycle?.id})</h3>
+          <span className="text-xs panel-muted">
+            Pass rate uses executed tests only (passed + failed = {levelSummary.all.executed})
+          </span>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full panel-table text-sm">
+            <caption className="sr-only">Test results broken down by type for cycle {latestCycle?.id}</caption>
+            <thead>
+              <tr>
+                <th>Type</th>
+                <th>Total</th>
+                <th>Passed</th>
+                <th>Failed</th>
+                <th>Blocked</th>
+                <th>Not run</th>
+                <th>Pass rate (executed)</th>
+              </tr>
+            </thead>
+            <tbody>
+              {levelSummary.rows.map((r) => (
+                <tr key={r.level}>
+                  <td className="font-bold">{r.label}</td>
+                  <td>{r.total}</td>
+                  <td className="text-ok font-bold">{r.passed}</td>
+                  <td className={r.failed > 0 ? 'text-alert font-bold' : ''}>{r.failed}</td>
+                  <td>{r.blocked}</td>
+                  <td>{r.notRun}</td>
+                  <td className="font-bold">
+                    {r.passRatePct !== null ? `${r.passRatePct.toFixed(1)}% (${r.passed}/${r.executed})` : 'Not run'}
+                  </td>
+                </tr>
+              ))}
+              <tr className="bg-[var(--surface-alt)] font-bold">
+                <td>All</td>
+                <td>{levelSummary.all.total}</td>
+                <td className="text-ok">{levelSummary.all.passed}</td>
+                <td className={levelSummary.all.failed > 0 ? 'text-alert' : ''}>{levelSummary.all.failed}</td>
+                <td>{levelSummary.all.blocked}</td>
+                <td>{levelSummary.all.notRun}</td>
+                <td>
+                  {levelSummary.all.passRatePct !== null
+                    ? `${levelSummary.all.passRatePct.toFixed(1)}% (${levelSummary.all.passed}/${levelSummary.all.executed})`
+                    : 'Not run'}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p className="text-sm panel-muted pt-1">
+          <strong>Defects by severity:</strong> Critical {sevMap.Critical ?? 0} · High {sevMap.High ?? 0} · Medium{' '}
+          {sevMap.Medium ?? 0} · Low {sevMap.Low ?? 0}
+        </p>
+      </section>
+
       <ChartToggle
         title="Automated pass rate by test cycle (%)"
         caption={`Source: real Vitest JSON outputs collected by scripts/collect-test-results.ts (${testData.cycles.map((c) => `${c.id} @ ${c.commit}`).join(' · ')}).`}
@@ -128,6 +277,14 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
           </ResponsiveContainer>
         </div>
       </ChartToggle>
+
+      {/* C-3: Collapsible Limitations card */}
+      <LimitationsCard
+        testData={testData}
+        limitations={limitations}
+        forceOpen={openLimitations}
+        onEditPlannedDate={() => onNavigate('data')}
+      />
     </div>
   );
 };

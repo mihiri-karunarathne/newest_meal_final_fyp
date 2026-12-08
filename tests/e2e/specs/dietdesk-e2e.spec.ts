@@ -73,7 +73,15 @@ interface OriginalLimitSnapshot {
 let savedAppleSnapshot: OriginalLimitSnapshot | null = null;
 let blockedAppleId: string | null = null;
 
-test.describe('DietDesk Live Deployed E2E Suite (Vercel)', () => {
+test.describe('DietDesk E2E Suite (Local / Preview Only — Never Mutates Production)', () => {
+  test.beforeAll(({ }, testInfo) => {
+    const base = testInfo.project.use.baseURL || '';
+    if (/newest-meal-final-fyp\.vercel\.app/i.test(base) && process.env.ALLOW_PROD_MUTATION !== 'true') {
+      throw new Error(
+        'Refusing to run data-writing E2E tests against production. Set E2E_PREVIEW_URL or run against http://localhost:3000.',
+      );
+    }
+  });
   test('TC-01: Multi-role login reaches each role dashboard with role-scoped navigation', async ({ page }) => {
     await loginViaUi(page, 'clerk.silva');
     await expect(page.locator('body')).toContainText(/today|ward|budget|orders/i);

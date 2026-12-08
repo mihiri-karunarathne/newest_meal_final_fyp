@@ -84,9 +84,9 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
   const sevMap = Object.fromEntries(defSummary.bySeverity.map((s) => [s.severity, s.count]));
 
   return (
-    <div className="space-y-5">
-      <div className="panel-card p-5 border-l-4 border-l-ward">
-        <h2 className="text-xl font-bold mb-1">Overview</h2>
+    <div className="space-y-6">
+      <div className="panel-card p-6 border-l-4 border-l-ward">
+        <h2 className="text-xl font-bold mb-2">Overview</h2>
         <p className="text-base">
           Latest cycle <strong>{latestCycle?.id}</strong> (commit <code>{latestCycle?.commit}</code>,{' '}
           {latestCycle?.release}): <strong>{passPct.toFixed(1)}%</strong> of executed automated tests passed (
@@ -96,15 +96,15 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
         </p>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 items-stretch">
         <button
           type="button"
           onClick={() => onNavigate('test-results')}
-          className="panel-card p-4 text-left hover:border-ward transition-colors"
+          className="panel-card p-4 text-left hover:border-ward transition-colors h-full flex flex-col justify-between"
         >
           <div className="text-sm panel-muted font-bold">Tests executed ({latestCycle?.id})</div>
-          <div className="text-3xl font-bold mt-1">{executed.length}</div>
-          <div className="text-xs panel-muted mt-1">
+          <div className="text-3xl font-bold mt-2">{executed.length}</div>
+          <div className="text-xs panel-muted mt-2">
             {passed} passed · {failed} failed · {blocked} blocked · {notRun} manual
           </div>
         </button>
@@ -112,62 +112,62 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
         <button
           type="button"
           onClick={() => onNavigate('test-results')}
-          className="panel-card p-4 text-left hover:border-ward transition-colors"
+          className="panel-card p-4 text-left hover:border-ward transition-colors h-full flex flex-col justify-between"
         >
           <div className="text-sm panel-muted font-bold">Automated pass rate ({latestCycle?.id})</div>
-          <div className="text-3xl font-bold mt-1 text-ward">{passPct.toFixed(1)}%</div>
-          <div className="text-xs panel-muted mt-1">Up from {cycleChartData[0]?.passRate ?? 0}% in C1 baseline</div>
+          <div className="text-3xl font-bold mt-2 text-ward">{passPct.toFixed(1)}%</div>
+          <div className="text-xs panel-muted mt-2">Up from {cycleChartData[0]?.passRate ?? 0}% in C1 baseline</div>
         </button>
 
         <button
           type="button"
           onClick={() => onNavigate('defects')}
-          className="panel-card p-4 text-left hover:border-ward transition-colors"
+          className="panel-card p-4 text-left hover:border-ward transition-colors h-full flex flex-col justify-between"
         >
           <div className="text-sm panel-muted font-bold">Defects found / fixed</div>
-          <div className="text-3xl font-bold mt-1">
+          <div className="text-3xl font-bold mt-2">
             {testData.defects.length} / {closedDefects}
           </div>
-          <div className="text-xs panel-muted mt-1">{openDefects} open (PWA deferred in v1.1.0)</div>
+          <div className="text-xs panel-muted mt-2">{openDefects} open (PWA deferred in v1.1.0)</div>
         </button>
 
         <button
           type="button"
           onClick={() => onNavigate('averages')}
-          className="panel-card p-4 text-left hover:border-ward transition-colors"
+          className="panel-card p-4 text-left hover:border-ward transition-colors h-full flex flex-col justify-between"
         >
           <div className="text-sm panel-muted font-bold">Mean coverage (manual → system)</div>
-          <div className="text-3xl font-bold mt-1 text-ok">
+          <div className="text-3xl font-bold mt-2 text-ok">
             {avgSummary.meanManualCoveragePct.toFixed(1)}% → {avgSummary.meanSystemCoveragePct.toFixed(1)}%
           </div>
-          <div className="text-xs panel-muted mt-1">
+          <div className="text-xs panel-muted mt-2">
             +{avgSummary.meanDiffPts.toFixed(1)} pts · {avgSummary.dataLabel} (n = {avgSummary.nDays} days)
           </div>
         </button>
       </div>
 
       {/* C-4: New row of outcome-measure tiles */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 items-stretch">
         <button
           type="button"
           onClick={() => onNavigate('outcome-measures')}
-          className="panel-card p-4 text-left hover:border-ward transition-colors"
+          className="panel-card p-4 text-left hover:border-ward transition-colors h-full flex flex-col justify-between"
         >
           <div className="text-sm panel-muted font-bold">Calculation accuracy</div>
-          <div className="text-2xl font-bold mt-1 text-ok">{calcAccText}</div>
-          <div className="text-xs panel-muted mt-1">Measured · BR-5, TC-CAL, 1,500-patient test</div>
+          <div className="text-2xl font-bold mt-2 text-ok">{calcAccText}</div>
+          <div className="text-xs panel-muted mt-2">Measured · BR-5, TC-CAL, 1,500-patient test</div>
         </button>
 
         <button
           type="button"
           onClick={() => onNavigate('outcome-measures')}
-          className="panel-card p-4 text-left hover:border-ward transition-colors"
+          className="panel-card p-4 text-left hover:border-ward transition-colors h-full flex flex-col justify-between"
         >
           <div className="text-sm panel-muted font-bold">Clerk time saved per clerk</div>
-          <div className="text-2xl font-bold mt-1 text-ward">
+          <div className="text-2xl font-bold mt-2 text-ward">
             {timeMetrics.nDays > 0 ? `${timeMetrics.clerkMinSavedPerClerk} min / day` : 'No data'}
           </div>
-          <div className="text-xs panel-muted mt-1">
+          <div className="text-xs panel-muted mt-2">
             Modelled · {timeMetrics.manualClerkMinPerClerk} → {timeMetrics.systemClerkMinPerClerk} min
           </div>
         </button>
@@ -175,13 +175,13 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
         <button
           type="button"
           onClick={() => onNavigate('outcome-measures')}
-          className="panel-card p-4 text-left hover:border-ward transition-colors"
+          className="panel-card p-4 text-left hover:border-ward transition-colors h-full flex flex-col justify-between"
         >
           <div className="text-sm panel-muted font-bold">Missed patients per 100</div>
-          <div className="text-2xl font-bold mt-1 text-ok">
+          <div className="text-2xl font-bold mt-2 text-ok">
             {errorRates.missedPer100Needed.manual.toFixed(1)} → {errorRates.missedPer100Needed.system.toFixed(1)}
           </div>
-          <div className="text-xs panel-muted mt-1">
+          <div className="text-xs panel-muted mt-2">
             Modelled ({avgSummary.dataLabel}) · {errorRates.missedPer100Needed.change.toFixed(1)} per 100 needed
           </div>
         </button>
@@ -189,16 +189,16 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
         <button
           type="button"
           onClick={() => onNavigate('outcome-measures')}
-          className="panel-card p-4 text-left hover:border-ward transition-colors"
+          className="panel-card p-4 text-left hover:border-ward transition-colors h-full flex flex-col justify-between"
         >
           <div className="text-sm panel-muted font-bold">Defect removal efficiency</div>
-          <div className="text-2xl font-bold mt-1">{dreText}</div>
-          <div className="text-xs panel-muted mt-1">Measured · Closed ÷ found (all categories)</div>
+          <div className="text-2xl font-bold mt-2">{dreText}</div>
+          <div className="text-xs panel-muted mt-2">Measured · Closed ÷ found (all categories)</div>
         </button>
       </div>
 
       {/* C-1 & C-2: Tests by type (latest cycle) + Defects by severity summary line */}
-      <section className="panel-card p-5 space-y-3">
+      <section className="panel-card p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-lg font-bold">Tests by type ({latestCycle?.id})</h3>
           <span className="text-xs panel-muted">
@@ -262,7 +262,7 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
         headers={['Cycle', 'Commit', 'Executed', 'Passed', 'Failed', 'Pass rate (%)']}
         rows={cycleChartData.map((r) => [r.cycle, r.commit, r.executed, r.passed, r.failed, `${r.passRate}%`])}
       >
-        <div className="h-64">
+        <div className="h-[320px] w-full">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={cycleChartData} margin={{ top: 10, right: 20, left: 0, bottom: 5 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />

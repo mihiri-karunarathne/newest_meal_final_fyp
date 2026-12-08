@@ -101,9 +101,9 @@ export const OutcomesByDayScreen: React.FC<OutcomesByDayScreenProps> = ({
   }, [activeRecord, activeComp]);
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       {/* Filter bar */}
-      <div className="panel-card p-5 space-y-4">
+      <div className="panel-card p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-xl font-bold">Outcomes by day</h2>
@@ -121,7 +121,7 @@ export const OutcomesByDayScreen: React.FC<OutcomesByDayScreenProps> = ({
           </button>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-sm">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 text-sm">
           <label className="space-y-1">
             <span className="font-bold">From</span>
             <input
@@ -185,7 +185,7 @@ export const OutcomesByDayScreen: React.FC<OutcomesByDayScreenProps> = ({
 
       {/* Selected Day Detail */}
       {activeRecord && activeComp && activeCls && (
-        <div className="panel-card p-5 space-y-5 border-l-4 border-l-ward">
+        <div className="panel-card p-6 space-y-6 border-l-4 border-l-ward">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="space-y-1">
               <div className="flex flex-wrap items-center gap-2">
@@ -242,7 +242,7 @@ export const OutcomesByDayScreen: React.FC<OutcomesByDayScreenProps> = ({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 min-[1100px]:grid-cols-2 gap-6 items-start">
             <ChartToggle
               title="Manual vs with system (portions)"
               caption={`Source: ${activeComp.displaySource} · ${activeRecord.scope} · ${activeRecord.date} ${activeRecord.meal}`}
@@ -250,7 +250,7 @@ export const OutcomesByDayScreen: React.FC<OutcomesByDayScreenProps> = ({
               headers={['Measure', 'Manual', 'With system', 'Change']}
               rows={barData.map((r) => [r.metric, r.Manual, r['With system'], r['With system'] - r.Manual])}
             >
-              <div className="h-56">
+              <div className="h-[320px] w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={barData}>
                     <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
@@ -309,24 +309,24 @@ export const OutcomesByDayScreen: React.FC<OutcomesByDayScreenProps> = ({
       )}
 
       {/* Day list table */}
-      <div className="panel-card overflow-x-auto">
-        <table className="w-full panel-table text-sm">
-          <caption className="text-left p-3 text-sm panel-muted">
+      <div className="panel-card table-scroll-card">
+        <table className="w-full panel-table panel-table-sticky text-sm">
+          <caption className="text-left p-4 text-sm panel-muted">
             Day records matching filters ({filtered.length} rows). Click any row to inspect detail above.
           </caption>
           <thead>
             <tr>
-              <th>Date</th>
-              <th>Meal</th>
-              <th>Needed</th>
-              <th>Manual covered</th>
-              <th>System covered</th>
-              <th>Manual missed</th>
-              <th>System missed</th>
-              <th>Waste (M → S)</th>
-              <th>Wrong diet (M → S)</th>
-              <th>Result</th>
-              <th>Source</th>
+              <th className="sticky-col whitespace-nowrap">Date</th>
+              <th className="whitespace-nowrap">Meal</th>
+              <th className="whitespace-nowrap">Needed</th>
+              <th className="whitespace-nowrap">Manual covered</th>
+              <th className="whitespace-nowrap">System covered</th>
+              <th className="whitespace-nowrap">Manual missed</th>
+              <th className="whitespace-nowrap">System missed</th>
+              <th className="whitespace-nowrap">Waste (M → S)</th>
+              <th className="whitespace-nowrap">Wrong diet (M → S)</th>
+              <th className="whitespace-nowrap">Result</th>
+              <th className="whitespace-nowrap">Source</th>
             </tr>
           </thead>
           <tbody>
@@ -343,7 +343,7 @@ export const OutcomesByDayScreen: React.FC<OutcomesByDayScreenProps> = ({
                     isSel ? 'bg-ward-light/60 dark:bg-ward/20' : ''
                   }`}
                 >
-                  <td className="font-bold whitespace-nowrap">{r.date}</td>
+                  <td className="sticky-col font-bold whitespace-nowrap">{r.date}</td>
                   <td>{r.meal}</td>
                   <td>{r.needed}</td>
                   <td>{r.manual_covered} ({comp.manualCoveragePct.toFixed(1)}%)</td>

@@ -84,9 +84,9 @@ export const DefectsScreen: React.FC<DefectsScreenProps> = ({ defects, testCases
   };
 
   return (
-    <div className="space-y-5">
-      <div className="panel-card p-5">
-        <h2 className="text-xl font-bold mb-1">Defects &amp; lifecycle</h2>
+    <div className="space-y-6">
+      <div className="panel-card p-6">
+        <h2 className="text-xl font-bold mb-2">Defects &amp; lifecycle</h2>
         <p className="text-sm panel-muted">
           Every defect stems from a real automated failure observed in Cycle C1 (commit <code>7bbde68</code>). Four were fixed in commit <code>739b202</code> and verified passed in C2; one remains honestly open (PWA deferred in v1.1.0).
         </p>
@@ -108,8 +108,8 @@ export const DefectsScreen: React.FC<DefectsScreenProps> = ({ defects, testCases
       </div>
 
       {/* C-2: Severity x Status matrix, Category x Severity, Module & Level breakdowns, and Severity chart */}
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
-        <section className="panel-card p-5 overflow-x-auto">
+      <div className="grid grid-cols-1 min-[1100px]:grid-cols-2 gap-6">
+        <section className="panel-card p-6 overflow-x-auto">
           <h3 className="text-lg font-bold mb-2">Severity × status matrix</h3>
           <table className="w-full panel-table text-sm">
             <caption className="text-left pb-2 text-xs panel-muted">
@@ -140,7 +140,7 @@ export const DefectsScreen: React.FC<DefectsScreenProps> = ({ defects, testCases
           </table>
         </section>
 
-        <section className="panel-card p-5 overflow-x-auto">
+        <section className="panel-card p-6 overflow-x-auto">
           <h3 className="text-lg font-bold mb-2">Category × severity</h3>
           <table className="w-full panel-table text-sm">
             <caption className="text-left pb-2 text-xs panel-muted">
@@ -172,8 +172,8 @@ export const DefectsScreen: React.FC<DefectsScreenProps> = ({ defects, testCases
         </section>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        <section className="panel-card p-5 overflow-x-auto">
+      <div className="grid grid-cols-1 min-[1100px]:grid-cols-3 gap-6">
+        <section className="panel-card p-6 overflow-x-auto">
           <h3 className="text-base font-bold mb-2">By module (Story)</h3>
           <table className="w-full panel-table text-sm">
             <caption className="sr-only">Defects grouped by module</caption>
@@ -196,7 +196,7 @@ export const DefectsScreen: React.FC<DefectsScreenProps> = ({ defects, testCases
           </table>
         </section>
 
-        <section className="panel-card p-5 overflow-x-auto">
+        <section className="panel-card p-6 overflow-x-auto">
           <h3 className="text-base font-bold mb-2">By test level that found it</h3>
           <table className="w-full panel-table text-sm">
             <caption className="sr-only">Defects grouped by test level</caption>
@@ -224,7 +224,7 @@ export const DefectsScreen: React.FC<DefectsScreenProps> = ({ defects, testCases
           headers={['Severity', 'Count']}
           rows={dc.bySeverity.map((s) => [s.severity, s.count])}
         >
-          <div className="h-44">
+          <div className="h-[240px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={dc.bySeverity}>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
@@ -238,21 +238,21 @@ export const DefectsScreen: React.FC<DefectsScreenProps> = ({ defects, testCases
         </ChartToggle>
       </div>
 
-      <div className="panel-card overflow-x-auto">
-        <table className="w-full panel-table text-sm">
-          <caption className="text-left p-3 text-sm panel-muted">
+      <div className="panel-card table-scroll-card">
+        <table className="w-full panel-table panel-table-sticky text-sm">
+          <caption className="text-left p-4 text-sm panel-muted">
             Defect log (docs/testing/DEFECT_LOG.csv) — {defects.length} recorded defects
           </caption>
           <thead>
             <tr>
-              <th>Defect ID</th>
-              <th>Summary &amp; lifecycle</th>
-              <th>Severity</th>
-              <th>Found in</th>
-              <th>Test Case</th>
-              <th>Fix commit</th>
-              <th>Re-test</th>
-              <th>Status</th>
+              <th className="sticky-col whitespace-nowrap">Defect ID</th>
+              <th className="min-w-[340px]">Summary &amp; lifecycle</th>
+              <th className="whitespace-nowrap">Severity</th>
+              <th className="whitespace-nowrap">Found in</th>
+              <th className="whitespace-nowrap">Test Case</th>
+              <th className="whitespace-nowrap">Fix commit</th>
+              <th className="whitespace-nowrap">Re-test</th>
+              <th className="whitespace-nowrap">Status</th>
             </tr>
           </thead>
           <tbody>
@@ -261,7 +261,7 @@ export const DefectsScreen: React.FC<DefectsScreenProps> = ({ defects, testCases
                 key={d.id}
                 className={highlightId === d.id ? 'bg-turmeric-light/50 dark:bg-turmeric/15' : ''}
               >
-                <td className="font-bold whitespace-nowrap">{d.id}</td>
+                <td className="sticky-col font-bold whitespace-nowrap">{d.id}</td>
                 <td className="space-y-2 min-w-[320px]">
                   <div className="font-bold">{d.summary}</div>
                   {d.plainDescription && (

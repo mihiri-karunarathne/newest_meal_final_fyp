@@ -81,8 +81,8 @@ export const DataScreen: React.FC<DataScreenProps> = ({
   };
 
   return (
-    <div className="space-y-5">
-      <div className="panel-card p-5 space-y-3">
+    <div className="space-y-6">
+      <div className="panel-card p-6 space-y-4">
         <h2 className="text-xl font-bold">Data management &amp; estimation settings</h2>
         <p className="text-sm panel-muted">
           Current dataset label: <strong>{dataLabel}</strong> ({records.length.toLocaleString()} day records loaded). Edits save in browser storage on top of <code>results-panel/data/</code>; export anytime to commit back to git.
@@ -120,7 +120,7 @@ export const DataScreen: React.FC<DataScreenProps> = ({
       </div>
 
       {/* Import */}
-      <section className="panel-card p-5 space-y-4">
+      <section className="panel-card p-6 space-y-4">
         <h3 className="text-lg font-bold">Import day records (CSV or JSON, Zod-validated)</h3>
         <div className="flex flex-wrap items-center gap-4 text-sm">
           <label className="inline-flex items-center gap-2">
@@ -156,7 +156,7 @@ export const DataScreen: React.FC<DataScreenProps> = ({
       </section>
 
       {/* Summary-mode estimation rates */}
-      <section className="panel-card p-5 space-y-4">
+      <section className="panel-card p-6 space-y-4">
         <div>
           <h3 className="text-lg font-bold">Summary-mode estimation rates (04 §3.2)</h3>
           <p className="text-sm panel-muted">
@@ -205,7 +205,7 @@ export const DataScreen: React.FC<DataScreenProps> = ({
       </section>
 
       {/* Review minutes per ward setting */}
-      <section className="panel-card p-5 space-y-2">
+      <section className="panel-card p-6 space-y-3">
         <h3 className="text-lg font-bold">Clerk review minutes per ward (Assumption A-5)</h3>
         <p className="text-sm panel-muted">
           Fallback multiplier when a day-operations row does not specify <code>system_clerk_minutes</code> directly (default: 2 min × 47 wards = 94 min).
@@ -223,7 +223,7 @@ export const DataScreen: React.FC<DataScreenProps> = ({
       </section>
 
       {/* C-3: Limitations settings (planned date for manual tests) */}
-      <section className="panel-card p-5 space-y-3">
+      <section className="panel-card p-6 space-y-4">
         <div>
           <h3 className="text-lg font-bold">Limitations settings</h3>
           <p className="text-sm panel-muted">

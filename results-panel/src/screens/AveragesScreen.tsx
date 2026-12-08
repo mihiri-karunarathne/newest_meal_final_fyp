@@ -59,8 +59,8 @@ export const AveragesScreen: React.FC<AveragesScreenProps> = ({
   ];
 
   return (
-    <div className="space-y-5">
-      <div className="panel-card p-5 space-y-4">
+    <div className="space-y-6">
+      <div className="panel-card p-6 space-y-4">
         <div>
           <h2 className="text-xl font-bold">Averages over date range</h2>
           <p className="text-sm panel-muted">
@@ -80,7 +80,7 @@ export const AveragesScreen: React.FC<AveragesScreenProps> = ({
           </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-sm">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 text-sm">
           <label className="space-y-1">
             <span className="font-bold">From</span>
             <input type="date" value={filters.dateFrom} onChange={(e) => onChangeFilters({ ...filters, dateFrom: e.target.value })} className="panel-input w-full" />
@@ -121,41 +121,41 @@ export const AveragesScreen: React.FC<AveragesScreenProps> = ({
       </div>
 
       {/* Stat tiles */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="panel-card p-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 items-stretch">
+        <div className="panel-card p-4 h-full flex flex-col justify-between">
           <div className="text-sm panel-muted font-bold">Mean coverage (manual → system)</div>
-          <div className="text-2xl font-bold mt-1 text-ward">
+          <div className="text-2xl font-bold mt-2 text-ward">
             {summary.meanManualCoveragePct.toFixed(1)}% → {summary.meanSystemCoveragePct.toFixed(1)}%
           </div>
-          <div className="text-xs panel-muted mt-1">
+          <div className="text-xs panel-muted mt-2">
             Mean diff: +{summary.meanDiffPts.toFixed(1)} pts (min {summary.minDiffPts.toFixed(1)}, max +{summary.maxDiffPts.toFixed(1)})
           </div>
         </div>
 
-        <div className="panel-card p-4">
+        <div className="panel-card p-4 h-full flex flex-col justify-between">
           <div className="text-sm panel-muted font-bold">Mismatch reduction</div>
-          <div className="text-2xl font-bold mt-1 text-ok">{summary.mismatchReductionPct.toFixed(1)}%</div>
-          <div className="text-xs panel-muted mt-1">
+          <div className="text-2xl font-bold mt-2 text-ok">{summary.mismatchReductionPct.toFixed(1)}%</div>
+          <div className="text-xs panel-muted mt-2">
             {summary.totals.manualMismatch.toLocaleString()} → {summary.totals.systemMismatch.toLocaleString()} portions
           </div>
         </div>
 
-        <div className="panel-card p-4">
+        <div className="panel-card p-4 h-full flex flex-col justify-between">
           <div className="text-sm panel-muted font-bold">Clerk hours saved / day</div>
-          <div className="text-2xl font-bold mt-1">{summary.meanClerkHoursSavedPerDay.toFixed(1)} h</div>
-          <div className="text-xs panel-muted mt-1">
+          <div className="text-2xl font-bold mt-2">{summary.meanClerkHoursSavedPerDay.toFixed(1)} h</div>
+          <div className="text-xs panel-muted mt-2">
             Tallies after 11:00 eliminated: {summary.totals.talliesAfter11} → 0
           </div>
         </div>
 
-        <div className="panel-card p-4">
+        <div className="panel-card p-4 h-full flex flex-col justify-between">
           <div className="text-sm panel-muted font-bold">Row verdicts (n = {summary.nDays} days)</div>
-          <div className="text-lg font-bold mt-1">
+          <div className="text-lg font-bold mt-2">
             <span className="text-ok">{summary.verdictCounts.improvement} impr.</span> ·{' '}
             <span>{summary.verdictCounts.noChange} same</span> ·{' '}
             <span className="text-alert">{summary.verdictCounts.downgrade} down.</span>
           </div>
-          <div className="text-xs panel-muted mt-1">{summary.downgrades.length} total downgrade event(s) logged</div>
+          <div className="text-xs panel-muted mt-2">{summary.downgrades.length} total downgrade event(s) logged</div>
         </div>
       </div>
 
@@ -167,7 +167,7 @@ export const AveragesScreen: React.FC<AveragesScreenProps> = ({
         headers={['Meal', 'Days (n)', 'Manual (%)', 'With system (%)', 'Difference (pts)']}
         rows={mealChartData.map((r) => [r.meal, summary.byMeal.find((m) => m.meal === r.meal)?.n ?? 0, `${r.Manual}%`, `${r['With system']}%`, `+${r.diff}`])}
       >
-        <div className="h-72">
+        <div className="h-[320px] w-full">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={mealChartData}>
               <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
@@ -190,7 +190,7 @@ export const AveragesScreen: React.FC<AveragesScreenProps> = ({
         headers={['Date', 'Manual (%)', 'With system (%)', 'Difference (pts)']}
         rows={summary.dailySeries.map((d) => [d.date, `${d.manualCoveragePct}%`, `${d.systemCoveragePct}%`, `${d.diffPts >= 0 ? '+' : ''}${d.diffPts}`])}
       >
-        <div className="h-72">
+        <div className="h-[320px] w-full">
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={summary.dailySeries}>
               <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
@@ -213,7 +213,7 @@ export const AveragesScreen: React.FC<AveragesScreenProps> = ({
         headers={['Category', 'Portions']}
         rows={totalsBarData.map((r) => [r.category, r.Portions.toLocaleString()])}
       >
-        <div className="h-72">
+        <div className="h-[320px] w-full">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={totalsBarData}>
               <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
@@ -227,7 +227,7 @@ export const AveragesScreen: React.FC<AveragesScreenProps> = ({
       </ChartToggle>
 
       {/* Downgrades panel */}
-      <section className="panel-card p-5 space-y-3 border-l-4 border-l-alert">
+      <section className="panel-card p-6 space-y-4 border-l-4 border-l-alert">
         <h3 className="text-lg font-bold text-alert">Downgrades observed ({summary.downgrades.length})</h3>
         <p className="text-sm panel-muted">
           Honest record of every meal row with system new waste (h &gt; 0) and every day where the later system cut-off made the order ready later than the manual process.
@@ -235,8 +235,8 @@ export const AveragesScreen: React.FC<AveragesScreenProps> = ({
         {summary.downgrades.length === 0 ? (
           <p className="text-sm panel-muted">No downgrades in the current filter.</p>
         ) : (
-          <div className="overflow-x-auto max-h-80 overflow-y-auto">
-            <table className="w-full panel-table text-sm">
+          <div className="table-scroll-card max-h-96">
+            <table className="w-full panel-table panel-table-sticky text-sm">
               <caption className="text-left pb-2 text-xs panel-muted">
                 Downgrade events in selected range ({filters.dateFrom} to {filters.dateTo})
               </caption>

@@ -121,9 +121,9 @@ export const CanCannotImproveScreen: React.FC<CanCannotImproveScreenProps> = ({
   ];
 
   return (
-    <div className="space-y-5">
-      <div className="panel-card p-5">
-        <h2 className="text-xl font-bold mb-1">What the system can and cannot improve</h2>
+    <div className="space-y-6">
+      <div className="panel-card p-6">
+        <h2 className="text-xl font-bold mb-2">What the system can and cannot improve</h2>
         <p className="text-sm panel-muted">
           Linked live to the current filter: <strong>{filters.scope}</strong> · {filters.dateFrom} to {filters.dateTo} ·{' '}
           {filters.meal} · Data source: <strong>{summary.dataLabel}</strong> (n = {summary.nDays} days).

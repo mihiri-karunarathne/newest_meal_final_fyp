@@ -156,8 +156,8 @@ export const TestResultsScreen: React.FC<TestResultsScreenProps> = ({
   };
 
   return (
-    <div className="space-y-4">
-      <div className="panel-card p-5 space-y-4">
+    <div className="space-y-6">
+      <div className="panel-card p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-xl font-bold">Test results</h2>
@@ -257,37 +257,37 @@ export const TestResultsScreen: React.FC<TestResultsScreenProps> = ({
 
         {/* One-row filter bar */}
         {selectedCycle !== 'E2E_MEDIA' && selectedCycle !== 'BY_TYPE' && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-            <select aria-label="Filter by level" value={levelFilter} onChange={(e) => setLevelFilter(e.target.value)} className="panel-input text-sm">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+            <select aria-label="Filter by level" value={levelFilter} onChange={(e) => setLevelFilter(e.target.value)} className="panel-input w-full text-sm">
               {levels.map((l) => (
                 <option key={l} value={l}>{l === 'All' ? 'All levels' : l}</option>
               ))}
             </select>
-            <select aria-label="Filter by story" value={storyFilter} onChange={(e) => setStoryFilter(e.target.value)} className="panel-input text-sm">
+            <select aria-label="Filter by story" value={storyFilter} onChange={(e) => setStoryFilter(e.target.value)} className="panel-input w-full text-sm">
               {stories.map((s) => (
                 <option key={s} value={s}>{s === 'All' ? 'All modules / stories' : s}</option>
               ))}
             </select>
-            <select aria-label="Filter by status" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="panel-input text-sm">
+            <select aria-label="Filter by status" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="panel-input w-full text-sm">
               <option value="All">All statuses</option>
               <option value="Passed">Passed</option>
               <option value="Failed">Failed</option>
               <option value="Blocked">Blocked</option>
               <option value="Not run">Not run</option>
             </select>
-            <select aria-label="Filter by executor" value={executorFilter} onChange={(e) => setExecutorFilter(e.target.value)} className="panel-input text-sm">
+            <select aria-label="Filter by executor" value={executorFilter} onChange={(e) => setExecutorFilter(e.target.value)} className="panel-input w-full text-sm">
               <option value="All">All executors</option>
               <option value="Agent">Agent</option>
               <option value="Owner">Owner</option>
             </select>
             <div className="relative">
-              <Search size={16} className="absolute left-3 top-3.5 panel-muted" />
+              <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 panel-muted pointer-events-none" />
               <input
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search ID or text…"
-                className="panel-input w-full pl-9 text-sm"
+                className="panel-input w-full pl-10 pr-3 text-sm"
               />
             </div>
           </div>
@@ -295,8 +295,8 @@ export const TestResultsScreen: React.FC<TestResultsScreenProps> = ({
       </div>
 
       {selectedCycle === 'BY_TYPE' ? (
-        <div className="space-y-5">
-          <div className="panel-card p-5 space-y-4">
+        <div className="space-y-6">
+          <div className="panel-card p-6 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h3 className="text-lg font-bold">Tests by type — Cycle {byTypeCycle}</h3>
@@ -385,7 +385,7 @@ export const TestResultsScreen: React.FC<TestResultsScreenProps> = ({
               ...testData.cycles.map((c) => (Number(r[`${c.id}_n`]) > 0 ? `${r[c.id]}% (n=${r[`${c.id}_n`]})` : 'Not run')),
             ])}
           >
-            <div className="h-72">
+            <div className="h-[320px] w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={byTypeChartData}>
                   <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
@@ -409,7 +409,7 @@ export const TestResultsScreen: React.FC<TestResultsScreenProps> = ({
             <code>results-panel/public/e2e-evidence/</code>.
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div className="grid grid-cols-1 min-[1100px]:grid-cols-2 gap-6">
             {mediaResults.map(({ tc, res }) => (
               <article key={`${tc.id}-${res.cycle}`} className="panel-card p-4 space-y-3">
                 <div className="flex flex-wrap items-start justify-between gap-2">
@@ -485,22 +485,22 @@ export const TestResultsScreen: React.FC<TestResultsScreenProps> = ({
           </div>
         </div>
       ) : selectedCycle === 'COMPARE' ? (
-        <div className="panel-card overflow-x-auto">
-          <table className="w-full panel-table text-sm">
-            <caption className="text-left p-3 text-sm panel-muted">
+        <div className="panel-card table-scroll-card">
+          <table className="w-full panel-table panel-table-sticky text-sm">
+            <caption className="text-left p-4 text-sm panel-muted">
               Cycle-by-cycle status comparison ({comparisonRows.length} cases;{' '}
               {comparisonRows.filter((r) => r.transition === 'Fixed').length} Failed → Passed,{' '}
               {comparisonRows.filter((r) => r.transition === 'Still open').length} Failed → Failed).
             </caption>
             <thead>
               <tr>
-                <th>Test Case ID</th>
-                <th>Story</th>
-                <th>Test Case</th>
+                <th className="sticky-col whitespace-nowrap">Test Case ID</th>
+                <th className="whitespace-nowrap">Story</th>
+                <th className="min-w-[240px]">Test Case</th>
                 {testData.cycles.map((c) => (
-                  <th key={c.id}>{c.id} ({c.commit})</th>
+                  <th key={c.id} className="whitespace-nowrap">{c.id} ({c.commit})</th>
                 ))}
-                <th>Change</th>
+                <th className="whitespace-nowrap">Change</th>
               </tr>
             </thead>
             <tbody>
@@ -517,11 +517,11 @@ export const TestResultsScreen: React.FC<TestResultsScreenProps> = ({
                     className={`cursor-pointer hover:bg-[var(--surface-alt)] ${rowBg}`}
                     onClick={() => setDetailItem({ tc, res: perCycle[latestCycleId] })}
                   >
-                    <td className="font-bold whitespace-nowrap">{tc.id}</td>
-                    <td>{tc.story}</td>
-                    <td>{tc.testCase}</td>
+                    <td className="sticky-col font-bold whitespace-nowrap">{tc.id}</td>
+                    <td className="whitespace-nowrap">{tc.story}</td>
+                    <td className="min-w-[240px] whitespace-normal">{tc.testCase}</td>
                     {testData.cycles.map((c) => (
-                      <td key={c.id}>
+                      <td key={c.id} className="whitespace-nowrap">
                         {perCycle[c.id] ? <TestStatusBadge status={perCycle[c.id].status} /> : <span className="panel-muted">—</span>}
                       </td>
                     ))}
@@ -538,26 +538,26 @@ export const TestResultsScreen: React.FC<TestResultsScreenProps> = ({
           </table>
         </div>
       ) : (
-        <div className="panel-card overflow-x-auto">
-          <table className="w-full panel-table text-sm">
-            <caption className="text-left p-3 text-sm panel-muted">
+        <div className="panel-card table-scroll-card">
+          <table className="w-full panel-table panel-table-sticky text-sm">
+            <caption className="text-left p-4 text-sm panel-muted">
               Showing {filteredSingle.length} test results for cycle {selectedCycle}. Click any row to inspect steps, screenshots, and video recordings.
             </caption>
             <thead>
               <tr>
-                <th>ID</th>
-                <th>Story</th>
-                <th>Scenario</th>
-                <th>Test Case</th>
-                <th>Type</th>
-                <th>Expected</th>
-                <th>Actual</th>
-                <th>Status</th>
-                <th>Cycle</th>
-                <th>Commit</th>
-                <th>Run at</th>
-                <th>Defect</th>
-                <th>Evidence</th>
+                <th className="sticky-col whitespace-nowrap">ID</th>
+                <th className="whitespace-nowrap">Story</th>
+                <th className="min-w-[180px]">Scenario</th>
+                <th className="min-w-[220px]">Test Case</th>
+                <th className="whitespace-nowrap">Type</th>
+                <th className="min-w-[220px]">Expected</th>
+                <th className="min-w-[240px]">Actual</th>
+                <th className="whitespace-nowrap">Status</th>
+                <th className="whitespace-nowrap">Cycle</th>
+                <th className="whitespace-nowrap">Commit</th>
+                <th className="whitespace-nowrap">Run at</th>
+                <th className="whitespace-nowrap">Defect</th>
+                <th className="min-w-[180px]">Evidence</th>
               </tr>
             </thead>
             <tbody>
@@ -567,7 +567,7 @@ export const TestResultsScreen: React.FC<TestResultsScreenProps> = ({
                   className="cursor-pointer hover:bg-[var(--surface-alt)]"
                   onClick={() => setDetailItem({ tc, res })}
                 >
-                  <td className="font-bold whitespace-nowrap">
+                  <td className="sticky-col font-bold whitespace-nowrap">
                     <div>{tc.id}</div>
                     {(res.screenshotUrl || res.videoUrl) && (
                       <span className="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded bg-ward-light text-ward text-[11px] font-bold">
@@ -576,16 +576,16 @@ export const TestResultsScreen: React.FC<TestResultsScreenProps> = ({
                     )}
                   </td>
                   <td className="whitespace-nowrap">{tc.story}</td>
-                  <td>{tc.scenario}</td>
-                  <td>{tc.testCase}</td>
+                  <td className="min-w-[180px] whitespace-normal">{tc.scenario}</td>
+                  <td className="min-w-[220px] whitespace-normal">{tc.testCase}</td>
                   <td className="whitespace-nowrap">{tc.type}</td>
-                  <td className="max-w-xs">{tc.expected}</td>
-                  <td className="max-w-xs">{res.actual}</td>
-                  <td><TestStatusBadge status={res.status} /></td>
-                  <td>{res.cycle}</td>
-                  <td><code>{res.commit}</code></td>
+                  <td className="min-w-[220px] whitespace-normal">{tc.expected}</td>
+                  <td className="min-w-[240px] whitespace-normal">{res.actual}</td>
+                  <td className="whitespace-nowrap"><TestStatusBadge status={res.status} /></td>
+                  <td className="whitespace-nowrap">{res.cycle}</td>
+                  <td className="whitespace-nowrap"><code>{res.commit}</code></td>
                   <td className="whitespace-nowrap">{res.runAt.slice(0, 16).replace('T', ' ')}</td>
-                  <td>
+                  <td className="whitespace-nowrap">
                     {res.defectId ? (
                       <button
                         type="button"
@@ -601,7 +601,7 @@ export const TestResultsScreen: React.FC<TestResultsScreenProps> = ({
                       '—'
                     )}
                   </td>
-                  <td className="text-xs font-mono">{res.evidence}</td>
+                  <td className="text-xs font-mono min-w-[180px] whitespace-normal">{res.evidence}</td>
                 </tr>
               ))}
             </tbody>
@@ -619,7 +619,7 @@ export const TestResultsScreen: React.FC<TestResultsScreenProps> = ({
           onClick={() => setDetailItem(null)}
         >
           <div
-            className="w-full max-w-2xl bg-[var(--surface)] h-full overflow-y-auto p-6 space-y-4 border-l border-surface-border"
+            className="w-full md:w-[45vw] md:min-w-[520px] bg-[var(--surface)] h-full overflow-y-auto p-6 space-y-6 border-l border-surface-border shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-3">

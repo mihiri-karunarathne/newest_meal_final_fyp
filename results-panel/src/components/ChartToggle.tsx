@@ -21,13 +21,13 @@ export const ChartToggle: React.FC<ChartToggleProps> = ({
   const [asTable, setAsTable] = useState(false);
 
   return (
-    <section className="panel-card p-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+    <section className="panel-card p-6 w-full min-w-0">
+      <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
         <h3 className="text-lg font-bold">{title}</h3>
         <button
           type="button"
           onClick={() => setAsTable((v) => !v)}
-          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-surface-border font-bold text-sm hover:border-ward"
+          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-surface-border font-bold text-sm hover:border-ward shrink-0"
           aria-pressed={asTable}
         >
           {asTable ? <BarChart3 size={18} /> : <TableIcon size={18} />}
@@ -36,7 +36,7 @@ export const ChartToggle: React.FC<ChartToggleProps> = ({
       </div>
 
       {asTable ? (
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto w-full">
           <table className="w-full panel-table text-sm">
             <caption className="text-left text-sm panel-muted pb-2">{tableCaption}</caption>
             <thead>
@@ -60,10 +60,10 @@ export const ChartToggle: React.FC<ChartToggleProps> = ({
           </table>
         </div>
       ) : (
-        <div className="w-full">{children}</div>
+        <div className="w-full min-w-0">{children}</div>
       )}
 
-      <p className="mt-3 text-sm panel-muted border-t border-surface-border pt-2">{caption}</p>
+      <p className="mt-4 text-sm panel-muted border-t border-surface-border pt-3">{caption}</p>
     </section>
   );
 };

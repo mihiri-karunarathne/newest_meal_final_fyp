@@ -331,8 +331,8 @@ export const OutcomeMeasuresScreen: React.FC<OutcomeMeasuresScreenProps> = ({
   ];
 
   return (
-    <div className="space-y-5">
-      <div className="panel-card p-5 border-l-4 border-l-ward space-y-1.5">
+    <div className="space-y-6">
+      <div className="panel-card p-6 border-l-4 border-l-ward space-y-2">
         <h2 className="text-xl font-bold">Outcome measures</h2>
         <p className="text-sm">
           <strong>Note on diet recommendations:</strong> DietDesk does not recommend diets — the Medical Officer prescribes (Circular para 7.5). Equivalent measurable accuracy is reported for (a) ingredient calculation, (b) diet codes, (c) frozen snapshot counts, and (d) Schedule 1 substitute suggestions.
@@ -343,29 +343,29 @@ export const OutcomeMeasuresScreen: React.FC<OutcomeMeasuresScreenProps> = ({
         </p>
       </div>
 
-      <section className="panel-card overflow-x-auto">
-        <table className="w-full panel-table text-sm">
-          <caption className="text-left p-3 text-sm panel-muted">
+      <section className="panel-card table-scroll-card">
+        <table className="w-full panel-table panel-table-sticky text-sm">
+          <caption className="text-left p-4 text-sm panel-muted">
             Outcome measures beyond pass rate ({rows.length} measures across Accuracy, Time, Error rate, Quality, and Usability). Click any test-ID link to inspect the underlying test runs.
           </caption>
           <thead>
             <tr>
-              <th>Group</th>
-              <th>Measure</th>
-              <th>Result</th>
-              <th>Definition</th>
-              <th>Source / Evidence</th>
-              <th>Label</th>
+              <th className="sticky-col whitespace-nowrap">Group</th>
+              <th className="min-w-[180px]">Measure</th>
+              <th className="min-w-[200px]">Result</th>
+              <th className="min-w-[240px]">Definition</th>
+              <th className="min-w-[200px]">Source / Evidence</th>
+              <th className="whitespace-nowrap">Label</th>
             </tr>
           </thead>
           <tbody>
             {rows.map((r, idx) => (
               <tr key={idx}>
-                <td className="font-bold whitespace-nowrap">{r.group}</td>
-                <td className="font-bold">{r.measure}</td>
-                <td className="font-bold text-ward whitespace-nowrap">{r.value}</td>
-                <td className="text-xs">{r.definition}</td>
-                <td className="text-xs">
+                <td className="sticky-col font-bold whitespace-nowrap">{r.group}</td>
+                <td className="font-bold min-w-[180px] whitespace-normal">{r.measure}</td>
+                <td className="font-bold text-ward min-w-[200px] whitespace-normal">{r.value}</td>
+                <td className="text-xs min-w-[240px] whitespace-normal">{r.definition}</td>
+                <td className="text-xs min-w-[200px] whitespace-normal">
                   <div>{r.source}</div>
                   {r.testIds && r.testIds.length > 0 && (
                     <button
@@ -396,7 +396,7 @@ export const OutcomeMeasuresScreen: React.FC<OutcomeMeasuresScreenProps> = ({
           `${r['With system'] - r.Manual >= 0 ? '+' : ''}${(r['With system'] - r.Manual).toFixed(1)}`,
         ])}
       >
-        <div className="h-72">
+        <div className="h-[320px] w-full">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={errorChartData}>
               <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />

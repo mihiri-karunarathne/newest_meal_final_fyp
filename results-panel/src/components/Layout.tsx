@@ -43,20 +43,20 @@ export const Layout: React.FC<LayoutProps> = ({
   children,
 }) => {
   return (
-    <div className="min-h-screen flex flex-col">
-      <header className="sticky top-0 z-20 border-b border-surface-border bg-[var(--surface)]">
-        <div className="max-w-[1440px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-lg bg-ward text-white font-bold flex items-center justify-center">
+    <div className="min-h-screen flex flex-col overflow-x-clip">
+      <header className="sticky top-0 z-30 w-full border-b border-surface-border bg-[var(--surface)]">
+        <div className="w-full px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-9 h-9 rounded-lg bg-ward text-white font-bold flex items-center justify-center shrink-0">
               DD
             </div>
-            <div>
+            <div className="min-w-0">
               <h1 className="text-lg font-bold leading-tight">DietDesk — Testing and outcomes</h1>
               <p className="text-xs panel-muted">Standalone evaluation &amp; QA panel (no DietDesk login or patient names)</p>
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 shrink-0">
             <SourceChip label={dataLabel} />
             <button
               type="button"
@@ -71,9 +71,12 @@ export const Layout: React.FC<LayoutProps> = ({
         </div>
       </header>
 
-      <div className="flex-1 max-w-[1440px] w-full mx-auto px-4 py-5 flex flex-col lg:flex-row gap-5">
-        <nav aria-label="Primary sections" className="lg:w-64 shrink-0">
-          <ul className="flex lg:flex-col gap-1.5 overflow-x-auto pb-2 lg:pb-0">
+      <div className="flex-1 w-full flex flex-col lg:flex-row min-w-0">
+        <nav
+          aria-label="Primary sections"
+          className="w-full lg:w-[240px] shrink-0 border-b lg:border-b-0 lg:border-r border-surface-border bg-[var(--surface)]/60 lg:sticky lg:top-[69px] lg:self-start lg:min-h-[calc(100vh-69px)] px-4 py-3 lg:px-4 lg:py-6"
+        >
+          <ul className="flex lg:flex-col gap-2 overflow-x-auto pb-1 lg:pb-0">
             {NAV_ITEMS.map((item) => {
               const active = activeNav === item.key;
               return (
@@ -88,7 +91,7 @@ export const Layout: React.FC<LayoutProps> = ({
                         : 'hover:bg-[var(--surface-alt)] text-[var(--ink)]'
                     }`}
                   >
-                    {item.icon}
+                    <span className="shrink-0">{item.icon}</span>
                     <span>{item.label}</span>
                   </button>
                 </li>
@@ -97,7 +100,9 @@ export const Layout: React.FC<LayoutProps> = ({
           </ul>
         </nav>
 
-        <main className="flex-1 min-w-0 space-y-5">{children}</main>
+        <main className="flex-1 min-w-0 px-4 sm:px-6 lg:px-8 py-6">
+          <div className="w-full max-w-[1680px] space-y-6">{children}</div>
+        </main>
       </div>
     </div>
   );

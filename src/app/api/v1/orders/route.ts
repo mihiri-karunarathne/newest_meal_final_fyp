@@ -15,12 +15,20 @@ export async function GET(req: NextRequest) {
     assertCan(user, 'order:view');
 
     const { searchParams } = new URL(req.url);
-    const statusParam = searchParams.get('status') as OrderStatus | null;
+    const statusRaw = searchParams.get('status');
+    const statusList = statusRaw
+      ? (statusRaw.split(',').map((s) => s.trim()).filter(Boolean) as OrderStatus[])
+      : [];
     const dateParam = searchParams.get('date') || undefined;
+    const includeAvailability = searchParams.get('includeAvailability') !== 'false';
 
     const orders = await prisma.order.findMany({
       where: {
-        ...(statusParam ? { status: statusParam } : {}),
+        ...(statusList.length === 1
+          ? { status: statusList[0] }
+          : statusList.length > 1
+            ? { status: { in: statusList } }
+            : {}),
         ...(dateParam ? { dietDate: dateParam } : {}),
       },
       include: {
@@ -45,9 +53,11 @@ export async function GET(req: NextRequest) {
       return b.createdAt.getTime() - a.createdAt.getTime();
     });
 
-    const lineFoodIds = [...new Set(sorted.flatMap((o) => o.lines.map((l) => l.foodItemId)))];
+    const lineFoodIds = includeAvailability
+      ? [...new Set(sorted.flatMap((o) => o.lines.map((l) => l.foodItemId)))]
+      : [];
     const availMap =
-      lineFoodIds.length > 0
+      includeAvailability && lineFoodIds.length > 0
         ? await getFoodItemAvailabilities({
             month: (dateParam || todayColomboDate()).slice(0, 7),
             foodItemIds: lineFoodIds,
@@ -60,6 +70,8 @@ export async function GET(req: NextRequest) {
         status: v.availability.status,
         blocked: v.availability.blocked,
         blockReason: v.availability.blockReason,
+        noAgreementBlocked: v.noAgreementBlocked,
+        activeAgreement: v.activeAgreement,
         monthlyRemainingRs: v.availability.monthlyRemainingRs,
         yearlyRemainingRs: v.availability.yearlyRemainingRs,
         monthlyBudgetRs: v.monthlyBudgetRs,

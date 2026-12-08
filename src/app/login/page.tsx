@@ -10,7 +10,7 @@ const DEMO_ACCOUNTS = [
   { username: 'no.kumari', label: 'Nursing Officer', name: 'N.O. S. Kumari' },
   { username: 'dr.wijesinghe', label: 'Approving Officer', name: 'Dr. R. Wijesinghe' },
   { username: 'kitchen.herath', label: 'Kitchen / Receiving', name: 'M. Herath' },
-  { username: 'admin', label: 'Administrator', name: 'IT Admin' },
+  { username: 'admin', label: 'Hospital Administrator', name: 'Hospital Administrator' },
 ];
 
 export default function LoginPage() {

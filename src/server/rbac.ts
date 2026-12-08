@@ -36,7 +36,14 @@ export type Action =
   | 'admin:manage'
   | 'scale:view'
   | 'scale:verify'
-  | 'audit:view';
+  | 'audit:view'
+  | 'vendor:view'
+  | 'vendor:manage'
+  | 'vendor-bill:view'
+  | 'vendor-bill:manage'
+  | 'vendor-review:write'
+  | 'vendor-review:view-all'
+  | 'vendor-review:resolve';
 
 const ACTION_ROLES: Record<Action, Role[]> = {
   'patient:view': [Role.MO, Role.NO, Role.CLERK, Role.APPROVER, Role.MGMT],
@@ -73,6 +80,13 @@ const ACTION_ROLES: Record<Action, Role[]> = {
   'scale:view': [Role.MO, Role.NO, Role.CLERK, Role.APPROVER, Role.RECEIVING, Role.OVERSEER, Role.ADMIN, Role.MGMT],
   'scale:verify': [Role.ADMIN, Role.MGMT, Role.APPROVER],
   'audit:view': [Role.APPROVER, Role.ADMIN, Role.MGMT],
+  'vendor:view': [Role.ADMIN, Role.MGMT, Role.APPROVER],
+  'vendor:manage': [Role.ADMIN],
+  'vendor-bill:view': [Role.ADMIN, Role.MGMT, Role.APPROVER],
+  'vendor-bill:manage': [Role.ADMIN],
+  'vendor-review:write': [Role.CLERK, Role.RECEIVING, Role.APPROVER],
+  'vendor-review:view-all': [Role.ADMIN, Role.MGMT],
+  'vendor-review:resolve': [Role.ADMIN],
 };
 
 export function hasAnyRole(user: SessionUser, roles: Role[]): boolean {

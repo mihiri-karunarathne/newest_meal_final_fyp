@@ -17,21 +17,19 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
     const user = await requireSessionUser();
     assertCan(user, 'diet:view', { wardId: id });
 
-    const ward = await prisma.ward.findUnique({ where: { id } });
-    if (!ward) throw new AppError('NOT_FOUND', 'Ward not found.', 404);
-
     const today = todayColomboDate();
-    const variant = await getDayVariant(today);
     const now = new Date();
 
-    const [patients, dietTypes, extraFoodItems, latestReminder] = await Promise.all([
+    const [ward, variant, patients, dietTypes, extraFoodItems, latestReminder] = await Promise.all([
+      prisma.ward.findUnique({ where: { id } }),
+      getDayVariant(today),
       prisma.patient.findMany({
         where: { wardId: id, dischargedAt: null },
         include: {
-          bed: true,
-          dietEntries: { where: { validTo: null }, include: { dietType: true }, take: 1 },
-          dietExtras: { where: { validTo: null }, include: { foodItem: true } },
-          dietFlags: { where: { resolvedAt: null }, take: 1 },
+          bed: { select: { label: true } },
+          dietEntries: { where: { validTo: null }, include: { dietType: { select: { name: true } } }, take: 1 },
+          dietExtras: { where: { validTo: null }, include: { foodItem: { select: { name: true } } } },
+          dietFlags: { where: { resolvedAt: null }, orderBy: { raisedAt: 'desc' }, take: 1 },
         },
       }),
       prisma.dietType.findMany({ where: { audience: 'PATIENT' }, orderBy: { code: 'asc' } }),
@@ -45,6 +43,8 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
       }),
       prisma.dietReminder.findFirst({ where: { wardId: id, dietDate: today }, orderBy: { sentAt: 'desc' } }),
     ]);
+
+    if (!ward) throw new AppError('NOT_FOUND', 'Ward not found.', 404);
 
     const sorted = patients.sort((a, b) => (parseInt(a.bed.label, 10) || 0) - (parseInt(b.bed.label, 10) || 0));
 

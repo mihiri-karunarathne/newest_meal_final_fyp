@@ -52,6 +52,24 @@ export async function getSettingString(key: string, fallback: string): Promise<s
   return typeof row.value === 'string' ? row.value : String(row.value);
 }
 
+export async function getSettingsMap<T extends Record<string, string>>(defaults: T): Promise<T> {
+  const keys = Object.keys(defaults);
+  const rows = await prisma.setting.findMany({
+    where: { key: { in: keys } },
+    orderBy: [{ key: 'asc' }, { version: 'desc' }],
+    distinct: ['key'],
+    select: { key: true, value: true },
+  });
+  const result = { ...defaults };
+  for (const row of rows) {
+    if (row.key in result) {
+      (result as Record<string, string>)[row.key] =
+        typeof row.value === 'string' ? row.value : String(row.value);
+    }
+  }
+  return result;
+}
+
 export async function getDayVariant(dietDate: string): Promise<DietVariant> {
   const weekday = getColomboWeekday(dietDate);
   const prog = await prisma.weeklyProgramme.findFirst({
@@ -59,6 +77,30 @@ export async function getDayVariant(dietDate: string): Promise<DietVariant> {
     orderBy: { effectiveFrom: 'desc' },
   });
   return prog?.variant ?? DietVariant.V;
+}
+
+export async function getActiveSpecialSituationBanner(at: Date = new Date()) {
+  return prisma.specialSituation.findFirst({
+    where: {
+      endedAt: null,
+      startsAt: { lte: at },
+      endsAt: { gte: at },
+    },
+    select: {
+      id: true,
+      reason: true,
+      reasonText: true,
+      startsAt: true,
+      endsAt: true,
+      mealSlots: true,
+      arrangement: {
+        select: {
+          vendorSupplier: { select: { name: true } },
+        },
+      },
+    },
+    orderBy: { createdAt: 'desc' },
+  });
 }
 
 export async function getActiveSpecialSituation(at: Date = new Date()) {

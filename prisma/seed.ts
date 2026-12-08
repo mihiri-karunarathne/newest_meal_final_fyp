@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { parse } from 'csv-parse/sync';
-import { PrismaClient, Role, Audience, DietVariant, MealSlot, PortionType, Sex, OrderChannel, PacketPortion, VerifyStatus, DonationStatus } from '@prisma/client';
+import { PrismaClient, Role, Audience, DietVariant, MealSlot, PortionType, Sex, OrderChannel, PacketPortion, VerifyStatus, DonationStatus, AgreementType, VendorReviewType, VendorComplaintStatus, ComplaintReason } from '@prisma/client';
 import { hash } from '@node-rs/argon2';
 import { encryptSecret } from '../src/server/crypto';
 
@@ -438,7 +438,7 @@ async function seedDemoHospital(bySerial: Map<string, { id: string; serial: stri
     roles: Role[];
     wardCodes: string[];
   }> = [
-    { username: 'admin', fullName: 'IT Admin', designation: 'System Administrator', email: 'hospitalmeal2@gmail.com', roles: [Role.ADMIN], wardCodes: [] },
+    { username: 'admin', fullName: 'Hospital Administrator', designation: 'Hospital Administrator', email: 'hospitalmeal2@gmail.com', roles: [Role.ADMIN], wardCodes: [] },
     { username: 'dr.fernando', fullName: 'Dr. A. Fernando', designation: 'Medical Officer', email: 'mihizjp@gmail.com', roles: [Role.MO], wardCodes: ['W1', 'W2', 'W3', 'W4'] },
     { username: 'no.kumari', fullName: 'N.O. S. Kumari', designation: 'Nursing Officer in Charge', email: 'liliw3492@gmail.com', roles: [Role.NO], wardCodes: ['W1', 'W2', 'W3', 'W4'] },
     { username: 'clerk.silva', fullName: 'K. Silva', designation: 'Diet Clerk', email: 'hospitalmeal2@gmail.com', roles: [Role.CLERK], wardCodes: [] },
@@ -485,6 +485,7 @@ async function seedDemoHospital(bySerial: Map<string, { id: string; serial: stri
   const moUser = usersByUsername.get('dr.fernando')!;
   const clerkUser = usersByUsername.get('clerk.silva')!;
   const kitchenUser = usersByUsername.get('kitchen.herath')!;
+  const approverUser = usersByUsername.get('dr.wijesinghe')!;
   const adminUser = usersByUsername.get('admin')!;
 
   // Suppliers
@@ -953,6 +954,206 @@ async function seedDemoHospital(bySerial: Map<string, { id: string; serial: stri
         },
       ],
     });
+  }
+
+  // Supplier Agreements, Bills & Vendor Reviews (v3 §8 — additive only)
+  const agreementCount = await prisma.supplierAgreement.count();
+  if (agreementCount === 0) {
+    const standbyArr = await prisma.standbyArrangement.findFirst({ where: { active: true } });
+
+    const agDefs: Array<{
+      supCode: string;
+      type: AgreementType;
+      reference: string;
+      startDate: string;
+      endDate: string;
+      agreedAmount: number | null;
+      notes: string;
+      groups: string[];
+      standbyArrangementId?: string | null;
+    }> = [
+      {
+        supCode: 'SUNRISE',
+        type: AgreementType.TENDER,
+        reference: 'TND/2026/01-02',
+        startDate: '2026-01-01',
+        endDate: '2026-12-31',
+        agreedAmount: 6500000,
+        notes: 'Annual procurement committee tender for Schedule 1 Groups 01 (Vegetables) and 02 (Fruits).',
+        groups: ['01', '02'],
+      },
+      {
+        supCode: 'LANKADRY',
+        type: AgreementType.TENDER,
+        reference: 'TND/2026/03-05',
+        startDate: '2026-01-01',
+        endDate: '2026-12-31',
+        agreedAmount: 9200000,
+        notes: 'Annual procurement committee tender for Schedule 1 Groups 03 (Meat/Eggs), 04 (Dry Foods), and 05 (Bread).',
+        groups: ['03', '04', '05'],
+      },
+      {
+        supCode: 'CITYFOOD',
+        type: AgreementType.TENDER,
+        reference: 'TND/2026/06',
+        startDate: '2026-01-01',
+        endDate: '2026-12-31',
+        agreedAmount: 4800000,
+        notes: 'Annual procurement committee tender for Schedule 1 Group 06 (Milk & Dairy).',
+        groups: ['06'],
+      },
+      {
+        supCode: 'CFC',
+        type: AgreementType.GOVERNMENT,
+        reference: 'CAB/2009/05/14-CFC-2026',
+        startDate: '2026-01-01',
+        endDate: '2026-12-31',
+        agreedAmount: null,
+        notes: 'Government supplier (no tender) under Cabinet decision 14.05.2009 — MOH Circular 01-21/2015 Para 3.',
+        groups: ['07'],
+      },
+      {
+        supCode: 'WIJAYA',
+        type: AgreementType.TENDER,
+        reference: 'TND/2026/08',
+        startDate: '2026-01-01',
+        endDate: '2026-12-31',
+        agreedAmount: 950000,
+        notes: 'Fuel (firewood) supply agreement for main kitchen.',
+        groups: ['08'],
+      },
+      {
+        supCode: 'LANKACAT',
+        type: AgreementType.STANDBY,
+        reference: standbyArr?.contractRef ?? 'PROC/CAT/2026/07',
+        startDate: '2026-01-01',
+        endDate: '2027-03-31',
+        agreedAmount: 1800000,
+        notes: 'Standby ready-made meal vendor for special situations — MOH Circular Para 3(iv).',
+        groups: [],
+        standbyArrangementId: standbyArr?.id ?? null,
+      },
+      // Historical 2025 past agreement for read-only history & "Fill from last agreement"
+      {
+        supCode: 'LANKADRY',
+        type: AgreementType.TENDER,
+        reference: 'TND/2025/03-05',
+        startDate: '2025-01-01',
+        endDate: '2025-12-31',
+        agreedAmount: 8400000,
+        notes: 'Previous 2025 tender agreement (archived read-only history).',
+        groups: ['03', '04', '05'],
+      },
+    ];
+
+    const createdAgreements = new Map<string, { id: string; supplierId: string }>();
+    for (const def of agDefs) {
+      const sup = suppliers.get(def.supCode);
+      if (!sup) continue;
+      const ag = await prisma.supplierAgreement.create({
+        data: {
+          supplierId: sup.id,
+          type: def.type,
+          standbyArrangementId: def.standbyArrangementId ?? null,
+          reference: def.reference,
+          startDate: def.startDate,
+          endDate: def.endDate,
+          agreedAmount: def.agreedAmount,
+          notes: def.notes,
+          addedById: adminUser.id,
+          scopes: {
+            create: def.groups.map((g) => ({ groupNo: g, excluded: false })),
+          },
+        },
+      });
+      createdAgreements.set(def.reference, { id: ag.id, supplierId: sup.id });
+    }
+
+    // 3 sample monthly bills (1 with shortage deduction, 1 unpaid > 7 days to illustrate Payment due)
+    const lankaDryAg = createdAgreements.get('TND/2026/03-05');
+    const sunriseAg = createdAgreements.get('TND/2026/01-02');
+    if (lankaDryAg) {
+      await prisma.supplierBill.create({
+        data: {
+          agreementId: lankaDryAg.id,
+          billMonth: '2026-09',
+          billAmount: 640000,
+          shortageDeduction: 0,
+          amountPaid: 640000,
+          paidDate: '2026-10-08',
+          voucherNo: 'PV/2026/0912',
+          enteredById: adminUser.id,
+          enteredAt: new Date('2026-10-03T04:30:00Z'),
+        },
+      });
+      await prisma.supplierBill.create({
+        data: {
+          agreementId: lankaDryAg.id,
+          billMonth: '2026-10',
+          billAmount: 685000,
+          shortageDeduction: 12000,
+          deductionOverrideReason: 'Health 945 short delivery deduction (3 deliveries)',
+          amountPaid: 673000,
+          paidDate: '2026-11-09',
+          voucherNo: 'PV/2026/1044',
+          enteredById: adminUser.id,
+          enteredAt: new Date('2026-11-04T05:00:00Z'),
+        },
+      });
+    }
+    if (sunriseAg) {
+      await prisma.supplierBill.create({
+        data: {
+          agreementId: sunriseAg.id,
+          billMonth: '2026-11',
+          billAmount: 495000,
+          shortageDeduction: 0,
+          enteredById: adminUser.id,
+          enteredAt: new Date('2026-11-28T05:00:00Z'), // > 7 days ago -> shows "Payment due"
+        },
+      });
+    }
+
+    // 3 sample reviews (2 positive reviews + 1 open complaint)
+    if (sunriseAg) {
+      await prisma.vendorReview.create({
+        data: {
+          supplierId: sunriseAg.supplierId,
+          agreementId: sunriseAg.id,
+          type: VendorReviewType.REVIEW,
+          rating: 5,
+          relatedDate: '2026-11-18',
+          comment: 'Fresh vegetables delivered on time every morning before 06:30.',
+          createdById: kitchenUser.id,
+        },
+      });
+    }
+    if (lankaDryAg) {
+      await prisma.vendorReview.create({
+        data: {
+          supplierId: lankaDryAg.supplierId,
+          agreementId: lankaDryAg.id,
+          type: VendorReviewType.REVIEW,
+          rating: 4,
+          relatedDate: '2026-11-22',
+          comment: 'Good dry rations quality; invoicing submitted cleanly before the 5th.',
+          createdById: approverUser.id,
+        },
+      });
+      await prisma.vendorReview.create({
+        data: {
+          supplierId: lankaDryAg.supplierId,
+          agreementId: lankaDryAg.id,
+          type: VendorReviewType.COMPLAINT,
+          rating: 2,
+          reason: ComplaintReason.SHORT_QUANTITY,
+          relatedDate: '2026-12-02',
+          comment: 'Red raw rice arrived 15 kg short of the ordered quantity on Window A delivery.',
+          status: VendorComplaintStatus.OPEN,
+          createdById: clerkUser.id,
+        },
+      });
+    }
   }
 }
 

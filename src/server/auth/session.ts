@@ -5,6 +5,7 @@ import { prisma } from '../db';
 import { generateSessionToken, sha256 } from '../crypto';
 import { writeAudit } from '../audit';
 import { AppError } from '@/lib/errors';
+import { formatDesignation } from '@/lib/role-labels';
 
 export const SESSION_COOKIE = 'dietdesk_session';
 const SESSION_HOURS = 8;
@@ -130,7 +131,10 @@ export async function loginWithCredentials(
       id: user.id,
       username: user.username,
       fullName: user.fullName,
-      designation: user.designation,
+      designation: formatDesignation(
+        user.designation,
+        user.roles.map((r) => r.role),
+      ),
       email: user.email,
       roles: user.roles.map((r) => r.role),
       wardIds: user.wards.map((w) => w.wardId),
@@ -139,6 +143,8 @@ export async function loginWithCredentials(
   };
 }
 
+const LAST_ACTIVE_THROTTLE_MS = 5 * 60 * 1000;
+
 export async function getSessionUser(): Promise<SessionUser | null> {
   const cookieStore = await cookies();
   const token = cookieStore.get(SESSION_COOKIE)?.value;
@@ -146,30 +152,49 @@ export async function getSessionUser(): Promise<SessionUser | null> {
 
   const session = await prisma.userSession.findUnique({
     where: { tokenHash: sha256(token) },
-    include: {
+    select: {
+      id: true,
+      expiresAt: true,
+      lastActiveAt: true,
       user: {
-        include: { roles: true, wards: true },
+        select: {
+          id: true,
+          username: true,
+          fullName: true,
+          designation: true,
+          email: true,
+          active: true,
+          mustChangePassword: true,
+          roles: { select: { role: true } },
+          wards: { select: { wardId: true } },
+        },
       },
     },
   });
 
-  if (!session || !session.user.active || session.expiresAt < new Date()) {
+  const now = new Date();
+  if (!session || !session.user.active || session.expiresAt < now) {
     if (session) {
       await prisma.userSession.delete({ where: { id: session.id } }).catch(() => undefined);
     }
     return null;
   }
 
-  // Update lastActiveAt asynchronously (non-blocking)
-  prisma.userSession
-    .update({ where: { id: session.id }, data: { lastActiveAt: new Date() } })
-    .catch(() => undefined);
+  // Throttle lastActiveAt writes (at most once per 5 minutes) to avoid an extra DB write on every request
+  if (now.getTime() - session.lastActiveAt.getTime() > LAST_ACTIVE_THROTTLE_MS) {
+    prisma.userSession
+      .update({ where: { id: session.id }, data: { lastActiveAt: now } })
+      .catch(() => undefined);
+  }
 
   return {
     id: session.user.id,
     username: session.user.username,
     fullName: session.user.fullName,
-    designation: session.user.designation,
+    designation: formatDesignation(
+      session.user.designation,
+      session.user.roles.map((r) => r.role),
+    ),
     email: session.user.email,
     roles: session.user.roles.map((r) => r.role),
     wardIds: session.user.wards.map((w) => w.wardId),

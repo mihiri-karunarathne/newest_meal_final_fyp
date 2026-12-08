@@ -64,7 +64,7 @@ export default function ApprovalsPage() {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetch('/api/v1/orders?status=SUBMITTED', { cache: 'no-store' });
+      const res = await fetch('/api/v1/orders?status=SUBMITTED&includeAvailability=false', { cache: 'no-store' });
       if (res.ok) {
         const d = await res.json();
         setOrders(d.orders || []);

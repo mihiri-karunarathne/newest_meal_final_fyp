@@ -2,8 +2,14 @@ import { formatInTimeZone, toZonedTime } from 'date-fns-tz';
 
 export const HOSPITAL_TZ = 'Asia/Colombo';
 
-export function todayColomboDate(now: Date = new Date()): string {
-  return formatInTimeZone(now, HOSPITAL_TZ, 'yyyy-MM-dd');
+export function todayColomboDate(now?: Date): string {
+  if (!now && process.env.NODE_ENV !== 'production') {
+    const tt = process.env.DIETDESK_TIME_TRAVEL_DATE?.trim();
+    if (tt && /^\d{4}-\d{2}-\d{2}$/.test(tt)) {
+      return tt;
+    }
+  }
+  return formatInTimeZone(now ?? new Date(), HOSPITAL_TZ, 'yyyy-MM-dd');
 }
 
 export function formatColomboDateDisplay(dateOrStr: Date | string): string {

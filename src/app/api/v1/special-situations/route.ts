@@ -92,7 +92,7 @@ export async function POST(req: NextRequest) {
     if (!arrangement) {
       throw new AppError(
         'NO_ACTIVE_ARRANGEMENT',
-        'No active standby ready-made meal arrangement is configured. Ask the Administrator to set one up in Standby meals.',
+        'No active standby ready-made meal arrangement is configured. Ask the Hospital Administrator to set one up in Standby meals.',
         422,
       );
     }

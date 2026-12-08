@@ -218,6 +218,39 @@ enum ScheduleFrequency {
   MONTHLY
 }
 
+enum AgreementType {
+  TENDER
+  GOVERNMENT
+  STANDBY
+}
+
+enum AgreementEndReason {
+  POOR_PERFORMANCE
+  MUTUAL_TERMINATION
+  NEW_TENDER_AWARDED
+  SUPPLIER_WITHDREW
+  OTHER
+}
+
+enum VendorReviewType {
+  REVIEW
+  COMPLAINT
+}
+
+enum VendorComplaintStatus {
+  OPEN
+  RESOLVED
+}
+
+enum ComplaintReason {
+  LATE_DELIVERY
+  SHORT_QUANTITY
+  POOR_QUALITY
+  WRONG_ITEM
+  HYGIENE
+  OTHER
+}
+
 // ============================================================
 // ORGANISATION & ACCESS
 // ============================================================
@@ -268,6 +301,11 @@ model User {
   unmappedDecisions  UnmappedPatient[]
   scaleVerifications ScaleVerification[]
   auditLogs          AuditLog[]
+  agreementsAdded    SupplierAgreement[] @relation("AgreementAddedBy")
+  agreementsUpdated  SupplierAgreement[] @relation("AgreementUpdatedBy")
+  supplierBills      SupplierBill[]      @relation("BillEnteredBy")
+  vendorReviews      VendorReview[]      @relation("ReviewCreatedBy")
+  reviewsResolved    VendorReview[]      @relation("ReviewResolvedBy")
 }
 
 model UserRole {
@@ -467,6 +505,7 @@ model FoodGroup {
 
   items              FoodItem[]
   supplierFoodGroups SupplierFoodGroup[]
+  agreementScopes    AgreementScope[]
 }
 
 model FoodItem {
@@ -494,6 +533,7 @@ model FoodItem {
   receiptSubs      ReceiptLine[]      @relation("ReceiptSubstitute")
   donationLines    DonationLine[]
   standbyExtras    StandbyExtraItem[]
+  agreementScopes  AgreementScope[]
 
   @@index([groupNo])
 }
@@ -708,6 +748,7 @@ model Supplier {
   name             String
   email            String?
   phone            String
+  address          String?
   orderChannel     OrderChannel @default(EMAIL)
   backupSupplierId String?
   active           Boolean      @default(true)
@@ -719,6 +760,8 @@ model Supplier {
   orderLines          OrderLine[]
   dispatches          OrderDispatch[]
   standbyArrangements StandbyArrangement[]
+  agreements          SupplierAgreement[]
+  vendorReviews       VendorReview[]
 }
 
 model SupplierFoodGroup {
@@ -806,8 +849,10 @@ model Order {
   readyMadeLines     ReadyMadeOrderLine[]
   readyMadeExtras    ReadyMadeExtraLine[]
   unmappedPatients   UnmappedPatient[]
+  vendorReviews      VendorReview[]
 
   @@index([dietDate, window])
+  @@index([dietDate, status])
   @@index([status])
 }
 
@@ -838,6 +883,8 @@ model OrderLine {
   receiptLines ReceiptLine[]
 
   @@index([orderId, supplierId])
+  @@index([foodItemId])
+  @@index([supplierId])
 }
 
 model OrderDispatch {
@@ -867,9 +914,10 @@ model Receipt {
   at               DateTime @default(now())
   note             String?
 
-  order      Order         @relation(fields: [orderId], references: [id])
-  receivedBy User          @relation(fields: [receivedByUserId], references: [id])
-  lines      ReceiptLine[]
+  order         Order          @relation(fields: [orderId], references: [id])
+  receivedBy    User           @relation(fields: [receivedByUserId], references: [id])
+  lines         ReceiptLine[]
+  vendorReviews VendorReview[]
 }
 
 model ReceiptLine {
@@ -1007,10 +1055,11 @@ model StandbyArrangement {
   createdAt           DateTime @default(now())
   updatedAt           DateTime @updatedAt
 
-  vendorSupplier Supplier           @relation(fields: [vendorSupplierId], references: [id])
+  vendorSupplier Supplier            @relation(fields: [vendorSupplierId], references: [id])
   packetTypes    PacketType[]
   extraItems     StandbyExtraItem[]
   situations     SpecialSituation[]
+  agreements     SupplierAgreement[]
 }
 
 model PacketType {
@@ -1244,4 +1293,106 @@ model WorkerHeartbeat {
   id        String   @id // e.g. "main-worker"
   lastSeen  DateTime @default(now())
   meta      Json?
+}
+
+// ============================================================
+// SUPPLIER AGREEMENTS, BILLS & VENDOR REVIEWS (v3 C-4..C-7)
+// ============================================================
+
+model SupplierAgreement {
+  id                   String              @id @default(cuid())
+  supplierId           String
+  type                 AgreementType
+  standbyArrangementId String?
+  reference            String
+  startDate            String              // YYYY-MM-DD
+  endDate              String              // YYYY-MM-DD
+  agreedAmount         Decimal?            @db.Decimal(14, 2)
+  notes                String?
+  endedEarlyAt         DateTime?
+  endedReason          AgreementEndReason?
+  endedReasonOther     String?
+  addedById            String
+  addedAt              DateTime            @default(now())
+  updatedById          String?
+  updatedAt            DateTime            @updatedAt
+
+  supplier           Supplier            @relation(fields: [supplierId], references: [id])
+  standbyArrangement StandbyArrangement? @relation(fields: [standbyArrangementId], references: [id])
+  addedBy            User                @relation("AgreementAddedBy", fields: [addedById], references: [id])
+  updatedBy          User?               @relation("AgreementUpdatedBy", fields: [updatedById], references: [id])
+  scopes             AgreementScope[]
+  bills              SupplierBill[]
+  reviews            VendorReview[]
+
+  @@index([supplierId, startDate, endDate])
+  @@index([type, startDate, endDate])
+}
+
+model AgreementScope {
+  id          String  @id @default(cuid())
+  agreementId String
+  groupNo     String?
+  foodItemId  String?
+  excluded    Boolean @default(false)
+
+  agreement SupplierAgreement @relation(fields: [agreementId], references: [id], onDelete: Cascade)
+  foodGroup FoodGroup?        @relation(fields: [groupNo], references: [no])
+  foodItem  FoodItem?         @relation(fields: [foodItemId], references: [id])
+
+  @@index([agreementId])
+  @@index([groupNo])
+  @@index([foodItemId])
+}
+
+model SupplierBill {
+  id                      String   @id @default(cuid())
+  agreementId             String
+  billMonth               String   // YYYY-MM
+  billAmount              Decimal  @db.Decimal(14, 2)
+  shortageDeduction       Decimal  @default(0) @db.Decimal(14, 2)
+  deductionOverrideReason String?
+  amountPaid              Decimal? @db.Decimal(14, 2)
+  paidDate                String?  // YYYY-MM-DD
+  voucherNo               String?
+  enteredById             String
+  enteredAt               DateTime @default(now())
+  updatedAt               DateTime @updatedAt
+
+  agreement SupplierAgreement @relation(fields: [agreementId], references: [id], onDelete: Cascade)
+  enteredBy User              @relation("BillEnteredBy", fields: [enteredById], references: [id])
+
+  @@unique([agreementId, billMonth])
+  @@index([billMonth])
+}
+
+model VendorReview {
+  id             String                 @id @default(cuid())
+  supplierId     String
+  agreementId    String
+  type           VendorReviewType
+  rating         Int?
+  reason         ComplaintReason?
+  reasonOther    String?
+  relatedDate    String?                // YYYY-MM-DD
+  orderId        String?
+  receiptId      String?
+  comment        String?
+  status         VendorComplaintStatus?
+  resolvedById   String?
+  resolvedAt     DateTime?
+  resolutionNote String?
+  createdById    String
+  createdAt      DateTime               @default(now())
+
+  supplier   Supplier          @relation(fields: [supplierId], references: [id])
+  agreement  SupplierAgreement @relation(fields: [agreementId], references: [id], onDelete: Cascade)
+  order      Order?            @relation(fields: [orderId], references: [id])
+  receipt    Receipt?          @relation(fields: [receiptId], references: [id])
+  createdBy  User              @relation("ReviewCreatedBy", fields: [createdById], references: [id])
+  resolvedBy User?             @relation("ReviewResolvedBy", fields: [resolvedById], references: [id])
+
+  @@index([agreementId, createdAt(sort: Desc)])
+  @@index([createdById, createdAt(sort: Desc)])
+  @@index([supplierId, type, status])
 }

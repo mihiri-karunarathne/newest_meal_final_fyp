@@ -669,7 +669,9 @@ export function DietPanel({
                     options={extraFoodItems.map((fi) => ({
                       value: fi.id,
                       label: fi.availability?.blocked
-                        ? `${fi.name} — NOT AVAILABLE (budget limit reached)`
+                        ? fi.availability.blockReason?.includes('No supplier agreement')
+                          ? `${fi.name} — NOT AVAILABLE (no supplier agreement)`
+                          : `${fi.name} — NOT AVAILABLE (budget limit reached)`
                         : fi.availability?.status === 'LOW'
                           ? `${fi.name} (${fi.baseUnit} · Low budget)`
                           : `${fi.name} (${fi.baseUnit})`,
@@ -682,7 +684,9 @@ export function DietPanel({
                       className="p-3.5 rounded-m bg-alert-soft border border-alert text-[14px] space-y-2"
                     >
                       <div className="font-bold text-alert">
-                        {selectedExtraItem.name} is not available (hard-blocked — no funds allocated)
+                        {selectedExtraItem.availability?.blockReason?.includes('No supplier agreement')
+                          ? `${selectedExtraItem.name} is not available (hard-blocked — no supplier agreement)`
+                          : `${selectedExtraItem.name} is not available (hard-blocked — no funds allocated)`}
                       </div>
                       <p className="m-0 text-text">
                         {selectedExtraItem.availability?.blockReason}

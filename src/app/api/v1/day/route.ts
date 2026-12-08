@@ -6,7 +6,7 @@ import { assertCan } from '@/server/rbac';
 import { prisma } from '@/server/db';
 import { writeAudit } from '@/server/audit';
 import { handleApiError, parseBody } from '@/server/http';
-import { freezeWindow, getActiveSpecialSituation, getDayVariant, getSettingString } from '@/server/services/day-order.service';
+import { freezeWindow, getActiveSpecialSituationBanner, getDayVariant, getSettingsMap } from '@/server/services/day-order.service';
 import { runDietReminders } from '@/server/services/reminders.service';
 import { checkWardTally } from '@/domain/tally';
 import { todayColomboDate } from '@/lib/time';
@@ -20,35 +20,61 @@ export async function GET(req: NextRequest) {
     const dietDate = searchParams.get('date') || todayColomboDate();
     const windowParam = (searchParams.get('window') as OrderWindow) || OrderWindow.A;
 
-    const [wards, confirmations, snapshot, reminders, variant, orderMode, cutoffA, deliveryA, cutoffB, deliveryB, activeSituation] =
+    const [wards, confirmations, snapshot, reminders, variant, settingsMap, activeSituation] =
       await Promise.all([
         prisma.ward.findMany({
           where: { active: true },
-          include: {
+          select: {
+            id: true,
+            code: true,
+            name: true,
             patients: {
               where: { dischargedAt: null },
-              include: {
-                bed: true,
-                dietEntries: { where: { validTo: null }, take: 1 },
+              select: {
+                id: true,
+                bhtNo: true,
+                fullName: true,
+                lateAdmission: true,
+                bed: { select: { label: true } },
+                dietEntries: { where: { validTo: null }, select: { id: true }, take: 1 },
               },
             },
           },
           orderBy: { code: 'asc' },
         }),
-        prisma.wardConfirmation.findMany({ where: { dietDate, window: windowParam } }),
+        prisma.wardConfirmation.findMany({
+          where: { dietDate, window: windowParam },
+          select: { wardId: true, status: true, changesSinceCheck: true },
+        }),
         prisma.snapshot.findUnique({
           where: { dietDate_window: { dietDate, window: windowParam } },
-          include: { orders: { select: { id: true, docNo: true, type: true, status: true } } },
+          select: {
+            id: true,
+            frozenAt: true,
+            recovered: true,
+            orders: { select: { id: true, docNo: true, type: true, status: true } },
+          },
         }),
-        prisma.dietReminder.findMany({ where: { dietDate, window: windowParam }, include: { ward: true } }),
+        prisma.dietReminder.findMany({
+          where: { dietDate, window: windowParam },
+          select: { wardId: true, sentAt: true, missingEmailMOs: true },
+        }),
         getDayVariant(dietDate),
-        getSettingString('order_mode', 'TWO_ORDERS'),
-        getSettingString('window_A_cutoff', '12:00'),
-        getSettingString('window_A_delivery', '14:00'),
-        getSettingString('window_B_cutoff', '07:00'),
-        getSettingString('window_B_delivery', '08:00'),
-        getActiveSpecialSituation(),
+        getSettingsMap({
+          order_mode: 'TWO_ORDERS',
+          window_A_cutoff: '12:00',
+          window_A_delivery: '14:00',
+          window_B_cutoff: '07:00',
+          window_B_delivery: '08:00',
+        }),
+        getActiveSpecialSituationBanner(),
       ]);
+
+    const orderMode = settingsMap.order_mode;
+    const cutoffA = settingsMap.window_A_cutoff;
+    const deliveryA = settingsMap.window_A_delivery;
+    const cutoffB = settingsMap.window_B_cutoff;
+    const deliveryB = settingsMap.window_B_delivery;
 
     const confByWard = new Map(confirmations.map((c) => [c.wardId, c]));
     const remByWard = new Map(reminders.map((r) => [r.wardId, r]));

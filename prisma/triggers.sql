@@ -58,3 +58,95 @@ ALTER TABLE "Order" ADD CONSTRAINT chk_order_return_other
 ALTER TABLE "Order" DROP CONSTRAINT IF EXISTS chk_order_cancel_other;
 ALTER TABLE "Order" ADD CONSTRAINT chk_order_cancel_other
   CHECK ("cancelCategory" <> 'OTHER' OR ("cancelOtherText" IS NOT NULL AND char_length(trim("cancelOtherText")) >= 3));
+
+-- 5. SupplierAgreement & VendorReview integrity constraints (v3 §8)
+ALTER TABLE "SupplierAgreement" DROP CONSTRAINT IF EXISTS chk_agreement_dates;
+ALTER TABLE "SupplierAgreement" ADD CONSTRAINT chk_agreement_dates
+  CHECK ("endDate" >= "startDate");
+
+ALTER TABLE "SupplierAgreement" DROP CONSTRAINT IF EXISTS chk_agreement_ended_reason_other;
+ALTER TABLE "SupplierAgreement" ADD CONSTRAINT chk_agreement_ended_reason_other
+  CHECK ("endedReason" <> 'OTHER' OR ("endedReasonOther" IS NOT NULL AND char_length(trim("endedReasonOther")) >= 3));
+
+ALTER TABLE "VendorReview" DROP CONSTRAINT IF EXISTS chk_vendor_review_reason_other;
+ALTER TABLE "VendorReview" ADD CONSTRAINT chk_vendor_review_reason_other
+  CHECK ("reason" <> 'OTHER' OR ("reasonOther" IS NOT NULL AND char_length(trim("reasonOther")) >= 3));
+
+-- 6. DB-level non-overlap guard for Standby agreements (at most one active standby vendor for overlapping dates)
+CREATE OR REPLACE FUNCTION check_standby_agreement_no_overlap()
+RETURNS trigger AS $$
+BEGIN
+  IF NEW."type" = 'STANDBY' THEN
+    IF EXISTS (
+      SELECT 1 FROM "SupplierAgreement" sa
+      WHERE sa."id" <> NEW."id"
+        AND sa."type" = 'STANDBY'
+        AND sa."startDate" <= NEW."endDate"
+        AND sa."endDate" >= NEW."startDate"
+    ) THEN
+      RAISE EXCEPTION 'AGREEMENT_OVERLAP: Another standby meal vendor already covers these dates.';
+    END IF;
+  END IF;
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS trg_standby_agreement_no_overlap ON "SupplierAgreement";
+CREATE TRIGGER trg_standby_agreement_no_overlap
+  BEFORE INSERT OR UPDATE ON "SupplierAgreement"
+  FOR EACH ROW EXECUTE FUNCTION check_standby_agreement_no_overlap();
+
+-- 7. DB-level non-overlap guard for AgreementScope (food groups / items across overlapping dates)
+CREATE OR REPLACE FUNCTION check_agreement_scope_no_overlap()
+RETURNS trigger AS $$
+DECLARE
+  v_start TEXT;
+  v_end TEXT;
+BEGIN
+  IF NEW."excluded" = TRUE THEN
+    RETURN NEW;
+  END IF;
+
+  SELECT sa."startDate", sa."endDate" INTO v_start, v_end
+  FROM "SupplierAgreement" sa
+  WHERE sa."id" = NEW."agreementId";
+
+  IF NEW."groupNo" IS NOT NULL AND NEW."foodItemId" IS NULL THEN
+    IF EXISTS (
+      SELECT 1
+      FROM "AgreementScope" sc
+      JOIN "SupplierAgreement" sa ON sa."id" = sc."agreementId"
+      WHERE sc."agreementId" <> NEW."agreementId"
+        AND sc."excluded" = FALSE
+        AND sc."groupNo" = NEW."groupNo"
+        AND sc."foodItemId" IS NULL
+        AND sa."startDate" <= v_end
+        AND sa."endDate" >= v_start
+    ) THEN
+      RAISE EXCEPTION 'AGREEMENT_OVERLAP: Another supplier already supplies group % for these dates.', NEW."groupNo";
+    END IF;
+  END IF;
+
+  IF NEW."foodItemId" IS NOT NULL THEN
+    IF EXISTS (
+      SELECT 1
+      FROM "AgreementScope" sc
+      JOIN "SupplierAgreement" sa ON sa."id" = sc."agreementId"
+      WHERE sc."agreementId" <> NEW."agreementId"
+        AND sc."excluded" = FALSE
+        AND sc."foodItemId" = NEW."foodItemId"
+        AND sa."startDate" <= v_end
+        AND sa."endDate" >= v_start
+    ) THEN
+      RAISE EXCEPTION 'AGREEMENT_OVERLAP: Another supplier already supplies this item for these dates.';
+    END IF;
+  END IF;
+
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS trg_agreement_scope_no_overlap ON "AgreementScope";
+CREATE TRIGGER trg_agreement_scope_no_overlap
+  BEFORE INSERT OR UPDATE ON "AgreementScope"
+  FOR EACH ROW EXECUTE FUNCTION check_agreement_scope_no_overlap();

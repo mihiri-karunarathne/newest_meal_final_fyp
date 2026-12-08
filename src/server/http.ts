@@ -54,7 +54,7 @@ export function handleApiError(err: unknown, route: string): NextResponse {
     {
       error: {
         code: 'INTERNAL',
-        message: `Something went wrong. Reference: ${requestId}. Try again; if it repeats, give this reference to the administrator.`,
+        message: `Something went wrong. Reference: ${requestId}. Try again; if it repeats, give this reference to the Hospital Administrator.`,
         requestId,
       },
     },

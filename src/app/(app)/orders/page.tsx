@@ -46,6 +46,7 @@ interface ItemBudgetAvailability {
   status: 'AVAILABLE' | 'LOW' | 'BLOCKED';
   blocked: boolean;
   blockReason: string | null;
+  noAgreementBlocked?: boolean;
   monthlyRemainingRs: number | null;
   yearlyRemainingRs: number | null;
   monthlyBudgetRs: number | null;
@@ -73,14 +74,14 @@ export default function OrdersPage() {
         const rawOrders = (d.orders || []).filter((o: OrderRecord) => o.type !== 'URGENT_READY_MADE');
         setOrders(rawOrders);
         setItemAvailability(d.itemAvailability || {});
-        if (rawOrders.length > 0 && !selectedId) {
-          setSelectedId(rawOrders[0].id);
+        if (rawOrders.length > 0) {
+          setSelectedId((prev) => prev || rawOrders[0].id);
         }
       }
     } finally {
       setLoading(false);
     }
-  }, [selectedId]);
+  }, []);
 
   useEffect(() => {
     load();
@@ -422,6 +423,11 @@ export default function OrdersPage() {
                               <span className={`block text-[13px] mt-1 tabular-nums ${av.blocked ? 'text-alert font-bold' : 'text-muted'}`}>
                                 Budget rem: {fmtRs(av.monthlyRemainingRs)}
                                 {av.blocked ? ' (Blocked for MO)' : ''}
+                              </span>
+                            )}
+                            {av?.noAgreementBlocked && (
+                              <span className="block text-[13px] text-alert font-bold mt-1">
+                                No active agreement for this item on this date.
                               </span>
                             )}
                             {(isBudgetFlag || (pct !== null && pct >= 90)) &&

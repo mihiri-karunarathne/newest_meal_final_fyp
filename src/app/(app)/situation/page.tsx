@@ -291,7 +291,7 @@ export default function SpecialSituationPage() {
             </div>
           ) : (
             <div className="p-4 rounded-m bg-alert-soft text-alert font-bold">
-              No active standby arrangement found. Ask the Administrator to configure Standby meals first.
+              No active standby arrangement found. Ask the Hospital Administrator to configure Standby meals first.
             </div>
           )}
 

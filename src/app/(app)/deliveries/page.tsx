@@ -33,19 +33,25 @@ export default function DeliveriesPage() {
   const [reasonMap, setReasonMap] = useState<Record<string, string>>({});
   const [otherMap, setOtherMap] = useState<Record<string, string>>({});
   const [showErr, setShowErr] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
   const load = useCallback(async () => {
-    const res = await fetch('/api/v1/orders', { cache: 'no-store' });
-    if (res.ok) {
-      const d = await res.json();
-      const approved = (d.orders || []).filter((o: DeliveryOrder) =>
-        ['APPROVED', 'SENT', 'PARTLY_SENT', 'RECEIVING'].includes(o.status),
-      );
-      setOrders(approved);
-      if (approved[0] && !selectedId) setSelectedId(approved[0].id);
+    setLoading(true);
+    try {
+      const res = await fetch('/api/v1/orders?status=APPROVED,SENT,PARTLY_SENT,RECEIVING&includeAvailability=false', { cache: 'no-store' });
+      if (res.ok) {
+        const d = await res.json();
+        const approved = (d.orders || []).filter((o: DeliveryOrder) =>
+          ['APPROVED', 'SENT', 'PARTLY_SENT', 'RECEIVING'].includes(o.status),
+        );
+        setOrders(approved);
+        setSelectedId((prev) => prev || approved[0]?.id || '');
+      }
+    } finally {
+      setLoading(false);
     }
-  }, [selectedId]);
+  }, []);
 
   useEffect(() => {
     load();
@@ -131,6 +137,16 @@ export default function DeliveriesPage() {
       setSaving(false);
     }
   };
+
+  if (loading) {
+    return (
+      <div>
+        <h1 className="text-[28px] font-bold mb-1">Deliveries</h1>
+        <p className="text-muted mb-5">Enter what you actually received. Short items go to the Shortage Register (Health 945).</p>
+        <div className="h-44 bg-surface border border-line rounded-l animate-pulse" />
+      </div>
+    );
+  }
 
   if (!order) {
     return (

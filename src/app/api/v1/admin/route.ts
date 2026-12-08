@@ -54,9 +54,19 @@ export async function GET() {
           },
         }),
         prisma.weeklyProgramme.findMany({ orderBy: [{ audience: 'asc' }, { weekday: 'asc' }] }),
-        prisma.setting.findMany({ orderBy: [{ key: 'asc' }, { version: 'desc' }] }),
+        prisma.setting.findMany({
+          orderBy: [{ key: 'asc' }, { version: 'desc' }],
+          distinct: ['key'],
+          select: { key: true, value: true },
+        }),
         prisma.auditLog.findMany({
-          include: { user: { select: { fullName: true, username: true } } },
+          select: {
+            id: true,
+            at: true,
+            action: true,
+            entity: true,
+            user: { select: { fullName: true, username: true } },
+          },
           orderBy: { at: 'desc' },
           take: 40,
         }),

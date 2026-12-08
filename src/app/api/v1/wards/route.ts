@@ -14,11 +14,17 @@ export async function GET() {
         active: true,
         ...(allowed ? { id: { in: allowed } } : {}),
       },
-      include: {
+      select: {
+        id: true,
+        code: true,
+        name: true,
+        category: true,
         beds: {
           where: { active: true },
-          include: {
-            patients: { where: { dischargedAt: null }, select: { id: true, bhtNo: true } },
+          select: {
+            id: true,
+            label: true,
+            patients: { where: { dischargedAt: null }, select: { id: true }, take: 1 },
           },
           orderBy: { label: 'asc' },
         },

@@ -2,7 +2,7 @@ import React from 'react';
 import { redirect } from 'next/navigation';
 import { getSessionUser } from '@/server/auth/session';
 import { prisma } from '@/server/db';
-import { getActiveSpecialSituation } from '@/server/services/day-order.service';
+import { getActiveSpecialSituationBanner } from '@/server/services/day-order.service';
 import { AppShell } from '@/components/AppShell';
 
 export default async function AuthenticatedLayout({ children }: { children: React.ReactNode }) {
@@ -12,8 +12,8 @@ export default async function AuthenticatedLayout({ children }: { children: Reac
   }
 
   const [hospital, activeSituation] = await Promise.all([
-    prisma.hospital.findFirst(),
-    getActiveSpecialSituation(),
+    prisma.hospital.findFirst({ select: { name: true } }),
+    getActiveSpecialSituationBanner(),
   ]);
 
   return (

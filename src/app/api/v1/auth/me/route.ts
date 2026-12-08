@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getSessionUser } from '@/server/auth/session';
 import { prisma } from '@/server/db';
-import { getActiveSpecialSituation } from '@/server/services/day-order.service';
+import { getActiveSpecialSituationBanner } from '@/server/services/day-order.service';
 
 export async function GET() {
   const user = await getSessionUser();
@@ -9,8 +9,8 @@ export async function GET() {
     return NextResponse.json({ user: null }, { status: 401 });
   }
   const [hospital, activeSituation] = await Promise.all([
-    prisma.hospital.findFirst(),
-    getActiveSpecialSituation(),
+    prisma.hospital.findFirst({ select: { name: true, address: true } }),
+    getActiveSpecialSituationBanner(),
   ]);
   return NextResponse.json({
     user,

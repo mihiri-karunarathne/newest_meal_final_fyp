@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState, useCallback } from 'react';
+import Link from 'next/link';
 import { useApp } from '@/components/AppShell';
 
 interface SuggestedSubstitute {
@@ -28,6 +29,15 @@ interface LimitItemRow {
   mtdSpentRs: number;
   ytdQtyUsed: number;
   ytdSpentRs: number;
+  activeAgreement?: {
+    id: string;
+    supplierId: string;
+    supplierName: string;
+    reference: string;
+    startDate: string;
+    endDate: string;
+  } | null;
+  noAgreementBlocked?: boolean;
   availability: {
     status: 'AVAILABLE' | 'LOW' | 'BLOCKED';
     blocked: boolean;
@@ -228,6 +238,8 @@ export default function BudgetLimitsPage() {
             <thead>
               <tr className="bg-sunken text-muted text-[13px]">
                 <th className="py-2.5 px-3.5 text-left">Item</th>
+                <th className="py-2.5 px-3 text-left">Supplier</th>
+                <th className="py-2.5 px-3 text-left">Agreement</th>
                 <th className="py-2.5 px-3 text-left">Status & Remaining</th>
                 <th className="py-2.5 px-3 text-right">Monthly Rs.</th>
                 <th className="py-2.5 px-3 text-right">Yearly Rs.</th>
@@ -239,7 +251,7 @@ export default function BudgetLimitsPage() {
             <tbody>
               {items.length === 0 ? (
                 <tr>
-                  <td colSpan={canEdit ? 7 : 6} className="p-5 text-muted">
+                  <td colSpan={canEdit ? 9 : 8} className="p-5 text-muted">
                     No matching food items found. Switch to &quot;All Schedule 1 items&quot; to add a limit for any item.
                   </td>
                 </tr>
@@ -269,6 +281,32 @@ export default function BudgetLimitsPage() {
                         )}
                       </td>
 
+                      <td className="py-3 px-3 min-w-[150px] text-[14px]">
+                        {item.activeAgreement ? (
+                          <span className="font-medium text-text">{item.activeAgreement.supplierName}</span>
+                        ) : (
+                          <span className="text-muted">—</span>
+                        )}
+                      </td>
+
+                      <td className="py-3 px-3 min-w-[170px] text-[14px]">
+                        {item.activeAgreement ? (
+                          <Link
+                            href={`/vendors?agreementId=${item.activeAgreement.id}`}
+                            className="text-primary underline font-medium block"
+                          >
+                            {item.activeAgreement.reference}
+                          </Link>
+                        ) : (
+                          <span className="text-muted">No active agreement</span>
+                        )}
+                        {item.activeAgreement && (
+                          <span className="block text-[12px] text-muted tabular-nums">
+                            Ends {item.activeAgreement.endDate.split('-').reverse().join('/')}
+                          </span>
+                        )}
+                      </td>
+
                       <td className="py-3 px-3 min-w-[210px]">
                         <span
                           className={`inline-block text-[12px] font-bold px-2.5 py-0.5 rounded-full ${
@@ -280,7 +318,9 @@ export default function BudgetLimitsPage() {
                           }`}
                         >
                           {item.availability.status === 'BLOCKED'
-                            ? 'Blocked — unavailable to MO'
+                            ? item.noAgreementBlocked
+                              ? 'Blocked — no supplier agreement'
+                              : 'Blocked — unavailable to MO'
                             : item.availability.status === 'LOW'
                               ? 'Low (≥ 90%)'
                               : 'Available'}

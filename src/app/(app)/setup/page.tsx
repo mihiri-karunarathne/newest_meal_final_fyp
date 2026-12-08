@@ -3,6 +3,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import Link from 'next/link';
 import { useApp } from '@/components/AppShell';
+import { formatDesignation, formatRoleLabel } from '@/lib/role-labels';
 
 interface AdminPayload {
   hospital: { name: string; address: string } | null;
@@ -206,7 +207,7 @@ export default function SetupPage() {
             <div className="flex-1">
               <strong className="block">Check diet scales against the circular (BR-10)</strong>
               <span className="text-[14px] text-muted">
-                Requires 2 different senior users (Admin + FMC member). Currently {nfVerifications.length} of 2 signed off.
+                Requires 2 different senior users (Hospital Administrator + FMC member). Currently {nfVerifications.length} of 2 signed off.
               </span>
             </div>
             <button
@@ -310,8 +311,12 @@ export default function SetupPage() {
                 <tr key={u.id} className="border-t border-line">
                   <td className="py-2.5 px-4 font-bold">{u.username}</td>
                   <td className="py-2.5 px-4">{u.fullName}</td>
-                  <td className="py-2.5 px-4 text-muted">{u.designation}</td>
-                  <td className="py-2.5 px-4">{u.roles.map((r) => r.role).join(', ')}</td>
+                  <td className="py-2.5 px-4 text-muted">
+                    {formatDesignation(u.designation, u.roles.map((r) => r.role))}
+                  </td>
+                  <td className="py-2.5 px-4">
+                    {u.roles.map((r) => formatRoleLabel(r.role)).join(', ')}
+                  </td>
                   <td className="py-2.5 px-4 text-muted">{u.email || '—'}</td>
                 </tr>
               ))}

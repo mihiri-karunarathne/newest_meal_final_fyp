@@ -12,6 +12,7 @@ export type ErrorCode =
   | 'OTHER_REQUIRED'
   | 'NO_ACTIVE_ARRANGEMENT'
   | 'ITEM_UNAVAILABLE'
+  | 'AGREEMENT_OVERLAP'
   | 'RATE_LIMIT'
   | 'INTERNAL';
 

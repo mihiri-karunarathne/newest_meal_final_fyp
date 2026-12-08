@@ -18,6 +18,7 @@ export interface ItemBudgetInput {
   ytdQtyUsed: number;
   ytdSpentRs: number;
   warnPct?: number;
+  hasActiveAgreement?: boolean;
 }
 
 export interface SubstituteCandidate {
@@ -50,12 +51,15 @@ export interface ItemAvailabilityResult {
   yearlyQtyUsedPct: number | null;
 }
 
+export const NO_AGREEMENT_BLOCK_REASON = 'No supplier agreement for this item on this date.';
+
 /**
  * Pure evaluation of an item's monthly and yearly Rs. & quantity allocation.
  * Hard-blocks when:
  *  - Monthly Rs. remaining is <= 0 OR strictly below minRemainingRs (e.g. < Rs. 500)
  *  - Yearly Rs. remaining is <= 0 OR strictly below minRemainingRs
  *  - Monthly or yearly quantity limit is >= 100% exhausted (when a budget/qty cap is set)
+ *  - No active supplier agreement covers the item on the evaluation date (when hasActiveAgreement === false)
  */
 export function evaluateItemAvailability(input: ItemBudgetInput): ItemAvailabilityResult {
   const warnThreshold = new Decimal(input.warnPct ?? 90);
@@ -125,6 +129,10 @@ export function evaluateItemAvailability(input: ItemBudgetInput): ItemAvailabili
     } else if (yearlyQtyUsedPct.gte(warnThreshold)) {
       isLow = true;
     }
+  }
+
+  if (input.hasActiveAgreement === false) {
+    blockReasons.push(NO_AGREEMENT_BLOCK_REASON);
   }
 
   const blocked = blockReasons.length > 0;

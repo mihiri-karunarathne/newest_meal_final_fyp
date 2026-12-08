@@ -3,15 +3,18 @@
 import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
+import { formatDesignation } from '@/lib/role-labels';
 import {
   AlertTriangle,
   CalendarClock,
   CheckCircle2,
   ClipboardCheck,
   ClipboardList,
+  FileSignature,
   FileSpreadsheet,
   HeartHandshake,
   LogOut,
+  MessageSquareWarning,
   Moon,
   PackageCheck,
   Settings,
@@ -81,6 +84,7 @@ function getNavItems(roles: string[]): NavItem[] {
     pushUnique({ href: '/kitchen-status', label: 'Kitchen status', icon: Utensils });
     pushUnique({ href: '/situation', label: 'Special situation', icon: ShieldAlert });
     pushUnique({ href: '/donations', label: 'Donations', icon: HeartHandshake });
+    pushUnique({ href: '/vendor-reviews', label: 'Vendor reviews', icon: MessageSquareWarning });
   }
   if (r.has('MO')) {
     pushUnique({ href: '/ward', label: 'My wards', icon: Users });
@@ -93,14 +97,21 @@ function getNavItems(roles: string[]): NavItem[] {
   }
   if (r.has('APPROVER')) {
     pushUnique({ href: '/approvals', label: 'Approvals', icon: CheckCircle2 });
+    pushUnique({ href: '/vendors', label: 'Vendors', icon: FileSignature });
+    pushUnique({ href: '/vendor-reviews', label: 'Vendor reviews', icon: MessageSquareWarning });
+  }
+  if (r.has('MGMT')) {
+    pushUnique({ href: '/vendors', label: 'Vendors', icon: FileSignature });
   }
   if (r.has('RECEIVING')) {
     pushUnique({ href: '/deliveries', label: 'Deliveries', icon: PackageCheck });
     pushUnique({ href: '/distribution', label: 'Distribution', icon: Utensils });
     pushUnique({ href: '/donations', label: 'Donations', icon: HeartHandshake });
+    pushUnique({ href: '/vendor-reviews', label: 'Vendor reviews', icon: MessageSquareWarning });
   }
   if (r.has('ADMIN')) {
     pushUnique({ href: '/setup', label: 'Setup', icon: Wrench });
+    pushUnique({ href: '/vendors', label: 'Vendors', icon: FileSignature });
     pushUnique({ href: '/limits', label: 'Budget & limits', icon: Wallet });
     pushUnique({ href: '/settings', label: 'Times & orders', icon: Sliders });
     pushUnique({ href: '/standby', label: 'Standby meals', icon: Settings });
@@ -185,7 +196,7 @@ export function AppShell({
           </button>
           <div className="hidden sm:block text-right text-[14px] text-muted leading-snug">
             <strong className="block text-text">{user.fullName}</strong>
-            <span>{user.designation}</span>
+            <span>{formatDesignation(user.designation, user.roles)}</span>
           </div>
           <button
             type="button"

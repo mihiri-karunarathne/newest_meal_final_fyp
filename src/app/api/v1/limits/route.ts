@@ -1,11 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { z } from 'zod';
 import { requireSessionUser } from '@/server/auth/session';
 import { assertCan } from '@/server/rbac';
 import { prisma } from '@/server/db';
-import { writeAudit } from '@/server/audit';
 import { handleApiError, parseBody } from '@/server/http';
 import { getFoodItemAvailabilities } from '@/server/services/item-availability.service';
+import { monthlyLimitUpsertSchema, saveMonthlyLimit } from '@/server/services/limits.service';
 import { todayColomboDate } from '@/lib/time';
 
 export async function GET(req: NextRequest) {
@@ -61,77 +60,25 @@ export async function GET(req: NextRequest) {
   }
 }
 
-const upsertSchema = z.object({
-  month: z.string().regex(/^\d{4}-\d{2}$/).optional(),
-  foodItemId: z.string().min(1),
-  qty: z.coerce.number().min(0).default(0),
-  budgetRs: z.coerce.number().min(0).nullable().optional(),
-  yearlyQty: z.coerce.number().min(0).nullable().optional(),
-  yearlyBudgetRs: z.coerce.number().min(0).nullable().optional(),
-  minRemainingRs: z.coerce.number().min(0).nullable().optional(),
-});
-
 export async function PUT(req: NextRequest) {
   try {
     const user = await requireSessionUser();
     assertCan(user, 'limit:manage');
 
-    const body = parseBody(upsertSchema, await req.json());
+    const body = parseBody(monthlyLimitUpsertSchema, await req.json());
     const month = body.month || todayColomboDate().slice(0, 7);
 
-    const normalizeOpt = (v: number | null | undefined) => (v === undefined || v === null || v === 0 ? null : v);
-
-    const saved = await prisma.$transaction(async (tx) => {
-      const prev = await tx.monthlyLimit.findUnique({
-        where: { month_foodItemId: { month, foodItemId: body.foodItemId } },
-      });
-
-      const row = await tx.monthlyLimit.upsert({
-        where: { month_foodItemId: { month, foodItemId: body.foodItemId } },
-        update: {
-          qty: body.qty,
-          budgetRs: normalizeOpt(body.budgetRs),
-          yearlyQty: normalizeOpt(body.yearlyQty),
-          yearlyBudgetRs: normalizeOpt(body.yearlyBudgetRs),
-          minRemainingRs: normalizeOpt(body.minRemainingRs),
-        },
-        create: {
-          month,
-          foodItemId: body.foodItemId,
-          qty: body.qty,
-          budgetRs: normalizeOpt(body.budgetRs),
-          yearlyQty: normalizeOpt(body.yearlyQty),
-          yearlyBudgetRs: normalizeOpt(body.yearlyBudgetRs),
-          minRemainingRs: normalizeOpt(body.minRemainingRs),
-        },
-      });
-
-      await writeAudit({
-        userId: user.id,
-        action: 'ITEM_BUDGET_LIMIT_SAVED',
-        entity: 'MonthlyLimit',
-        entityId: row.id,
-        before: prev
-          ? {
-              qty: Number(prev.qty),
-              budgetRs: prev.budgetRs ? Number(prev.budgetRs) : null,
-              yearlyBudgetRs: prev.yearlyBudgetRs ? Number(prev.yearlyBudgetRs) : null,
-              minRemainingRs: prev.minRemainingRs ? Number(prev.minRemainingRs) : null,
-            }
-          : null,
-        after: {
-          month,
-          foodItemId: body.foodItemId,
-          qty: Number(row.qty),
-          budgetRs: row.budgetRs ? Number(row.budgetRs) : null,
-          yearlyBudgetRs: row.yearlyBudgetRs ? Number(row.yearlyBudgetRs) : null,
-          minRemainingRs: row.minRemainingRs ? Number(row.minRemainingRs) : null,
-        },
-        tx,
-      });
-
-      return row;
-    });
+    const { row: saved } = await prisma.$transaction((tx) =>
+      saveMonthlyLimit(tx, user.id, {
+        month,
+        foodItemId: body.foodItemId,
+        qty: body.qty,
+        budgetRs: body.budgetRs,
+        yearlyQty: body.yearlyQty,
+        yearlyBudgetRs: body.yearlyBudgetRs,
+        minRemainingRs: body.minRemainingRs,
+      }),
+    );
 
     const refreshedMap = await getFoodItemAvailabilities({ month, foodItemIds: [body.foodItemId] });
     return NextResponse.json({

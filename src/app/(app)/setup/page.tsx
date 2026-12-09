@@ -7,7 +7,7 @@ import { StaffManagementTab } from '@/components/StaffManagementTab';
 
 interface AdminPayload {
   hospital: { name: string; address: string } | null;
-  wards: Array<{ id: string; code: string; name: string; _count: { beds: number } }>;
+  wards: Array<{ id: string; code: string; name: string; category?: string; active?: boolean; _count: { beds: number; patients?: number } }>;
   users: Array<{ id: string; username: string; fullName: string; designation: string; email: string | null; active: boolean; roles: Array<{ role: string }> }>;
   suppliers: Array<{ id: string; name: string; email: string | null; orderChannel: string }>;
   standbyArrangements: Array<{ id: string; contractRef: string; validTo: string; vendorSupplier: { name: string } }>;
@@ -24,7 +24,9 @@ interface AdminPayload {
 export default function SetupPage() {
   const { toast } = useApp();
   const [data, setData] = useState<AdminPayload | null>(null);
-  const [tab, setTab] = useState<'checklist' | 'scales' | 'users' | 'audit'>('checklist');
+  const [tab, setTab] = useState<'checklist' | 'wards' | 'scales' | 'users' | 'audit'>('checklist');
+  const [wardSearch, setWardSearch] = useState('');
+  const [wardCategory, setWardCategory] = useState('ALL');
   const [testEmail, setTestEmail] = useState('dietoffice@hospital.local');
   const [busy, setBusy] = useState(false);
 
@@ -96,6 +98,7 @@ export default function SetupPage() {
         {(
           [
             ['checklist', 'Setup checklist'],
+            ['wards', `Wards (${data.wards.length})`],
             ['scales', 'Diet scales (locked)'],
             ['users', `Staff (${data.users.length})`],
             ['audit', 'Audit log'],
@@ -131,6 +134,13 @@ export default function SetupPage() {
                 {data.wards.length} wards, {totalBeds} beds
               </span>
             </div>
+            <button
+              type="button"
+              onClick={() => setTab('wards')}
+              className="min-h-[36px] px-3.5 rounded-m border border-line bg-surface font-bold text-[14px]"
+            >
+              View
+            </button>
           </li>
           <li className="flex items-center gap-4 px-5 py-4">
             <span className="w-8 h-8 rounded-full bg-ok-soft text-ok font-bold grid place-items-center shrink-0">✓</span>
@@ -233,6 +243,89 @@ export default function SetupPage() {
             </Link>
           </li>
         </ol>
+      )}
+
+      {tab === 'wards' && (
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-end justify-between gap-3 bg-surface border border-line rounded-l p-4">
+            <div className="flex flex-wrap items-end gap-3 flex-1">
+              <div className="flex flex-col gap-1 flex-1 min-w-[200px] max-w-[320px]">
+                <label htmlFor="setup-ward-search" className="text-[12px] font-bold text-muted">
+                  Search wards
+                </label>
+                <input
+                  id="setup-ward-search"
+                  type="search"
+                  value={wardSearch}
+                  onChange={(e) => setWardSearch(e.target.value)}
+                  placeholder="Ward code or name (e.g. W12, Medical)…"
+                  className="min-h-[40px] px-3 rounded-s border border-line bg-surface text-[14px]"
+                />
+              </div>
+              <div className="flex flex-col gap-1">
+                <label htmlFor="setup-ward-cat" className="text-[12px] font-bold text-muted">
+                  Category
+                </label>
+                <select
+                  id="setup-ward-cat"
+                  value={wardCategory}
+                  onChange={(e) => setWardCategory(e.target.value)}
+                  className="min-h-[40px] px-3 rounded-s border border-line bg-surface text-[14px]"
+                >
+                  <option value="ALL">All categories</option>
+                  {[...new Set(data.wards.map((w) => w.category || 'GENERAL'))].sort().map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+            <div className="text-[14px] text-muted tabular-nums">
+              Total: <strong>{data.wards.length}</strong> wards · <strong>{totalBeds}</strong> beds
+            </div>
+          </div>
+
+          <div className="overflow-x-auto border border-line rounded-l bg-surface">
+            <table className="w-full border-collapse text-[14px]">
+              <thead>
+                <tr className="bg-sunken text-muted text-[13px] text-left">
+                  <th className="py-2.5 px-4">Code</th>
+                  <th className="py-2.5 px-4">Ward name</th>
+                  <th className="py-2.5 px-4">Category</th>
+                  <th className="py-2.5 px-4 text-right">Beds</th>
+                  <th className="py-2.5 px-4 text-right">Active patients</th>
+                  <th className="py-2.5 px-4">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.wards
+                  .filter((w) => {
+                    if (wardCategory !== 'ALL' && (w.category || 'GENERAL') !== wardCategory) return false;
+                    if (wardSearch.trim()) {
+                      const hay = `${w.code} ${w.name} ${w.category || ''}`.toLowerCase();
+                      if (!hay.includes(wardSearch.trim().toLowerCase())) return false;
+                    }
+                    return true;
+                  })
+                  .map((w) => (
+                    <tr key={w.id} className="border-t border-line">
+                      <td className="py-2.5 px-4 font-mono font-bold">{w.code}</td>
+                      <td className="py-2.5 px-4 font-bold">{w.name}</td>
+                      <td className="py-2.5 px-4 text-muted">{w.category || 'GENERAL'}</td>
+                      <td className="py-2.5 px-4 text-right tabular-nums">{w._count.beds}</td>
+                      <td className="py-2.5 px-4 text-right tabular-nums">{w._count.patients ?? 0}</td>
+                      <td className="py-2.5 px-4">
+                        <span className="inline-block text-[12px] font-bold px-2.5 py-0.5 rounded-full bg-ok-soft text-ok">
+                          Active
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
       )}
 
       {tab === 'scales' && data.scaleVersion && (

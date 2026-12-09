@@ -6,6 +6,7 @@ import { assertCan } from '@/server/rbac';
 import { prisma } from '@/server/db';
 import { handleApiError } from '@/server/http';
 import { todayColomboDate } from '@/lib/time';
+import { sortWardsNaturally } from '@/lib/ward-sort';
 import { COMMITTED_ORDER_STATUSES } from '@/server/services/item-availability.service';
 
 function isValidDate(v: string | null): v is string {
@@ -33,11 +34,13 @@ export async function GET(req: NextRequest) {
       ? searchParams.get('year')!
       : month.slice(0, 4);
     const supplierFilter = searchParams.get('supplierId')?.trim() || '';
+    const wardFilter = searchParams.get('wardId')?.trim() || '';
 
     const yearStart = `${year}-01-01`;
     const yearEnd = `${year}-12-31`;
 
     const [
+      allWardsRaw,
       dietTypes,
       snapshotForDay,
       livePatients,
@@ -48,6 +51,10 @@ export async function GET(req: NextRequest) {
       yearReviews,
       yearShortages,
     ] = await Promise.all([
+      prisma.ward.findMany({
+        where: { active: true },
+        select: { id: true, code: true, name: true },
+      }),
       prisma.dietType.findMany({
         where: { audience: 'PATIENT' },
         select: { code: true, name: true },
@@ -177,14 +184,27 @@ export async function GET(req: NextRequest) {
       }),
     ]);
 
+    const allWards = sortWardsNaturally(allWardsRaw);
     const dietNameMap = new Map(dietTypes.map((d) => [d.code, d.name]));
 
-    // 1. Per-day diet breakdown (use snapshot for frozen date; fallback to live census for today)
+    // 1. Per-day diet breakdown (initialize all 47 active wards so complete hospital ward list is always visible)
     const dietCountsMap = new Map<string, { code: string; name: string; count: number }>();
     const wardDietCounts = new Map<
       string,
-      { wardCode: string; wardName: string; total: number; hospitalDiets: number; homeFood: number; noDiet: number }
+      { wardId: string; wardCode: string; wardName: string; total: number; hospitalDiets: number; homeFood: number; noDiet: number }
     >();
+    for (const w of allWards) {
+      if (wardFilter && w.id !== wardFilter) continue;
+      wardDietCounts.set(w.code, {
+        wardId: w.id,
+        wardCode: w.code,
+        wardName: w.name,
+        total: 0,
+        hospitalDiets: 0,
+        homeFood: 0,
+        noDiet: 0,
+      });
+    }
     let totalPatients = 0;
     let hospitalDiets = 0;
     let homeFood = 0;
@@ -196,13 +216,16 @@ export async function GET(req: NextRequest) {
         : 'NONE';
 
     const tallyDiet = (
+      wardId: string,
       wardCode: string,
       wardName: string,
       dietTypeCode: string | null,
       allFromHome: boolean,
     ) => {
+      if (wardFilter && wardId !== wardFilter) return;
       totalPatients++;
       const wRow = wardDietCounts.get(wardCode) ?? {
+        wardId,
         wardCode,
         wardName,
         total: 0,
@@ -233,12 +256,12 @@ export async function GET(req: NextRequest) {
 
     if (snapshotForDay) {
       for (const l of snapshotForDay.lines) {
-        tallyDiet(l.ward.code, l.ward.name, l.dietTypeCode, l.dietCode === 'ND');
+        tallyDiet(l.wardId, l.ward.code, l.ward.name, l.dietTypeCode, l.dietCode === 'ND');
       }
     } else if (date === today) {
       for (const p of livePatients) {
         const d = p.dietEntries[0] ?? null;
-        tallyDiet(p.ward.code, p.ward.name, d?.dietTypeCode ?? null, d?.allFromHome ?? false);
+        tallyDiet(p.wardId, p.ward.code, p.ward.name, d?.dietTypeCode ?? null, d?.allFromHome ?? false);
       }
     }
 
@@ -483,6 +506,7 @@ export async function GET(req: NextRequest) {
       date,
       month,
       year,
+      wards: allWards,
       suppliers: suppliers.map((s) => ({ id: s.id, name: s.name })),
       daily: {
         source: dietSource,

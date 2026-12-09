@@ -26,7 +26,17 @@ export async function GET() {
     const [hospital, wards, users, suppliers, standbyArrangements, smtpConfig, scaleVersion, weeklyProgramme, settings, auditLogs, noAgreementPreview, effectiveSchedule] =
       await Promise.all([
         prisma.hospital.findFirst(),
-        prisma.ward.findMany({ include: { _count: { select: { beds: true } } }, orderBy: { code: 'asc' } }),
+        prisma.ward.findMany({
+          include: {
+            _count: {
+              select: {
+                beds: true,
+                patients: { where: { dischargedAt: null } },
+              },
+            },
+          },
+          orderBy: { code: 'asc' },
+        }),
         prisma.user.findMany({
           select: {
             id: true,

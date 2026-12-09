@@ -99,6 +99,7 @@ export function StaffManagementTab({ onChanged }: { onChanged?: () => void }) {
   const [q, setQ] = useState('');
   const [roleFilter, setRoleFilter] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
+  const [wardFilter, setWardFilter] = useState('');
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
 
@@ -341,6 +342,24 @@ export function StaffManagementTab({ onChanged }: { onChanged?: () => void }) {
             </select>
           </div>
           <div className="flex flex-col gap-1">
+            <label htmlFor="staff-ward" className="font-bold text-[13px] text-muted">
+              Ward ({wards.length})
+            </label>
+            <select
+              id="staff-ward"
+              value={wardFilter}
+              onChange={(e) => setWardFilter(e.target.value)}
+              className="min-h-[40px] px-3 rounded-s border border-line bg-surface text-[14px]"
+            >
+              <option value="">All wards ({wards.length})</option>
+              {wards.map((w) => (
+                <option key={w.id} value={w.id}>
+                  {w.code} — {w.name}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="flex flex-col gap-1">
             <label htmlFor="staff-status" className="font-bold text-[13px] text-muted">
               Status
             </label>
@@ -388,7 +407,9 @@ export function StaffManagementTab({ onChanged }: { onChanged?: () => void }) {
               </tr>
             </thead>
             <tbody>
-              {users.map((u) => {
+              {users
+                .filter((u) => !wardFilter || u.wards.some((w) => w.id === wardFilter))
+                .map((u) => {
                 const showWardList =
                   u.roles.includes('MO') || u.roles.includes('NO') || u.roles.includes('NUTRITION_MO');
                 const designationLabel =

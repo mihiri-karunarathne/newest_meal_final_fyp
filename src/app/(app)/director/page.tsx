@@ -44,6 +44,7 @@ interface DirectorPayload {
   date: string;
   month: string;
   year: string;
+  wards: Array<{ id: string; code: string; name: string }>;
   suppliers: Array<{ id: string; name: string }>;
   daily: {
     source: 'SNAPSHOT' | 'LIVE' | 'NONE';
@@ -53,6 +54,7 @@ interface DirectorPayload {
     noDiet: number;
     dietsByType: Array<{ code: string; name: string; count: number }>;
     wardBreakdown: Array<{
+      wardId: string;
       wardCode: string;
       wardName: string;
       total: number;
@@ -118,6 +120,9 @@ export default function HospitalDirectorPage() {
   const [month, setMonth] = useState(todayStr.slice(0, 7));
   const [year, setYear] = useState(todayStr.slice(0, 4));
   const [supplierId, setSupplierId] = useState('');
+  const [wardId, setWardId] = useState('');
+  const [wardSearch, setWardSearch] = useState('');
+  const [onlyNonZeroWards, setOnlyNonZeroWards] = useState(false);
   const [orderStatusFilter, setOrderStatusFilter] = useState('ALL');
   const [data, setData] = useState<DirectorPayload | null>(null);
   const [loading, setLoading] = useState(true);
@@ -129,6 +134,7 @@ export default function HospitalDirectorPage() {
     try {
       const qs = new URLSearchParams({ date, month, year });
       if (supplierId) qs.set('supplierId', supplierId);
+      if (wardId) qs.set('wardId', wardId);
       const res = await fetch(`/api/v1/director?${qs.toString()}`, { cache: 'no-store' });
       const d = await res.json().catch(() => ({}));
       if (!res.ok) {
@@ -141,7 +147,7 @@ export default function HospitalDirectorPage() {
     } finally {
       setLoading(false);
     }
-  }, [date, month, year, supplierId]);
+  }, [date, month, year, supplierId, wardId]);
 
   useEffect(() => {
     load();
@@ -229,6 +235,24 @@ export default function HospitalDirectorPage() {
             ))}
           </select>
         </div>
+        <div className="flex flex-col gap-1 min-w-[180px]">
+          <label htmlFor="dir-ward" className="text-[12px] font-bold text-muted">
+            Ward ({data?.wards?.length ?? 47})
+          </label>
+          <select
+            id="dir-ward"
+            value={wardId}
+            onChange={(e) => setWardId(e.target.value)}
+            className="min-h-[40px] px-3 rounded-s border border-line bg-surface text-[14px]"
+          >
+            <option value="">All wards ({data?.wards?.length ?? 47})</option>
+            {(data?.wards ?? []).map((w) => (
+              <option key={w.id} value={w.id}>
+                {w.code} — {w.name}
+              </option>
+            ))}
+          </select>
+        </div>
         <div className="flex flex-col gap-1 min-w-[200px]">
           <label htmlFor="dir-vendor" className="text-[12px] font-bold text-muted">
             Vendor
@@ -268,11 +292,12 @@ export default function HospitalDirectorPage() {
             </select>
           </div>
         )}
-        {(supplierId !== '' || orderStatusFilter !== 'ALL') && (
+        {(supplierId !== '' || wardId !== '' || orderStatusFilter !== 'ALL') && (
           <button
             type="button"
             onClick={() => {
               setSupplierId('');
+              setWardId('');
               setOrderStatusFilter('ALL');
             }}
             className="min-h-[40px] px-3.5 rounded-s border border-line bg-surface hover:bg-sunken font-bold text-[13px]"
@@ -461,6 +486,71 @@ export default function HospitalDirectorPage() {
                   </tbody>
                 </table>
               </div>
+            </div>
+          </section>
+
+          {/* All 47 Wards per-day diet breakdown */}
+          <section className="space-y-3">
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <h2 className="text-[20px] font-bold m-0">
+                Ward diet summary ({data.daily.wardBreakdown.length} wards)
+              </h2>
+              <div className="flex flex-wrap items-center gap-3 no-print">
+                <input
+                  type="search"
+                  aria-label="Search wards in director summary"
+                  value={wardSearch}
+                  onChange={(e) => setWardSearch(e.target.value)}
+                  placeholder="Search ward…"
+                  className="min-h-[38px] px-3 rounded-s border border-line bg-surface text-[14px]"
+                />
+                <label className="inline-flex items-center gap-2 text-[14px] cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={onlyNonZeroWards}
+                    onChange={(e) => setOnlyNonZeroWards(e.target.checked)}
+                    className="w-4 h-4 accent-primary"
+                  />
+                  <span>Wards with patients only</span>
+                </label>
+              </div>
+            </div>
+            <div className="overflow-x-auto border border-line rounded-l bg-surface">
+              <table className="w-full border-collapse text-[14px]">
+                <thead>
+                  <tr className="bg-sunken text-muted text-[13px] text-left">
+                    <th className="py-2.5 px-4">Code</th>
+                    <th className="py-2.5 px-4">Ward</th>
+                    <th className="py-2.5 px-4 text-right">Total patients</th>
+                    <th className="py-2.5 px-4 text-right">Hospital diets</th>
+                    <th className="py-2.5 px-4 text-right">Home food</th>
+                    <th className="py-2.5 px-4 text-right">No diet</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {data.daily.wardBreakdown
+                    .filter((w) => {
+                      if (onlyNonZeroWards && w.total === 0) return false;
+                      if (wardSearch.trim()) {
+                        const hay = `${w.wardCode} ${w.wardName}`.toLowerCase();
+                        if (!hay.includes(wardSearch.trim().toLowerCase())) return false;
+                      }
+                      return true;
+                    })
+                    .map((w) => (
+                      <tr key={w.wardCode} className="border-t border-line">
+                        <td className="py-2 px-4 font-mono font-bold">{w.wardCode}</td>
+                        <td className="py-2 px-4 font-bold">{w.wardName}</td>
+                        <td className="py-2 px-4 text-right tabular-nums">{w.total}</td>
+                        <td className="py-2 px-4 text-right tabular-nums text-primary font-bold">
+                          {w.hospitalDiets}
+                        </td>
+                        <td className="py-2 px-4 text-right tabular-nums">{w.homeFood}</td>
+                        <td className="py-2 px-4 text-right tabular-nums">{w.noDiet}</td>
+                      </tr>
+                    ))}
+                </tbody>
+              </table>
             </div>
           </section>
         </div>

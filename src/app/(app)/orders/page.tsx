@@ -226,6 +226,44 @@ export default function OrdersPage() {
         </div>
       )}
 
+      {order.dispatches.some((d) => d.status === 'FAILED') && (
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 bg-alert-soft border border-alert rounded-l p-5 mb-5">
+          <div>
+            <strong className="text-alert block">Email not sent — Resend</strong>
+            <span className="text-[15px]">
+              Order is approved, but email failed for:{' '}
+              {order.dispatches
+                .filter((d) => d.status === 'FAILED')
+                .map((d) => d.supplier.name)
+                .join(', ')}
+              .
+            </span>
+          </div>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={async () => {
+              setBusy(true);
+              try {
+                const r = await fetch(`/api/v1/orders/${order.id}`, {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ action: 'resend' }),
+                });
+                const d = await r.json();
+                toast(d.message || (r.ok ? 'Resent.' : 'Resend failed'), !r.ok || d.emailFailed ? 'error' : 'default');
+                await load();
+              } finally {
+                setBusy(false);
+              }
+            }}
+            className="min-h-[42px] px-4 rounded-m bg-primary text-primary-ink font-bold disabled:opacity-50"
+          >
+            Resend
+          </button>
+        </div>
+      )}
+
       {order.returnReason && order.status === 'DRAFT' && (
         <div className="flex items-center gap-4 bg-alert-soft rounded-l p-5 mb-5">
           <div className="text-[36px] leading-none text-alert">↩</div>

@@ -165,12 +165,14 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
           amountPaid,
           paidDate: b.paidDate,
           enteredAt: b.enteredAt,
+          receivedDate: b.receivedDate,
           today,
         });
 
         return {
           id: b.id,
           billMonth: b.billMonth,
+          receivedDate: b.receivedDate,
           billAmount,
           orderedThisMonthRs,
           autoShortageDeductionRs: autoDeductionRs,

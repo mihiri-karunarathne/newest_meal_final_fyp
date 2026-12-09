@@ -1,17 +1,25 @@
 import { EmailKind, EmailStatus, OrderWindow, Role } from '@prisma/client';
 import { prisma } from '../db';
+import { writeAudit } from '../audit';
 import { sendDietDeskEmail } from '../email/mailer';
 import { getSettingString } from './day-order.service';
+
+export interface RunDietRemindersOptions {
+  actorUserId?: string | null;
+  trigger?: 'CRON' | 'MANUAL';
+}
 
 /**
  * E-01 Diet reminder before cut-off (BR-11, TC-REM-01..05).
  * Checks every active ward for present patients without an active diet (excl. late admissions).
  * Sends one email per assigned MO per window containing bed + BHT ONLY (no patient names).
+ * Writes one AuditLog row per run (DEF-DR-01) in the same transaction as the reminder records.
  */
 export async function runDietReminders(
   dietDate: string,
   window: OrderWindow,
   forceResend = false,
+  options?: RunDietRemindersOptions,
 ) {
   const cutoffHHmm =
     window === OrderWindow.B
@@ -25,7 +33,14 @@ export async function runDietReminders(
     (process.env.VERCEL ? 'https://newest-meal-final-fyp.vercel.app' : 'http://localhost:3000');
 
   const wards = await prisma.ward.findMany({ where: { active: true } });
-  const results = [];
+  const pendingUpserts: Array<{
+    wardId: string;
+    wardCode: string;
+    recipientUserIds: string[];
+    missingEmailMOs: string[];
+    overallStatus: EmailStatus;
+    bedsPayload: Array<{ patientId: string; bedLabel: string; bhtNo: string; outcome: string }>;
+  }> = [];
 
   for (const ward of wards) {
     const alreadySent = await prisma.dietReminder.findUnique({
@@ -76,7 +91,7 @@ export async function runDietReminders(
           headers: ['Bed', 'BHT number'],
           rows: missing.map((p) => [p.bed.label, p.bhtNo]), // STRICT: NO PATIENT NAMES (15_SECURITY)
         },
-        actionButton: { label: `Open ${ward.name}`, href: `${appUrl}/ward/${ward.id}` },
+        actionButton: { label: `Open ${ward.name}`, href: `${appUrl}/ward?ward=${ward.id}` },
         closingText: `Diets not entered by ${cutoffLabel} are not ordered, and the patient gets no hospital meal from this order. A diet entered later applies to the next order.`,
         relatedId: ward.id,
       });
@@ -93,27 +108,60 @@ export async function runDietReminders(
       outcome: 'PENDING',
     }));
 
-    const record = await prisma.dietReminder.upsert({
-      where: { dietDate_window_wardId: { dietDate, window, wardId: ward.id } },
-      update: {
-        sentAt: new Date(),
-        recipientUserIds,
-        missingEmailMOs,
-        emailStatus: overallStatus,
-        beds: bedsPayload,
-      },
-      create: {
+    pendingUpserts.push({
+      wardId: ward.id,
+      wardCode: ward.code,
+      recipientUserIds,
+      missingEmailMOs,
+      overallStatus,
+      bedsPayload,
+    });
+  }
+
+  // Persist reminder records and AuditLog together in one transaction (DEF-DR-01; no patient names)
+  const results = await prisma.$transaction(async (tx) => {
+    const saved = [];
+    for (const item of pendingUpserts) {
+      const record = await tx.dietReminder.upsert({
+        where: { dietDate_window_wardId: { dietDate, window, wardId: item.wardId } },
+        update: {
+          sentAt: new Date(),
+          recipientUserIds: item.recipientUserIds,
+          missingEmailMOs: item.missingEmailMOs,
+          emailStatus: item.overallStatus,
+          beds: item.bedsPayload,
+        },
+        create: {
+          dietDate,
+          window,
+          wardId: item.wardId,
+          recipientUserIds: item.recipientUserIds,
+          missingEmailMOs: item.missingEmailMOs,
+          emailStatus: item.overallStatus,
+          beds: item.bedsPayload,
+        },
+      });
+      saved.push(record);
+    }
+
+    await writeAudit({
+      userId: options?.actorUserId ?? null,
+      action: 'DIET_REMINDERS_SENT',
+      entity: 'DietReminder',
+      entityId: `${dietDate}:${window}`,
+      after: {
         dietDate,
         window,
-        wardId: ward.id,
-        recipientUserIds,
-        missingEmailMOs,
-        emailStatus: overallStatus,
-        beds: bedsPayload,
+        trigger: options?.trigger ?? 'CRON',
+        sentCount: saved.length,
+        wardIds: pendingUpserts.map((p) => p.wardId),
+        wardCodes: pendingUpserts.map((p) => p.wardCode),
       },
+      tx,
     });
-    results.push(record);
-  }
+
+    return saved;
+  });
 
   return results;
 }

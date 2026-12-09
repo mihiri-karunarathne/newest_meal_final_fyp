@@ -1,4 +1,5 @@
 import React from 'react';
+import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { getSessionUser } from '@/server/auth/session';
 import { prisma } from '@/server/db';
@@ -8,6 +9,11 @@ import { AppShell } from '@/components/AppShell';
 export default async function AuthenticatedLayout({ children }: { children: React.ReactNode }) {
   const user = await getSessionUser();
   if (!user) {
+    const hdrs = await headers();
+    const nextPath = hdrs.get('x-dietdesk-next');
+    if (nextPath && nextPath.startsWith('/') && !nextPath.startsWith('//') && !nextPath.startsWith('/login')) {
+      redirect(`/login?next=${encodeURIComponent(nextPath)}`);
+    }
     redirect('/login');
   }
 

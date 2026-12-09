@@ -6,6 +6,7 @@ import { prisma } from '@/server/db';
 import { writeAudit } from '@/server/audit';
 import { handleApiError, parseBody } from '@/server/http';
 import { AppError } from '@/lib/errors';
+import { todayColomboDate } from '@/lib/time';
 import { aggregateCommittedSpend } from '@/server/services/item-availability.service';
 import { calculateMonthlyShortageDeduction, computeBillBadges } from '@/server/services/vendors.service';
 
@@ -56,6 +57,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
 
 const createBillSchema = z.object({
   billMonth: z.string().regex(/^\d{4}-\d{2}$/, 'Choose a valid bill month (YYYY-MM)'),
+  receivedDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Enter a valid bill received date (YYYY-MM-DD)').optional(),
   billAmount: z.coerce.number().positive('Enter the supplier bill amount (Rs.)'),
   shortageDeduction: z.coerce.number().min(0).optional(),
   deductionOverrideReason: z.string().trim().max(300).optional().nullable(),
@@ -71,6 +73,11 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     assertCan(user, 'vendor-bill:manage');
 
     const body = parseBody(createBillSchema, await req.json());
+    const today = todayColomboDate();
+    const receivedDate = body.receivedDate || today;
+    if (receivedDate > today) {
+      throw new AppError('VALIDATION', 'Bill received date cannot be in the future.', 422, 'receivedDate');
+    }
     const agreement = await prisma.supplierAgreement.findUnique({ where: { id } });
     if (!agreement) throw new AppError('NOT_FOUND', 'Agreement not found.', 404);
 
@@ -112,6 +119,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
         data: {
           agreementId: id,
           billMonth: body.billMonth,
+          receivedDate,
           billAmount: body.billAmount,
           shortageDeduction: deduction,
           deductionOverrideReason: overridden ? body.deductionOverrideReason!.trim() : null,
@@ -130,6 +138,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
         after: {
           agreementId: id,
           billMonth: created.billMonth,
+          receivedDate: created.receivedDate,
           billAmount: Number(created.billAmount),
           shortageDeduction: Number(created.shortageDeduction),
           autoShortageDeduction: shortage.autoDeductionRs,
@@ -150,6 +159,8 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       amountPaid: bill.amountPaid ? Number(bill.amountPaid) : null,
       paidDate: bill.paidDate,
       enteredAt: bill.enteredAt,
+      receivedDate: bill.receivedDate,
+      today,
     });
 
     return NextResponse.json(

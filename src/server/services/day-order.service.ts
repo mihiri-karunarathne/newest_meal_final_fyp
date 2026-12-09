@@ -237,7 +237,9 @@ async function loadCalculationContext(dietDate: string) {
       confirmedQtyInBaseUnit:
         d.unit === 'kg' && d.foodItem!.baseUnit === 'g'
           ? Number(d.receivedQty) * 1000
-          : Number(d.receivedQty),
+          : d.unit === 'litres' && d.foodItem!.baseUnit === 'ml'
+            ? Number(d.receivedQty) * 1000
+            : Number(d.receivedQty),
     }));
 
   return {
@@ -286,7 +288,17 @@ export async function freezeWindow(params: {
   const variant = await getDayVariant(params.dietDate);
   const windowSlots = getWindowSlots(modeSetting, params.window as WindowCode);
   const ctx = await loadCalculationContext(params.dietDate);
-  const activeSituation = await getActiveSpecialSituation(new Date());
+  const activeSituation = (await getActiveSpecialSituation(cutoffAt)) ?? (await getActiveSpecialSituation(new Date()));
+  const existingSituationRmOrder = activeSituation
+    ? await prisma.order.findFirst({
+        where: {
+          specialSituationId: activeSituation.id,
+          type: OrderType.URGENT_READY_MADE,
+          status: { not: OrderStatus.CANCELLED },
+        },
+        select: { id: true },
+      })
+    : null;
 
   // Load present patients (not discharged before cutoff, not late admission)
   const patients = await prisma.patient.findMany({
@@ -403,7 +415,10 @@ export async function freezeWindow(params: {
   });
 
   const rawDocNo = rawCalc.lines.length > 0 ? await buildNextDocNo('730A', params.dietDate) : null;
-  const rmDocNo = activeSituation && readyMadeSlots.length > 0 ? await buildNextDocNo('RM', params.dietDate) : null;
+  const rmDocNo =
+    activeSituation && !existingSituationRmOrder && readyMadeSlots.length > 0
+      ? await buildNextDocNo('RM', params.dietDate)
+      : null;
 
   const result = await prisma.$transaction(async (tx) => {
     const snapshot = await tx.snapshot.create({
@@ -755,6 +770,378 @@ export async function submitOrder(orderId: string, user: SessionUser) {
   return updated;
 }
 
+async function dispatchOrderEmails(
+  order: {
+    id: string;
+    docNo: string;
+    type: OrderType;
+    dietDate: string;
+    deliveryAt: Date;
+    deliveryPlace: string;
+    approvedAt: Date | null;
+    lines: Array<{
+      supplierId: string;
+      dietsQty: Prisma.Decimal;
+      extrasQty: Prisma.Decimal;
+      orderQty: Prisma.Decimal;
+      orderUnit: string;
+      isMorningItem: boolean;
+      foodItem: { serial: string; name: string };
+      supplier: { id: string; code: string; name: string; email: string | null; orderChannel: OrderChannel };
+    }>;
+    readyMadeLines: Array<{
+      mealSlot: MealSlot;
+      qty: number;
+      packetType: { name: string };
+      ward: { name: string };
+    }>;
+    readyMadeExtras: Array<{
+      qty: number;
+      standbyExtraItem: { name: string };
+    }>;
+    specialSituation: {
+      reason: string;
+      reasonText: string | null;
+      arrangement: {
+        contractRef: string;
+        vendorSupplier: { id: string; name: string; email: string | null; orderChannel: OrderChannel };
+      };
+    } | null;
+  },
+  actor: SessionUser,
+  options?: { onlySupplierIds?: Set<string>; isResend?: boolean },
+) {
+  const hospital = await prisma.hospital.findFirst();
+  const hospitalName = hospital?.name || 'Base Hospital';
+  const dietOfficeEmail = hospital?.dietOfficeEmail || process.env.DIET_OFFICE_EMAIL || 'diet.office@hospital.local';
+  const dietOfficePhone = hospital?.phone || process.env.DIET_OFFICE_PHONE || '0705239939';
+  const approvedAt = order.approvedAt ?? new Date();
+
+  let sentCount = 0;
+  let failedCount = 0;
+
+  if (order.type === OrderType.URGENT_READY_MADE && order.specialSituation) {
+    const vendor = order.specialSituation.arrangement.vendorSupplier;
+    if (!options?.onlySupplierIds || options.onlySupplierIds.has(vendor.id)) {
+      let dispatchStatus: DispatchStatus = DispatchStatus.QUEUED;
+      let lastError: string | null = null;
+
+      try {
+        const byMealMap = new Map<string, { meal: string; packet: string; qty: number }>();
+        for (const l of order.readyMadeLines) {
+          const k = `${l.mealSlot}|${l.packetType.name}`;
+          const cur = byMealMap.get(k);
+          if (cur) cur.qty += l.qty;
+          else byMealMap.set(k, { meal: l.mealSlot, packet: l.packetType.name, qty: l.qty });
+        }
+        const mealTotals = [...byMealMap.values()];
+
+        const report: TabularReport = {
+          reportKey: 'ready-made-order',
+          title: `Ready-Made Meal Order ${order.docNo}`,
+          formNo: `Standby Contract ${order.specialSituation.arrangement.contractRef}`,
+          hospitalName,
+          periodLabel: formatColomboDateDisplay(order.dietDate),
+          signatureBlock: {
+            approvedBy: `${actor.fullName}, ${actor.designation}`,
+            approvedAt: formatColomboDateTime(approvedAt),
+          },
+          columns: [
+            { key: 'meal', header: 'Meal' },
+            { key: 'packet', header: 'Packet type' },
+            { key: 'qty', header: 'Packets', align: 'right' },
+          ],
+          rows: mealTotals,
+          extraSheets: [
+            {
+              name: 'ByWard',
+              columns: [
+                { key: 'ward', header: 'Ward' },
+                { key: 'meal', header: 'Meal' },
+                { key: 'packet', header: 'Packet type' },
+                { key: 'qty', header: 'Packets' },
+              ],
+              rows: order.readyMadeLines.map((l) => ({
+                ward: l.ward.name,
+                meal: l.mealSlot,
+                packet: l.packetType.name,
+                qty: l.qty,
+              })),
+            },
+            {
+              name: 'Extras',
+              columns: [
+                { key: 'item', header: 'Extra item' },
+                { key: 'qty', header: 'Quantity' },
+              ],
+              rows: order.readyMadeExtras.map((e) => ({ item: e.standbyExtraItem.name, qty: e.qty })),
+            },
+          ],
+        };
+
+        const [pdfBuf, xlsxBuf] = await Promise.all([
+          buildReportPdf(report, actor.fullName),
+          buildReportXlsx(report, actor.fullName),
+        ]);
+
+        const safeDocNo = order.docNo.replace(/\//g, '-');
+
+        if (vendor.email) {
+          const res = await sendDietDeskEmail({
+            emailCode: 'E-12',
+            kind: EmailKind.ORDER,
+            to: [vendor.email],
+            cc: [dietOfficeEmail],
+            subject: `Ready-made meal order ${order.docNo} — ${hospitalName} — from ${formatColomboDateDisplay(order.dietDate)}`,
+            titleLine: `Ready-made meal order ${order.docNo}`,
+            greeting: `Dear ${vendor.name},`,
+            introText: `Under standby arrangement ${order.specialSituation.arrangement.contractRef}, please supply the meals below to ${order.deliveryPlace}. Reason: ${order.specialSituation.reasonText || order.specialSituation.reason}.`,
+            table: {
+              headers: ['Meal', 'Packet type', 'Packets'],
+              rows: mealTotals.map((m) => [m.meal, m.packet, String(m.qty)]),
+            },
+            extraTable:
+              order.readyMadeExtras.length > 0
+                ? {
+                    headers: ['Extra item', 'Quantity'],
+                    rows: order.readyMadeExtras.map((e) => [e.standbyExtraItem.name, String(e.qty)]),
+                  }
+                : undefined,
+            closingText: `Ward-by-ward counts are in the attachments; the hospital kitchen distributes to wards. Questions: ${dietOfficePhone}.`,
+            attachments: [
+              { filename: `ReadyMadeOrder_${safeDocNo}_${order.dietDate}.pdf`, content: pdfBuf, contentType: 'application/pdf' },
+              {
+                filename: `ReadyMadeOrder_${safeDocNo}_${order.dietDate}.xlsx`,
+                content: xlsxBuf,
+                contentType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+              },
+            ],
+            relatedId: order.id,
+          });
+          if (res.status === 'SENT') {
+            dispatchStatus = DispatchStatus.SENT;
+            sentCount++;
+          } else {
+            dispatchStatus = DispatchStatus.FAILED;
+            lastError = res.error ?? 'Email send failed';
+            failedCount++;
+          }
+        }
+      } catch (err) {
+        dispatchStatus = DispatchStatus.FAILED;
+        lastError = err instanceof Error ? err.message : String(err);
+        failedCount++;
+      }
+
+      const existingDisp = await prisma.orderDispatch.findUnique({
+        where: { orderId_supplierId: { orderId: order.id, supplierId: vendor.id } },
+      });
+      await prisma.orderDispatch.upsert({
+        where: { orderId_supplierId: { orderId: order.id, supplierId: vendor.id } },
+        update: {
+          status: dispatchStatus,
+          attempts: (existingDisp?.attempts ?? 0) + 1,
+          sentAt: dispatchStatus === DispatchStatus.SENT ? new Date() : null,
+          lastError,
+        },
+        create: {
+          orderId: order.id,
+          supplierId: vendor.id,
+          channel: vendor.orderChannel,
+          status: dispatchStatus,
+          attempts: 1,
+          sentAt: dispatchStatus === DispatchStatus.SENT ? new Date() : null,
+          lastError,
+        },
+      });
+
+      if (dispatchStatus === DispatchStatus.FAILED) {
+        await writeAudit({
+          userId: actor.id,
+          action: 'ORDER_DISPATCH_FAILED',
+          entity: 'Order',
+          entityId: order.id,
+          after: { supplierId: vendor.id, supplierName: vendor.name, emailCode: 'E-12', error: lastError },
+        });
+      } else if (options?.isResend && dispatchStatus === DispatchStatus.SENT) {
+        await writeAudit({
+          userId: actor.id,
+          action: 'ORDER_DISPATCH_RESENT',
+          entity: 'Order',
+          entityId: order.id,
+          after: { supplierId: vendor.id, supplierName: vendor.name, emailCode: 'E-12' },
+        });
+      }
+    }
+  } else {
+    // Raw provisions: one email per supplier, ONLY its own lines (BR-6.1, E-11, TC-ORD-03)
+    const linesBySupplier = new Map<string, typeof order.lines>();
+    for (const l of order.lines) {
+      const arr = linesBySupplier.get(l.supplierId) ?? [];
+      arr.push(l);
+      linesBySupplier.set(l.supplierId, arr);
+    }
+
+    const emergencyPrefix = order.type === OrderType.EMERGENCY ? 'EMERGENCY ' : '';
+    const safeDocNo = order.docNo.replace(/\//g, '-');
+
+    for (const [supplierId, supLines] of linesBySupplier.entries()) {
+      if (options?.onlySupplierIds && !options.onlySupplierIds.has(supplierId)) continue;
+      const supplier = supLines[0]!.supplier;
+      let dispatchStatus: DispatchStatus = DispatchStatus.QUEUED;
+      let lastError: string | null = null;
+
+      if (supplier.orderChannel === OrderChannel.EMAIL && supplier.email) {
+        try {
+          const report: TabularReport = {
+            reportKey: 'order-h730a',
+            title: `Order for Raw Provisions — ${supplier.name}`,
+            formNo: `Health 730 A (${order.docNo})`,
+            hospitalName,
+            periodLabel: `${formatColomboDateDisplay(order.dietDate)} · Deliver ${formatColomboTime(order.deliveryAt)}`,
+            signatureBlock: {
+              approverLabel: 'Approved Officer (Circ. para 9.4)',
+              approvedBy: `${actor.fullName}, ${actor.designation}`,
+              approvedAt: formatColomboDateTime(approvedAt),
+            },
+            columns: [
+              { key: 'serial', header: 'Serial' },
+              { key: 'item', header: 'Item' },
+              { key: 'diets', header: 'Diets', align: 'right' },
+              { key: 'extras', header: 'Extras', align: 'right' },
+              { key: 'total', header: 'Total Order', align: 'right' },
+              { key: 'unit', header: 'Unit' },
+            ],
+            rows: supLines.map((l) => ({
+              serial: l.foodItem.serial,
+              item: l.isMorningItem ? `${l.foodItem.name} (Morning)` : l.foodItem.name,
+              diets: Number(l.dietsQty),
+              extras: Number(l.extrasQty),
+              total: Number(l.orderQty),
+              unit: l.orderUnit,
+            })),
+            footerNote: 'Quality and substitutes follow Schedule 1 and paragraph 12 of MOH General Circular 01-21/2015.',
+          };
+
+          const [pdfBuf, xlsxBuf] = await Promise.all([
+            buildReportPdf(report, actor.fullName),
+            buildReportXlsx(report, actor.fullName),
+          ]);
+
+          const res = await sendDietDeskEmail({
+            emailCode: 'E-11',
+            kind: EmailKind.ORDER,
+            to: [supplier.email],
+            cc: [dietOfficeEmail],
+            subject: `${emergencyPrefix}Order ${order.docNo} — ${hospitalName} — deliver ${formatColomboDateDisplay(order.deliveryAt)} ${formatColomboTime(order.deliveryAt)}`,
+            titleLine: `${emergencyPrefix}Order ${order.docNo}`,
+            greeting: `Dear ${supplier.name},`,
+            introText: `Please supply the items below to ${order.deliveryPlace} by ${formatColomboDateDisplay(order.deliveryAt)} ${formatColomboTime(order.deliveryAt)}.`,
+            table: {
+              headers: ['Serial', 'Item', 'Quantity', 'Unit'],
+              rows: supLines.map((l) => [
+                l.foodItem.serial,
+                l.isMorningItem ? `${l.foodItem.name} ☀` : l.foodItem.name,
+                l.orderUnit === 'kg' ? Number(l.orderQty).toFixed(2) : String(Number(l.orderQty)),
+                l.orderUnit,
+              ]),
+            },
+            facts: [
+              { label: 'Order', value: order.docNo },
+              { label: 'Approved by', value: `${actor.fullName}, ${actor.designation}, ${formatColomboTime(approvedAt)}` },
+            ],
+            closingText: `Quality and substitutes follow Schedule 1 and paragraph 12 of MOH General Circular 01-21/2015. Questions: ${dietOfficePhone}.`,
+            attachments: [
+              { filename: `Order_H730A_${safeDocNo}_${supplier.code}_${order.dietDate}.pdf`, content: pdfBuf, contentType: 'application/pdf' },
+              {
+                filename: `Order_${safeDocNo}_${supplier.code}_${order.dietDate}.xlsx`,
+                content: xlsxBuf,
+                contentType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+              },
+            ],
+            relatedId: order.id,
+          });
+
+          if (res.status === 'SENT') {
+            dispatchStatus = DispatchStatus.SENT;
+            sentCount++;
+          } else {
+            dispatchStatus = DispatchStatus.FAILED;
+            lastError = res.error ?? 'Email send failed';
+            failedCount++;
+          }
+        } catch (err) {
+          dispatchStatus = DispatchStatus.FAILED;
+          lastError = err instanceof Error ? err.message : String(err);
+          failedCount++;
+        }
+      } else {
+        dispatchStatus = DispatchStatus.PHONED;
+      }
+
+      const existingDisp = await prisma.orderDispatch.findUnique({
+        where: { orderId_supplierId: { orderId: order.id, supplierId } },
+      });
+      await prisma.orderDispatch.upsert({
+        where: { orderId_supplierId: { orderId: order.id, supplierId } },
+        update: {
+          status: dispatchStatus,
+          attempts: supplier.orderChannel === OrderChannel.EMAIL ? (existingDisp?.attempts ?? 0) + 1 : 0,
+          sentAt: dispatchStatus === DispatchStatus.SENT ? new Date() : null,
+          lastError,
+        },
+        create: {
+          orderId: order.id,
+          supplierId,
+          channel: supplier.orderChannel,
+          status: dispatchStatus,
+          attempts: supplier.orderChannel === OrderChannel.EMAIL ? 1 : 0,
+          sentAt: dispatchStatus === DispatchStatus.SENT ? new Date() : null,
+          lastError,
+        },
+      });
+
+      if (dispatchStatus === DispatchStatus.FAILED) {
+        await writeAudit({
+          userId: actor.id,
+          action: 'ORDER_DISPATCH_FAILED',
+          entity: 'Order',
+          entityId: order.id,
+          after: { supplierId, supplierName: supplier.name, emailCode: 'E-11', error: lastError },
+        });
+      } else if (options?.isResend && dispatchStatus === DispatchStatus.SENT) {
+        await writeAudit({
+          userId: actor.id,
+          action: 'ORDER_DISPATCH_RESENT',
+          entity: 'Order',
+          entityId: order.id,
+          after: { supplierId, supplierName: supplier.name, emailCode: 'E-11' },
+        });
+      }
+    }
+  }
+
+  // Recompute order status from ALL dispatches on this order
+  const allDispatches = await prisma.orderDispatch.findMany({ where: { orderId: order.id } });
+  const totalFailed = allDispatches.filter((d) => d.status === DispatchStatus.FAILED).length;
+  const totalSent = allDispatches.filter((d) => d.status === DispatchStatus.SENT || d.status === DispatchStatus.PHONED).length;
+
+  const finalStatus =
+    totalFailed > 0 && totalSent > 0
+      ? OrderStatus.PARTLY_SENT
+      : totalFailed === 0
+        ? OrderStatus.SENT
+        : OrderStatus.APPROVED;
+
+  const updatedOrder = await prisma.order.update({
+    where: { id: order.id },
+    data: { status: finalStatus },
+    include: { dispatches: { include: { supplier: true } } },
+  });
+
+  return { order: updatedOrder, sentCount, failedCount };
+}
+
 export async function approveOrder(orderId: string, user: SessionUser) {
   const order = await prisma.order.findUnique({
     where: { id: orderId },
@@ -797,266 +1184,42 @@ export async function approveOrder(orderId: string, user: SessionUser) {
     });
   });
 
-  // Dispatch emails AFTER approval ONLY (BR-6.6, TC-ORD-03, TC-ORD-04)
-  const hospital = await prisma.hospital.findFirst();
-  const hospitalName = hospital?.name || 'Base Hospital';
-  const dietOfficeEmail = hospital?.dietOfficeEmail || process.env.DIET_OFFICE_EMAIL || 'diet.office@hospital.local';
-  const dietOfficePhone = hospital?.phone || process.env.DIET_OFFICE_PHONE || '0705239939';
+  // Dispatch emails AFTER approval ONLY (decoupled: send failures never fail approval with HTTP 500 — DEF-DR-06)
+  const dispatched = await dispatchOrderEmails({ ...order, approvedAt }, user);
+  return dispatched.order;
+}
 
-  let sentCount = 0;
-  let failedCount = 0;
-
-  if (order.type === OrderType.URGENT_READY_MADE && order.specialSituation) {
-    const vendor = order.specialSituation.arrangement.vendorSupplier;
-    const byMealMap = new Map<string, { meal: string; packet: string; qty: number }>();
-    for (const l of order.readyMadeLines) {
-      const k = `${l.mealSlot}|${l.packetType.name}`;
-      const cur = byMealMap.get(k);
-      if (cur) cur.qty += l.qty;
-      else byMealMap.set(k, { meal: l.mealSlot, packet: l.packetType.name, qty: l.qty });
-    }
-    const mealTotals = [...byMealMap.values()];
-
-    const report: TabularReport = {
-      reportKey: 'ready-made-order',
-      title: `Ready-Made Meal Order ${order.docNo}`,
-      formNo: `Standby Contract ${order.specialSituation.arrangement.contractRef}`,
-      hospitalName,
-      periodLabel: formatColomboDateDisplay(order.dietDate),
-      signatureBlock: {
-        approvedBy: `${user.fullName}, ${user.designation}`,
-        approvedAt: formatColomboDateTime(approvedAt),
-      },
-      columns: [
-        { key: 'meal', header: 'Meal' },
-        { key: 'packet', header: 'Packet type' },
-        { key: 'qty', header: 'Packets', align: 'right' },
-      ],
-      rows: mealTotals,
-      extraSheets: [
-        {
-          name: 'ByWard',
-          columns: [
-            { key: 'ward', header: 'Ward' },
-            { key: 'meal', header: 'Meal' },
-            { key: 'packet', header: 'Packet type' },
-            { key: 'qty', header: 'Packets' },
-          ],
-          rows: order.readyMadeLines.map((l) => ({
-            ward: l.ward.name,
-            meal: l.mealSlot,
-            packet: l.packetType.name,
-            qty: l.qty,
-          })),
-        },
-        {
-          name: 'Extras',
-          columns: [
-            { key: 'item', header: 'Extra item' },
-            { key: 'qty', header: 'Quantity' },
-          ],
-          rows: order.readyMadeExtras.map((e) => ({ item: e.standbyExtraItem.name, qty: e.qty })),
-        },
-      ],
-    };
-
-    const [pdfBuf, xlsxBuf] = await Promise.all([
-      buildReportPdf(report, user.fullName),
-      buildReportXlsx(report, user.fullName),
-    ]);
-
-    const safeDocNo = order.docNo.replace(/\//g, '-');
-    let dispatchStatus: DispatchStatus = DispatchStatus.QUEUED;
-    let lastError: string | null = null;
-
-    if (vendor.email) {
-      const res = await sendDietDeskEmail({
-        emailCode: 'E-12',
-        kind: EmailKind.ORDER,
-        to: [vendor.email],
-        cc: [dietOfficeEmail],
-        subject: `Ready-made meal order ${order.docNo} — ${hospitalName} — from ${formatColomboDateDisplay(order.dietDate)}`,
-        titleLine: `Ready-made meal order ${order.docNo}`,
-        greeting: `Dear ${vendor.name},`,
-        introText: `Under standby arrangement ${order.specialSituation.arrangement.contractRef}, please supply the meals below to ${order.deliveryPlace}. Reason: ${order.specialSituation.reasonText || order.specialSituation.reason}.`,
-        table: {
-          headers: ['Meal', 'Packet type', 'Packets'],
-          rows: mealTotals.map((m) => [m.meal, m.packet, String(m.qty)]),
-        },
-        extraTable:
-          order.readyMadeExtras.length > 0
-            ? {
-                headers: ['Extra item', 'Quantity'],
-                rows: order.readyMadeExtras.map((e) => [e.standbyExtraItem.name, String(e.qty)]),
-              }
-            : undefined,
-        closingText: `Ward-by-ward counts are in the attachments; the hospital kitchen distributes to wards. Questions: ${dietOfficePhone}.`,
-        attachments: [
-          { filename: `ReadyMadeOrder_${safeDocNo}_${order.dietDate}.pdf`, content: pdfBuf, contentType: 'application/pdf' },
-          {
-            filename: `ReadyMadeOrder_${safeDocNo}_${order.dietDate}.xlsx`,
-            content: xlsxBuf,
-            contentType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-          },
-        ],
-        relatedId: order.id,
-      });
-      if (res.status === 'SENT') {
-        dispatchStatus = DispatchStatus.SENT;
-        sentCount++;
-      } else {
-        dispatchStatus = DispatchStatus.FAILED;
-        lastError = res.error ?? 'Failed';
-        failedCount++;
-      }
-    }
-
-    await prisma.orderDispatch.upsert({
-      where: { orderId_supplierId: { orderId: order.id, supplierId: vendor.id } },
-      update: { status: dispatchStatus, attempts: 1, sentAt: dispatchStatus === 'SENT' ? new Date() : null, lastError },
-      create: {
-        orderId: order.id,
-        supplierId: vendor.id,
-        channel: vendor.orderChannel,
-        status: dispatchStatus,
-        attempts: 1,
-        sentAt: dispatchStatus === 'SENT' ? new Date() : null,
-        lastError,
-      },
-    });
-  } else {
-    // Raw provisions: one email per supplier, ONLY its own lines (BR-6.1, E-11, TC-ORD-03)
-    const linesBySupplier = new Map<string, typeof order.lines>();
-    for (const l of order.lines) {
-      const arr = linesBySupplier.get(l.supplierId) ?? [];
-      arr.push(l);
-      linesBySupplier.set(l.supplierId, arr);
-    }
-
-    const emergencyPrefix = order.type === OrderType.EMERGENCY ? 'EMERGENCY ' : '';
-    const safeDocNo = order.docNo.replace(/\//g, '-');
-
-    for (const [supplierId, supLines] of linesBySupplier.entries()) {
-      const supplier = supLines[0]!.supplier;
-      let dispatchStatus: DispatchStatus = DispatchStatus.QUEUED;
-      let lastError: string | null = null;
-
-      if (supplier.orderChannel === OrderChannel.EMAIL && supplier.email) {
-        const report: TabularReport = {
-          reportKey: 'order-h730a',
-          title: `Order for Raw Provisions — ${supplier.name}`,
-          formNo: `Health 730 A (${order.docNo})`,
-          hospitalName,
-          periodLabel: `${formatColomboDateDisplay(order.dietDate)} · Deliver ${formatColomboTime(order.deliveryAt)}`,
-          signatureBlock: {
-            approverLabel: 'Approved Officer (Circ. para 9.4)',
-            approvedBy: `${user.fullName}, ${user.designation}`,
-            approvedAt: formatColomboDateTime(approvedAt),
-          },
-          columns: [
-            { key: 'serial', header: 'Serial' },
-            { key: 'item', header: 'Item' },
-            { key: 'diets', header: 'Diets', align: 'right' },
-            { key: 'extras', header: 'Extras', align: 'right' },
-            { key: 'total', header: 'Total Order', align: 'right' },
-            { key: 'unit', header: 'Unit' },
-          ],
-          rows: supLines.map((l) => ({
-            serial: l.foodItem.serial,
-            item: l.isMorningItem ? `${l.foodItem.name} (Morning)` : l.foodItem.name,
-            diets: Number(l.dietsQty),
-            extras: Number(l.extrasQty),
-            total: Number(l.orderQty),
-            unit: l.orderUnit,
-          })),
-          footerNote: 'Quality and substitutes follow Schedule 1 and paragraph 12 of MOH General Circular 01-21/2015.',
-        };
-
-        const [pdfBuf, xlsxBuf] = await Promise.all([
-          buildReportPdf(report, user.fullName),
-          buildReportXlsx(report, user.fullName),
-        ]);
-
-        const res = await sendDietDeskEmail({
-          emailCode: 'E-11',
-          kind: EmailKind.ORDER,
-          to: [supplier.email],
-          cc: [dietOfficeEmail],
-          subject: `${emergencyPrefix}Order ${order.docNo} — ${hospitalName} — deliver ${formatColomboDateDisplay(order.deliveryAt)} ${formatColomboTime(order.deliveryAt)}`,
-          titleLine: `${emergencyPrefix}Order ${order.docNo}`,
-          greeting: `Dear ${supplier.name},`,
-          introText: `Please supply the items below to ${order.deliveryPlace} by ${formatColomboDateDisplay(order.deliveryAt)} ${formatColomboTime(order.deliveryAt)}.`,
-          table: {
-            headers: ['Serial', 'Item', 'Quantity', 'Unit'],
-            rows: supLines.map((l) => [
-              l.foodItem.serial,
-              l.isMorningItem ? `${l.foodItem.name} ☀` : l.foodItem.name,
-              l.orderUnit === 'kg' ? Number(l.orderQty).toFixed(2) : String(Number(l.orderQty)),
-              l.orderUnit,
-            ]),
-          },
-          facts: [
-            { label: 'Order', value: order.docNo },
-            { label: 'Approved by', value: `${user.fullName}, ${user.designation}, ${formatColomboTime(approvedAt)}` },
-          ],
-          closingText: `Quality and substitutes follow Schedule 1 and paragraph 12 of MOH General Circular 01-21/2015. Questions: ${dietOfficePhone}.`,
-          attachments: [
-            { filename: `Order_H730A_${safeDocNo}_${supplier.code}_${order.dietDate}.pdf`, content: pdfBuf, contentType: 'application/pdf' },
-            {
-              filename: `Order_${safeDocNo}_${supplier.code}_${order.dietDate}.xlsx`,
-              content: xlsxBuf,
-              contentType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-            },
-          ],
-          relatedId: order.id,
-        });
-
-        if (res.status === 'SENT') {
-          dispatchStatus = DispatchStatus.SENT;
-          sentCount++;
-        } else {
-          dispatchStatus = DispatchStatus.FAILED;
-          lastError = res.error ?? 'Failed';
-          failedCount++;
-        }
-      } else {
-        // Phone / CFC order
-        dispatchStatus = DispatchStatus.PHONED;
-      }
-
-      await prisma.orderDispatch.upsert({
-        where: { orderId_supplierId: { orderId: order.id, supplierId } },
-        update: {
-          status: dispatchStatus,
-          attempts: supplier.orderChannel === OrderChannel.EMAIL ? 1 : 0,
-          sentAt: dispatchStatus === DispatchStatus.SENT ? new Date() : null,
-          lastError,
-        },
-        create: {
-          orderId: order.id,
-          supplierId,
-          channel: supplier.orderChannel,
-          status: dispatchStatus,
-          attempts: supplier.orderChannel === OrderChannel.EMAIL ? 1 : 0,
-          sentAt: dispatchStatus === DispatchStatus.SENT ? new Date() : null,
-          lastError,
-        },
-      });
-    }
+export async function resendOrderDispatch(orderId: string, user: SessionUser, supplierId?: string) {
+  const order = await prisma.order.findUnique({
+    where: { id: orderId },
+    include: {
+      lines: { include: { foodItem: true, supplier: true } },
+      readyMadeLines: { include: { packetType: true, ward: true } },
+      readyMadeExtras: { include: { standbyExtraItem: true } },
+      specialSituation: { include: { arrangement: { include: { vendorSupplier: true } } } },
+      dispatches: true,
+    },
+  });
+  if (!order) throw new AppError('NOT_FOUND', 'Order not found.', 404);
+  if (!([OrderStatus.APPROVED, OrderStatus.PARTLY_SENT] as OrderStatus[]).includes(order.status)) {
+    throw new AppError('CONFLICT', 'Only approved orders with unsent emails can be resent.', 409);
   }
 
-  const finalStatus =
-    failedCount > 0 && sentCount > 0
-      ? OrderStatus.PARTLY_SENT
-      : failedCount === 0
-        ? OrderStatus.SENT
-        : OrderStatus.APPROVED;
+  const failedSupplierIds = new Set(
+    order.dispatches
+      .filter((d) => d.status === DispatchStatus.FAILED || d.status === DispatchStatus.QUEUED)
+      .filter((d) => !supplierId || d.supplierId === supplierId)
+      .map((d) => d.supplierId),
+  );
+  if (failedSupplierIds.size === 0 && order.type === OrderType.URGENT_READY_MADE && order.specialSituation) {
+    failedSupplierIds.add(order.specialSituation.arrangement.vendorSupplier.id);
+  }
 
-  return prisma.order.update({
-    where: { id: order.id },
-    data: { status: finalStatus },
-    include: { dispatches: { include: { supplier: true } } },
+  const dispatched = await dispatchOrderEmails(order, user, {
+    onlySupplierIds: failedSupplierIds,
+    isResend: true,
   });
+  return dispatched.order;
 }
 
 export async function returnOrder(

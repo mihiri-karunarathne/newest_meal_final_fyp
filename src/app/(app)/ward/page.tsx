@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { Suspense, useEffect, useState, useCallback } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { useApp } from '@/components/AppShell';
 import { BoardPatient, DietPanel, ExtraFoodOption } from '@/components/DietPanel';
 
@@ -11,11 +12,14 @@ interface WardOption {
   name: string;
 }
 
-export default function WardBoardPage() {
+function WardBoardPageInner() {
   const { user, toast } = useApp();
+  const searchParams = useSearchParams();
+  const requestedWardId = searchParams.get('ward');
   const isMO = user.roles.includes('MO');
   const [wards, setWards] = useState<WardOption[]>([]);
   const [selectedWardId, setSelectedWardId] = useState<string>('');
+  const [wardAccessDenied, setWardAccessDenied] = useState(false);
   const [patients, setPatients] = useState<BoardPatient[]>([]);
   const [variant, setVariant] = useState('V');
   const [extraFoodItems, setExtraFoodItems] = useState<ExtraFoodOption[]>([]);
@@ -26,11 +30,24 @@ export default function WardBoardPage() {
     fetch('/api/v1/wards')
       .then((r) => r.json())
       .then((d) => {
-        const list = d.wards || [];
+        const list: WardOption[] = d.wards || [];
         setWards(list);
-        if (list.length > 0) setSelectedWardId(list[0].id);
+        if (requestedWardId) {
+          const match = list.find((w) => w.id === requestedWardId || w.code === requestedWardId);
+          if (match) {
+            setSelectedWardId(match.id);
+            setWardAccessDenied(false);
+          } else {
+            setWardAccessDenied(true);
+            setSelectedWardId('');
+            setLoading(false);
+          }
+        } else {
+          setWardAccessDenied(false);
+          if (list.length > 0 && list[0]) setSelectedWardId(list[0].id);
+        }
       });
-  }, []);
+  }, [requestedWardId]);
 
   const loadBoard = useCallback(async () => {
     if (!selectedWardId) return;
@@ -69,6 +86,15 @@ export default function WardBoardPage() {
 
   return (
     <div>
+      {wardAccessDenied && (
+        <div role="alert" className="bg-alert-soft border border-alert rounded-l p-5 mb-5">
+          <strong className="text-alert block text-[17px] mb-1">No access to this ward</strong>
+          <p className="m-0 text-[15px]">
+            You are not assigned to the requested ward. Choose one of your assigned wards below.
+          </p>
+        </div>
+      )}
+
       <h1 className="text-[28px] font-bold leading-tight mb-1">{currentWard?.name || 'Ward beds'}</h1>
 
       {isMO && needCount > 0 && (
@@ -95,7 +121,10 @@ export default function WardBoardPage() {
               key={w.id}
               type="button"
               aria-pressed={w.id === selectedWardId}
-              onClick={() => setSelectedWardId(w.id)}
+              onClick={() => {
+                setWardAccessDenied(false);
+                setSelectedWardId(w.id);
+              }}
               className={`min-h-[44px] px-4 ${
                 w.id === selectedWardId ? 'bg-primary text-primary-ink font-bold' : 'bg-surface hover:bg-sunken'
               }`}
@@ -193,5 +222,13 @@ export default function WardBoardPage() {
         onToast={toast}
       />
     </div>
+  );
+}
+
+export default function WardBoardPage() {
+  return (
+    <Suspense fallback={<div className="h-48 bg-surface border border-line rounded-l animate-pulse" />}>
+      <WardBoardPageInner />
+    </Suspense>
   );
 }

@@ -3,6 +3,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { useApp } from '@/components/AppShell';
 import { ChoiceWithOther } from '@/components/ChoiceWithOther';
+import { getAllowedDonationUnits, getDefaultDonationUnit } from '@/domain/donations';
 
 interface DonationRecord {
   id: string;
@@ -29,7 +30,7 @@ export default function DonationsPage() {
   const isKitchen = user.roles.includes('RECEIVING');
 
   const [donations, setDonations] = useState<DonationRecord[]>([]);
-  const [foodItems, setFoodItems] = useState<Array<{ id: string; name: string }>>([]);
+  const [foodItems, setFoodItems] = useState<Array<{ id: string; name: string; baseUnit: string }>>([]);
   const [wards, setWards] = useState<Array<{ id: string; name: string }>>([]);
 
   // Clerk form
@@ -62,6 +63,24 @@ export default function DonationsPage() {
   useEffect(() => {
     load();
   }, [load]);
+
+  const selectedFoodItem = itemId && itemId !== 'OTHER' ? foodItems.find((fi) => fi.id === itemId) ?? null : null;
+  const allowedUnits = selectedFoodItem
+    ? getAllowedDonationUnits(selectedFoodItem.baseUnit)
+    : ['kg', 'each', 'packets', 'litres'];
+
+  const handleItemChange = (nextId: string) => {
+    setItemId(nextId);
+    if (nextId && nextId !== 'OTHER') {
+      const fi = foodItems.find((x) => x.id === nextId);
+      if (fi) {
+        const nextAllowed = getAllowedDonationUnits(fi.baseUnit);
+        if (!nextAllowed.includes(unit)) {
+          setUnit(getDefaultDonationUnit(fi.baseUnit));
+        }
+      }
+    }
+  };
 
   const handleRecord = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -188,7 +207,7 @@ export default function DonationsPage() {
               label="Item (raw or packed only)"
               value={itemId}
               otherText={otherItem}
-              onChange={setItemId}
+              onChange={handleItemChange}
               onOtherChange={setOtherItem}
               showError={showErr}
               placeholder="e.g. Kurakkan flour"
@@ -216,14 +235,15 @@ export default function DonationsPage() {
                 </label>
                 <select
                   id="don-unit"
-                  value={unit}
+                  value={allowedUnits.includes(unit) ? unit : allowedUnits[0]}
                   onChange={(e) => setUnit(e.target.value)}
                   className="min-h-[44px] px-3 rounded-s border border-line bg-surface"
                 >
-                  <option value="kg">kg</option>
-                  <option value="each">each</option>
-                  <option value="packets">packets</option>
-                  <option value="litres">litres</option>
+                  {allowedUnits.map((u) => (
+                    <option key={u} value={u}>
+                      {u}
+                    </option>
+                  ))}
                 </select>
               </div>
             </div>

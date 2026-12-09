@@ -238,6 +238,7 @@ export function computeBillBadges(params: {
   amountPaid: number | null;
   paidDate: string | null;
   enteredAt: Date;
+  receivedDate?: string | null; // YYYY-MM-DD (DEF-DR-04; falls back to enteredAt for legacy bills)
   today?: string; // YYYY-MM-DD
 }): {
   status: 'BILL_RECEIVED' | 'PAID';
@@ -250,13 +251,15 @@ export function computeBillBadges(params: {
   const statusLabel = isPaid ? 'Paid' : 'Bill received';
   const badges: Array<{ code: 'PAYMENT_DUE' | 'BILL_LATE' | 'CHECK_AGAINST_ORDERS'; label: string }> = [];
 
-  // 1. Not paid within 7 days of entry -> "Payment due"
-  const enteredDate = todayColomboDate(params.enteredAt);
-  if (!isPaid && diffDays(enteredDate, today) > 7) {
+  // Use bill received date when set, falling back to enteredAt for existing legacy bills (DEF-DR-04)
+  const effectiveReceivedDate = params.receivedDate || todayColomboDate(params.enteredAt);
+
+  // 1. Not paid within 7 days of received date -> "Payment due"
+  if (!isPaid && diffDays(effectiveReceivedDate, today) > 7) {
     badges.push({ code: 'PAYMENT_DUE', label: 'Payment due' });
   }
 
-  // 2. Bill entered after the 5th of the next month -> "Bill received late"
+  // 2. Bill received after the 5th of the next month -> "Bill received late"
   const [yStr, mStr] = params.billMonth.split('-');
   const y = Number(yStr);
   const m = Number(mStr);
@@ -264,7 +267,7 @@ export function computeBillBadges(params: {
     const nextY = m === 12 ? y + 1 : y;
     const nextM = m === 12 ? 1 : m + 1;
     const fifthOfNextMonth = `${String(nextY).padStart(4, '0')}-${String(nextM).padStart(2, '0')}-05`;
-    if (enteredDate > fifthOfNextMonth) {
+    if (effectiveReceivedDate > fifthOfNextMonth) {
       badges.push({ code: 'BILL_LATE', label: 'Bill received late' });
     }
   }

@@ -8,7 +8,7 @@ import { writeAudit } from '@/server/audit';
 import { handleApiError, parseBody } from '@/server/http';
 import { AppError } from '@/lib/errors';
 import { OTHER_REQUIRED_MESSAGE } from '@/domain/other-choice';
-import { approveOrder, cancelOrder, returnOrder, submitOrder } from '@/server/services/day-order.service';
+import { approveOrder, cancelOrder, resendOrderDispatch, returnOrder, submitOrder } from '@/server/services/day-order.service';
 
 export async function GET(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
@@ -113,6 +113,10 @@ const postActionSchema = z
       supplierId: z.string().min(1),
       phoneRef: z.string().trim().min(2, 'Enter a phone reference or contact name'),
     }),
+    z.object({
+      action: z.literal('resend'),
+      supplierId: z.string().min(1).optional(),
+    }),
   ])
   .superRefine((d, ctx) => {
     if (d.action === 'return' && d.category === ReturnReasonCategory.OTHER && (!d.otherText || d.otherText.trim().length < 3)) {
@@ -137,7 +141,28 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     if (body.action === 'approve') {
       assertCan(user, 'order:approve');
       const order = await approveOrder(id, user);
-      return NextResponse.json({ order });
+      const hasFailed = order.dispatches.some((d) => d.status === DispatchStatus.FAILED);
+      return NextResponse.json({
+        order,
+        emailFailed: hasFailed,
+        message: hasFailed
+          ? 'Order approved, but email not sent — use Resend to try again.'
+          : 'Order approved and emails sent.',
+      });
+    }
+    if (body.action === 'resend') {
+      if (!user.roles.includes('APPROVER') && !user.roles.includes('CLERK')) {
+        assertCan(user, 'order:approve');
+      }
+      const order = await resendOrderDispatch(id, user, body.supplierId);
+      const hasFailed = order.dispatches.some((d) => d.status === DispatchStatus.FAILED);
+      return NextResponse.json({
+        order,
+        emailFailed: hasFailed,
+        message: hasFailed
+          ? 'Email could still not be sent — check SMTP settings and try Resend again.'
+          : 'Email sent successfully.',
+      });
     }
     if (body.action === 'return') {
       assertCan(user, 'order:approve');

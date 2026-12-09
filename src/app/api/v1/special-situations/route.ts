@@ -38,16 +38,29 @@ export async function GET() {
 
     let activeOrder = null;
     if (activeSituation) {
-      activeOrder = await prisma.order.findFirst({
+      const activeOrderRaw = await prisma.order.findFirst({
         where: { specialSituationId: activeSituation.id },
         include: {
           readyMadeLines: { include: { ward: true, packetType: true } },
           readyMadeExtras: { include: { standbyExtraItem: true } },
-          unmappedPatients: { include: { snapshotLine: { include: { ward: true } } } },
+          unmappedPatients: { include: { ward: true, snapshotLine: { include: { ward: true } } } },
           dispatches: { include: { supplier: true } },
         },
         orderBy: { createdAt: 'desc' },
       });
+      activeOrder = activeOrderRaw
+        ? {
+            ...activeOrderRaw,
+            unmappedPatients: activeOrderRaw.unmappedPatients.map((u) => ({
+              ...u,
+              snapshotLine: u.snapshotLine ?? {
+                bedLabel: u.bedLabel ?? '',
+                dietTypeCode: u.dietTypeCode ?? null,
+                ward: u.ward ?? { name: 'Ward' },
+              },
+            })),
+          }
+        : null;
     }
 
     return NextResponse.json({ activeSituation, activeOrder, activeArrangement, wards, history });
@@ -148,11 +161,11 @@ export async function POST(req: NextRequest) {
       extraRules,
     });
 
-    const dietDate = todayColomboDate(now);
+    const dietDate = todayColomboDate();
     const count = (await prisma.order.count({ where: { docNo: { startsWith: 'RM/' } } })) + 1;
     const docNo = `RM/${dietDate.slice(0, 4)}/${String(count).padStart(4, '0')}`;
 
-    const scaleVersion = await prisma.scaleVersion.findFirst({ where: { active: true } });
+    const patientById = new Map(patients.map((p) => [p.id, p]));
 
     const result = await prisma.$transaction(async (tx) => {
       const situation = await tx.specialSituation.create({
@@ -168,48 +181,13 @@ export async function POST(req: NextRequest) {
         },
       });
 
-      // Ensure a snapshot exists to link unmapped patients cleanly
-      let snap = await tx.snapshot.findUnique({
-        where: { dietDate_window: { dietDate, window: OrderWindow.A } },
-        include: { lines: true },
-      });
-      if (!snap && scaleVersion) {
-        snap = await tx.snapshot.create({
-          data: {
-            dietDate,
-            window: OrderWindow.A,
-            variant: 'V',
-            cutoffAt: now,
-            scaleVersionId: scaleVersion.id,
-            lines: {
-              create: patients.map((p) => {
-                const d = p.dietEntries[0];
-                return {
-                  patientId: p.id,
-                  wardId: p.wardId,
-                  bedLabel: p.bed.label,
-                  bhtNo: p.bhtNo,
-                  patientName: p.fullName,
-                  dietTypeCode: d?.dietTypeCode ?? null,
-                  dietCode: d?.allFromHome ? 'ND' : (d?.dietTypeCode ?? null),
-                  portion: d?.portion ?? null,
-                  slots: body.mealSlots,
-                  takesMilk: d?.takesMilk ?? true,
-                };
-              }),
-            },
-          },
-          include: { lines: true },
-        });
-      }
-
-      const snapLineByPatient = new Map((snap?.lines ?? []).map((sl) => [sl.patientId, sl]));
-
-      const order = await tx.order.create({
+      // DEF-DR-03: Never create the normal Window A Snapshot here — keep special situation
+      // ready-made orders completely independent from the 12:00 freeze snapshot!
+      const orderRaw = await tx.order.create({
         data: {
           docNo,
           type: OrderType.URGENT_READY_MADE,
-          snapshotId: snap?.id ?? null,
+          snapshotId: null,
           specialSituationId: situation.id,
           dietDate,
           window: OrderWindow.A,
@@ -234,17 +212,38 @@ export async function POST(req: NextRequest) {
           },
           unmappedPatients: {
             create: calc.unmappedPatients
-              .map((u) => snapLineByPatient.get(u.patientId))
-              .filter(Boolean)
-              .map((sl) => ({ snapshotLineId: sl!.id })),
+              .map((u) => {
+                const pat = patientById.get(u.patientId);
+                if (!pat) return null;
+                return {
+                  patientId: pat.id,
+                  wardId: pat.wardId,
+                  bedLabel: pat.bed.label,
+                  bhtNo: pat.bhtNo,
+                  dietTypeCode: pat.dietEntries[0]?.dietTypeCode ?? u.dietTypeCode ?? null,
+                };
+              })
+              .filter((x): x is NonNullable<typeof x> => Boolean(x)),
           },
         },
         include: {
           readyMadeLines: { include: { ward: true, packetType: true } },
           readyMadeExtras: { include: { standbyExtraItem: true } },
-          unmappedPatients: { include: { snapshotLine: { include: { ward: true } } } },
+          unmappedPatients: { include: { ward: true, snapshotLine: { include: { ward: true } } } },
         },
       });
+
+      const order = {
+        ...orderRaw,
+        unmappedPatients: orderRaw.unmappedPatients.map((u) => ({
+          ...u,
+          snapshotLine: u.snapshotLine ?? {
+            bedLabel: u.bedLabel ?? '',
+            dietTypeCode: u.dietTypeCode ?? null,
+            ward: u.ward ?? { name: 'Ward' },
+          },
+        })),
+      };
 
       await writeAudit({
         userId: user.id,

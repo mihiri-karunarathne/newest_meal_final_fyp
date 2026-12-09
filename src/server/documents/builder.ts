@@ -156,12 +156,27 @@ export async function buildReportPdf(report: TabularReport, generatedBy: string)
   return Buffer.from(raw);
 }
 
+/**
+ * Shared ExcelJS worksheet name sanitizer (DEF-DR-06).
+ * Removes invalid characters (* ? : \ / [ ]), trims apostrophes/whitespace,
+ * and caps length at Excel's 31-character limit.
+ */
+export function sanitizeWorksheetName(raw: string, fallback = 'Sheet'): string {
+  const cleaned = String(raw ?? '')
+    .replace(/[\*\?:\\\/\[\]]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .replace(/^'+|'+$/g, '')
+    .trim();
+  const capped = cleaned.slice(0, 31).replace(/'+$/g, '').trim();
+  return capped || fallback;
+}
+
 export async function buildReportXlsx(report: TabularReport, generatedBy: string): Promise<Buffer> {
   const wb = new ExcelJS.Workbook();
   wb.creator = 'DietDesk';
   wb.created = new Date();
 
-  const sheet = wb.addWorksheet(report.title.slice(0, 31));
+  const sheet = wb.addWorksheet(sanitizeWorksheetName(report.title, 'Report'));
   sheet.columns = report.columns.map((c) => ({
     header: c.header,
     key: c.key,
@@ -181,7 +196,7 @@ export async function buildReportXlsx(report: TabularReport, generatedBy: string
   }
 
   for (const extra of report.extraSheets ?? []) {
-    const es = wb.addWorksheet(extra.name.slice(0, 31));
+    const es = wb.addWorksheet(sanitizeWorksheetName(extra.name, 'Details'));
     es.columns = extra.columns.map((c) => ({ header: c.header, key: c.key, width: 18 }));
     es.views = [{ state: 'frozen', ySplit: 1 }];
     es.getRow(1).font = { bold: true };

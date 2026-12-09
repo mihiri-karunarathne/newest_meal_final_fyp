@@ -356,6 +356,7 @@ model Ward {
   dietReminders      DietReminder[]
   mealChecks         WardMealCheck[]
   readyMadeLines     ReadyMadeOrderLine[]
+  unmappedPatients   UnmappedPatient[]
 }
 
 model Bed {
@@ -1151,16 +1152,22 @@ model ReadyMadeExtraLine {
 model UnmappedPatient {
   id              String            @id @default(cuid())
   orderId         String
-  snapshotLineId  String
+  snapshotLineId  String?
+  patientId       String?
+  wardId          String?
+  bedLabel        String?
+  bhtNo           String?
+  dietTypeCode    String?
   decision        UnmappedDecision?
   decidedByUserId String?
   decidedAt       DateTime?
 
-  order        Order        @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  snapshotLine SnapshotLine @relation(fields: [snapshotLineId], references: [id])
-  decidedBy    User?        @relation(fields: [decidedByUserId], references: [id])
+  order        Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  snapshotLine SnapshotLine? @relation(fields: [snapshotLineId], references: [id])
+  ward         Ward?         @relation(fields: [wardId], references: [id])
+  decidedBy    User?         @relation(fields: [decidedByUserId], references: [id])
 
-  @@unique([orderId, snapshotLineId])
+  @@index([orderId])
 }
 
 // ============================================================
@@ -1353,6 +1360,7 @@ model SupplierBill {
   shortageDeduction       Decimal  @default(0) @db.Decimal(14, 2)
   deductionOverrideReason String?
   amountPaid              Decimal? @db.Decimal(14, 2)
+  receivedDate            String?  // YYYY-MM-DD (bill arrival date; falls back to enteredAt)
   paidDate                String?  // YYYY-MM-DD
   voucherNo               String?
   enteredById             String

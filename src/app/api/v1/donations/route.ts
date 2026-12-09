@@ -6,7 +6,9 @@ import { assertCan } from '@/server/rbac';
 import { prisma } from '@/server/db';
 import { writeAudit } from '@/server/audit';
 import { handleApiError, parseBody } from '@/server/http';
+import { AppError } from '@/lib/errors';
 import { OTHER_REQUIRED_MESSAGE } from '@/domain/other-choice';
+import { getAllowedDonationUnits } from '@/domain/donations';
 
 export async function GET() {
   try {
@@ -65,6 +67,25 @@ export async function POST(req: NextRequest) {
 
     const body = parseBody(createSchema, await req.json());
     const isOther = !body.foodItemId || body.foodItemId === 'OTHER';
+
+    if (!isOther && body.foodItemId) {
+      const foodItem = await prisma.foodItem.findUnique({
+        where: { id: body.foodItemId },
+        select: { id: true, name: true, baseUnit: true },
+      });
+      if (!foodItem) {
+        throw new AppError('NOT_FOUND', 'Selected food item was not found.', 404, 'foodItemId');
+      }
+      const allowedUnits = getAllowedDonationUnits(foodItem.baseUnit);
+      if (!allowedUnits.includes(body.unit)) {
+        throw new AppError(
+          'VALIDATION',
+          `${foodItem.name} must be recorded in ${allowedUnits.join(' or ')} (not ${body.unit}).`,
+          422,
+          'unit',
+        );
+      }
+    }
 
     const donation = await prisma.$transaction(async (tx) => {
       const created = await tx.donation.create({

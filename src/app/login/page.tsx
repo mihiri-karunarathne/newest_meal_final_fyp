@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import React, { Suspense, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { Eye, EyeOff, Lock } from 'lucide-react';
 
 const DEMO_ACCOUNTS = [
@@ -13,13 +13,20 @@ const DEMO_ACCOUNTS = [
   { username: 'admin', label: 'Hospital Administrator', name: 'Hospital Administrator' },
 ];
 
-export default function LoginPage() {
+function LoginPageInner() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [showPw, setShowPw] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+
+  const rawNext = searchParams.get('next');
+  const safeNext =
+    rawNext && rawNext.startsWith('/') && !rawNext.startsWith('//') && !rawNext.startsWith('/login')
+      ? rawNext
+      : '/';
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -36,7 +43,7 @@ export default function LoginPage() {
         setError(data.error?.message || 'Sign in failed.');
         return;
       }
-      router.push('/');
+      router.push(safeNext);
       router.refresh();
     } catch {
       setError('Cannot reach the server. Check your connection and try again.');
@@ -147,5 +154,13 @@ export default function LoginPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-bg" />}>
+      <LoginPageInner />
+    </Suspense>
   );
 }

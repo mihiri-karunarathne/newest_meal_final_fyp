@@ -43,6 +43,13 @@ interface SubmittedOrder {
     reasonText: string | null;
     arrangement: { contractRef: string; vendorSupplier: { name: string } };
   } | null;
+  dispatches?: Array<{
+    id: string;
+    supplierId: string;
+    status: string;
+    lastError: string | null;
+    supplier: { name: string };
+  }>;
 }
 
 function fmtRs(n: number) {
@@ -64,10 +71,13 @@ export default function ApprovalsPage() {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetch('/api/v1/orders?status=SUBMITTED&includeAvailability=false', { cache: 'no-store' });
+      const res = await fetch('/api/v1/orders?status=SUBMITTED,APPROVED,PARTLY_SENT&includeAvailability=false', { cache: 'no-store' });
       if (res.ok) {
         const d = await res.json();
-        setOrders(d.orders || []);
+        const visible = ((d.orders || []) as SubmittedOrder[]).filter(
+          (o) => o.status === 'SUBMITTED' || (o.dispatches ?? []).some((disp) => disp.status === 'FAILED'),
+        );
+        setOrders(visible);
       }
     } finally {
       setLoading(false);
@@ -91,11 +101,35 @@ export default function ApprovalsPage() {
         toast(d.error?.message || 'Approval failed', 'error');
         return;
       }
-      toast(
-        isReadyMade
-          ? 'Approved. Standby vendor emailed with the packet list.'
-          : 'Approved. Supplier order emails dispatched.',
-      );
+      if (d.emailFailed) {
+        toast(d.message || 'Approved, but email not sent — tap Resend to try again.', 'error');
+      } else {
+        toast(
+          isReadyMade
+            ? 'Approved. Standby vendor emailed with the packet list.'
+            : 'Approved. Supplier order emails dispatched.',
+        );
+      }
+      await load();
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleResend = async (orderId: string) => {
+    setBusy(true);
+    try {
+      const res = await fetch(`/api/v1/orders/${orderId}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'resend' }),
+      });
+      const d = await res.json();
+      if (!res.ok || d.emailFailed) {
+        toast(d.message || d.error?.message || 'Email not sent — try Resend again.', 'error');
+      } else {
+        toast('Order email resent successfully.');
+      }
       await load();
     } finally {
       setBusy(false);
@@ -253,23 +287,51 @@ export default function ApprovalsPage() {
               </div>
             )}
 
+            {(() => {
+              const failedDispatches = (o.dispatches ?? []).filter((disp) => disp.status === 'FAILED');
+              if (failedDispatches.length === 0) return null;
+              return (
+                <div role="alert" className="p-4 rounded-m bg-alert-soft border border-alert flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <strong className="text-alert block">Email not sent — Resend</strong>
+                    <span className="text-[14px]">
+                      Order is approved, but email failed for:{' '}
+                      {failedDispatches.map((fd) => `${fd.supplier.name}${fd.lastError ? ` (${fd.lastError})` : ''}`).join(', ')}.
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => handleResend(o.id)}
+                    className="min-h-[40px] px-4 rounded-m bg-primary text-primary-ink font-bold disabled:opacity-50"
+                  >
+                    Resend
+                  </button>
+                </div>
+              );
+            })()}
+
             <div className="flex flex-wrap gap-3">
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => handleApprove(o.id, isRM)}
-                className="min-h-[44px] px-5 rounded-m bg-primary text-primary-ink font-bold disabled:opacity-50"
-              >
-                {isRM ? 'Approve and send to vendor' : 'Approve and send to suppliers'}
-              </button>
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => setReturnOrderId(o.id)}
-                className="min-h-[44px] px-4 rounded-m border border-alert text-alert bg-surface hover:bg-alert-soft font-bold"
-              >
-                Return to clerk
-              </button>
+              {o.status === 'SUBMITTED' && (
+                <>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => handleApprove(o.id, isRM)}
+                    className="min-h-[44px] px-5 rounded-m bg-primary text-primary-ink font-bold disabled:opacity-50"
+                  >
+                    {isRM ? 'Approve and send to vendor' : 'Approve and send to suppliers'}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => setReturnOrderId(o.id)}
+                    className="min-h-[44px] px-4 rounded-m border border-alert text-alert bg-surface hover:bg-alert-soft font-bold"
+                  >
+                    Return to clerk
+                  </button>
+                </>
+              )}
               {!isRM && (
                 <a
                   href={`/api/v1/reports/order-h730a?orderId=${o.id}&format=pdf`}

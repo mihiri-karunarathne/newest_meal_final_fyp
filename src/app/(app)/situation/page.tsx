@@ -41,6 +41,7 @@ export default function SpecialSituationPage() {
       readyMadeLines: Array<{ id: string; mealSlot: string; qty: number; unitPrice: string; ward: { name: string }; packetType: { name: string } }>;
       readyMadeExtras: Array<{ id: string; qty: number; unitPrice: string; standbyExtraItem: { name: string } }>;
       unmappedPatients: Array<{ id: string; decision: string | null; snapshotLine: { bedLabel: string; dietTypeCode: string | null; ward: { name: string } } }>;
+      dispatches?: Array<{ id: string; status: string; supplierId: string; error: string | null; supplier: { name: string } }>;
     } | null;
     activeArrangement: {
       id: string;
@@ -135,6 +136,27 @@ export default function SpecialSituationPage() {
         return;
       }
       toast('Submitted (Urgent). Approving officers emailed immediately.');
+      await load();
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const resendReadyMade = async () => {
+    if (!data?.activeOrder) return;
+    setBusy(true);
+    try {
+      const res = await fetch(`/api/v1/orders/${data.activeOrder.id}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'resend' }),
+      });
+      const out = await res.json();
+      if (!res.ok) {
+        toast(out.error?.message || 'Could not resend email', 'error');
+        return;
+      }
+      toast(out.message || 'Email resent to standby vendor.', out.emailFailed ? 'error' : 'default');
       await load();
     } finally {
       setBusy(false);
@@ -341,15 +363,32 @@ export default function SpecialSituationPage() {
         </div>
       )}
 
-      {ord && ['APPROVED', 'SENT', 'CLOSED'].includes(ord.status) && (
-        <div className="flex items-center gap-4 bg-ok-soft rounded-l p-5 mb-5">
-          <div className="text-[40px] font-bold leading-none text-ok">✓</div>
-          <p className="m-0 text-[17px]">
-            <strong>Approved and sent to {sit.arrangement.vendorSupplier.name}.</strong>
-            <br />
-            Order {ord.docNo} dispatched with PDF and Excel attachments.
-          </p>
-        </div>
+      {ord && ['APPROVED', 'SENT', 'CLOSED', 'PARTLY_SENT'].includes(ord.status) && (
+        (ord.dispatches ?? []).some((d) => d.status === 'FAILED') ? (
+          <div role="alert" className="flex flex-wrap items-center justify-between gap-4 bg-alert-soft border border-alert rounded-l p-5 mb-5">
+            <p className="m-0 text-[16px]">
+              <strong className="text-alert">Email not sent — Resend.</strong>{' '}
+              Order {ord.docNo} is approved, but the email to {sit.arrangement.vendorSupplier.name} failed.
+            </p>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={resendReadyMade}
+              className="min-h-[42px] px-4 rounded-m bg-alert text-white font-bold disabled:opacity-45"
+            >
+              Resend
+            </button>
+          </div>
+        ) : (
+          <div className="flex items-center gap-4 bg-ok-soft rounded-l p-5 mb-5">
+            <div className="text-[40px] font-bold leading-none text-ok">✓</div>
+            <p className="m-0 text-[17px]">
+              <strong>Approved and sent to {sit.arrangement.vendorSupplier.name}.</strong>
+              <br />
+              Order {ord.docNo} dispatched with PDF and Excel attachments.
+            </p>
+          </div>
+        )
       )}
 
       <div className="bg-surface border border-line rounded-l p-6 mb-6 space-y-5">

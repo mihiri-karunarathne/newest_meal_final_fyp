@@ -96,6 +96,7 @@ interface AgreementDetailPayload {
   bills: Array<{
     id: string;
     billMonth: string;
+    receivedDate: string | null;
     billAmount: number;
     orderedThisMonthRs: number;
     autoShortageDeductionRs: number;
@@ -204,7 +205,9 @@ function VendorsPageInner() {
   const [edEnd, setEdEnd] = useState('');
 
   // Add bill form
-  const [billMonth, setBillMonth] = useState(new Date().toISOString().slice(0, 7));
+  const todayIso = new Date().toISOString().slice(0, 10);
+  const [billMonth, setBillMonth] = useState(todayIso.slice(0, 7));
+  const [billReceivedDate, setBillReceivedDate] = useState(todayIso);
   const [billAmount, setBillAmount] = useState('');
   const [billOrderedPreview, setBillOrderedPreview] = useState<number>(0);
   const [billAutoShortage, setBillAutoShortage] = useState<number>(0);
@@ -429,6 +432,14 @@ function VendorsPageInner() {
       toast('Enter the bill amount (Rs.)', 'error');
       return;
     }
+    if (!billReceivedDate) {
+      toast('Enter the bill received date.', 'error');
+      return;
+    }
+    if (billReceivedDate > todayIso) {
+      toast('Bill received date cannot be in the future.', 'error');
+      return;
+    }
     const overridden = Math.abs(ded - billAutoShortage) > 0.009;
     if (overridden && billOverrideReason.trim().length < 3) {
       toast('Enter a reason for changing the automatic Health 945 shortage deduction.', 'error');
@@ -441,6 +452,7 @@ function VendorsPageInner() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           billMonth,
+          receivedDate: billReceivedDate,
           billAmount: amt,
           shortageDeduction: ded,
           deductionOverrideReason: overridden ? billOverrideReason.trim() : null,
@@ -1105,10 +1117,22 @@ function VendorsPageInner() {
                     {panelAction === 'ADD_BILL' && (
                       <div className="p-4 rounded-m bg-surface border border-primary space-y-3 text-[14px]">
                         <strong className="block">Enter supplier monthly bill</strong>
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                           <div className="flex flex-col gap-1">
                             <label htmlFor="bill-m" className="font-bold">Bill month</label>
                             <input id="bill-m" type="month" value={billMonth} onChange={(e) => setBillMonth(e.target.value)} className="min-h-[40px] px-3 rounded-s border border-line bg-bg" />
+                          </div>
+                          <div className="flex flex-col gap-1">
+                            <label htmlFor="bill-recv" className="font-bold">Bill received date</label>
+                            <input
+                              id="bill-recv"
+                              type="date"
+                              required
+                              max={todayIso}
+                              value={billReceivedDate}
+                              onChange={(e) => setBillReceivedDate(e.target.value)}
+                              className="min-h-[40px] px-3 rounded-s border border-line bg-bg"
+                            />
                           </div>
                           <div className="flex flex-col gap-1">
                             <label htmlFor="bill-amt" className="font-bold">Bill amount (Rs)</label>
@@ -1179,7 +1203,14 @@ function VendorsPageInner() {
                             detail.bills.map((b) => (
                               <React.Fragment key={b.id}>
                                 <tr className="border-t border-line align-top">
-                                  <td className="py-2.5 px-2.5 font-bold tabular-nums">{b.billMonth}</td>
+                                  <td className="py-2.5 px-2.5 font-bold tabular-nums">
+                                    {b.billMonth}
+                                    {b.receivedDate && (
+                                      <span className="block text-[11px] font-normal text-muted">
+                                        Rec. {fmtDate(b.receivedDate)}
+                                      </span>
+                                    )}
+                                  </td>
                                   <td className="py-2.5 px-2 text-right tabular-nums">{fmtRs(b.billAmount)}</td>
                                   <td className="py-2.5 px-2 text-right tabular-nums text-muted">{fmtRs(b.orderedThisMonthRs)}</td>
                                   <td className="py-2.5 px-2 text-right tabular-nums">

@@ -227,25 +227,71 @@ async function main() {
 
   // 5. Ensure demo Hospital Director account (director) exists
   const existingDirector = await prisma.user.findUnique({ where: { username: 'director' } });
+  const sharedPwHash = await hash('DietDesk2026!', {
+    memoryCost: 19456,
+    timeCost: 2,
+    parallelism: 1,
+  });
   if (!existingDirector) {
-    const pwHash = await hash('DietDesk2026!', {
-      memoryCost: 19456,
-      timeCost: 2,
-      parallelism: 1,
-    });
     await prisma.user.create({
       data: {
         username: 'director',
         fullName: 'Dr. H. Wickramasinghe',
         designation: 'Hospital Director',
         email: 'mihizjp+director@gmail.com',
-        passwordHash: pwHash,
+        passwordHash: sharedPwHash,
         active: true,
         mustChangePassword: false,
         roles: { create: [{ role: Role.MGMT }] },
       },
     });
     console.log('ensure-demo-updates: created demo Hospital Director account (director).');
+  }
+
+  // 6. Scope each Medical Officer & Nutrition Clinical Officer strictly to their own ward
+  const wardByCode = new Map(coreWards.map((w) => [w.code, w]));
+  const scopeUserToWard = async (username: string, wardCode: string) => {
+    const w = wardByCode.get(wardCode);
+    const u = await prisma.user.findUnique({ where: { username }, include: { wards: true } });
+    if (!u || !w) return;
+    const exactMatch = u.wards.length === 1 && u.wards[0]!.wardId === w.id;
+    if (!exactMatch) {
+      await prisma.userWard.deleteMany({ where: { userId: u.id } });
+      await prisma.userWard.create({ data: { userId: u.id, wardId: w.id } });
+      console.log(`ensure-demo-updates: scoped ${username} strictly to ${wardCode}.`);
+    }
+  };
+
+  await scopeUserToWard('dr.fernando', 'W1');
+  await scopeUserToWard('dr.senanayake', 'W1');
+
+  const additionalWardMOs: Array<{ username: string; fullName: string; email: string; wardCode: string }> = [
+    { username: 'dr.perera', fullName: 'Dr. N. Perera', email: 'mihizjp+w2@gmail.com', wardCode: 'W2' },
+    { username: 'dr.bandara', fullName: 'Dr. K. Bandara', email: 'mihizjp+w3@gmail.com', wardCode: 'W3' },
+    { username: 'dr.silva', fullName: 'Dr. M. Silva', email: 'mihizjp+w4@gmail.com', wardCode: 'W4' },
+  ];
+  for (const moDef of additionalWardMOs) {
+    const w = wardByCode.get(moDef.wardCode);
+    if (!w) continue;
+    const existing = await prisma.user.findUnique({ where: { username: moDef.username } });
+    if (!existing) {
+      await prisma.user.create({
+        data: {
+          username: moDef.username,
+          fullName: moDef.fullName,
+          designation: 'Medical Officer',
+          email: moDef.email,
+          passwordHash: sharedPwHash,
+          active: true,
+          mustChangePassword: false,
+          roles: { create: [{ role: Role.MO }] },
+          wards: { create: [{ wardId: w.id }] },
+        },
+      });
+      console.log(`ensure-demo-updates: created ward-scoped MO ${moDef.username} (${moDef.wardCode}).`);
+    } else {
+      await scopeUserToWard(moDef.username, moDef.wardCode);
+    }
   }
 }
 

@@ -443,8 +443,11 @@ async function seedDemoHospital(bySerial: Map<string, { id: string; serial: stri
     wardCodes: string[];
   }> = [
     { username: 'admin', fullName: 'Hospital Administrator', designation: 'Hospital Administrator', email: 'hospitalmeal2@gmail.com', roles: [Role.ADMIN], wardCodes: [] },
-    { username: 'dr.fernando', fullName: 'Dr. A. Fernando', designation: 'Medical Officer', email: 'mihizjp@gmail.com', roles: [Role.MO], wardCodes: ['W1', 'W2', 'W3', 'W4'] },
-    { username: 'dr.senanayake', fullName: 'Dr. P. Senanayake', designation: 'Nutrition Clinical Officer', email: 'mihizjp+nutrition@gmail.com', roles: [Role.NUTRITION_MO], wardCodes: ['W1', 'W2', 'W3', 'W4'] },
+    { username: 'dr.fernando', fullName: 'Dr. A. Fernando', designation: 'Medical Officer', email: 'mihizjp@gmail.com', roles: [Role.MO], wardCodes: ['W1'] },
+    { username: 'dr.perera', fullName: 'Dr. N. Perera', designation: 'Medical Officer', email: 'mihizjp+w2@gmail.com', roles: [Role.MO], wardCodes: ['W2'] },
+    { username: 'dr.bandara', fullName: 'Dr. K. Bandara', designation: 'Medical Officer', email: 'mihizjp+w3@gmail.com', roles: [Role.MO], wardCodes: ['W3'] },
+    { username: 'dr.silva', fullName: 'Dr. M. Silva', designation: 'Medical Officer', email: 'mihizjp+w4@gmail.com', roles: [Role.MO], wardCodes: ['W4'] },
+    { username: 'dr.senanayake', fullName: 'Dr. P. Senanayake', designation: 'Nutrition Clinical Officer', email: 'mihizjp+nutrition@gmail.com', roles: [Role.NUTRITION_MO], wardCodes: ['W1'] },
     { username: 'no.kumari', fullName: 'N.O. S. Kumari', designation: 'Nursing Officer in Charge', email: 'liliw3492@gmail.com', roles: [Role.NO], wardCodes: ['W1'] },
     { username: 'clerk.silva', fullName: 'K. Silva', designation: 'Diet Clerk', email: 'hospitalmeal2@gmail.com', roles: [Role.CLERK], wardCodes: [] },
     { username: 'dr.wijesinghe', fullName: 'Dr. R. Wijesinghe', designation: 'Head of Institution', email: 'mihizjp@gmail.com', roles: [Role.APPROVER, Role.MGMT], wardCodes: [] },

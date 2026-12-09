@@ -7,9 +7,10 @@ import { safeNext } from '@/lib/safe-next';
 
 const DEMO_ACCOUNTS = [
   { username: 'clerk.silva', label: 'Diet Clerk', name: 'K. Silva' },
-  { username: 'dr.fernando', label: 'Medical Officer', name: 'Dr. A. Fernando' },
-  { username: 'dr.senanayake', label: 'Nutrition Clinical Officer', name: 'Dr. P. Senanayake' },
-  { username: 'no.kumari', label: 'Nursing Officer', name: 'N.O. S. Kumari' },
+  { username: 'dr.fernando', label: 'Medical Officer (Ward 1)', name: 'Dr. A. Fernando' },
+  { username: 'dr.perera', label: 'Medical Officer (Ward 2)', name: 'Dr. N. Perera' },
+  { username: 'dr.senanayake', label: 'Nutrition Clinical Officer (Ward 1)', name: 'Dr. P. Senanayake' },
+  { username: 'no.kumari', label: 'Nursing Officer (Ward 1)', name: 'N.O. S. Kumari' },
   { username: 'dr.wijesinghe', label: 'Approving Officer', name: 'Dr. R. Wijesinghe' },
   { username: 'director', label: 'Hospital Director', name: 'Dr. H. Wickramasinghe' },
   { username: 'kitchen.herath', label: 'Kitchen / Receiving', name: 'M. Herath' },

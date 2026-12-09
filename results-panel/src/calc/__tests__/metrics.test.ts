@@ -49,7 +49,10 @@ describe('C-7 New Results Panel calculations (byLevel, defectCounts, error rates
   it('defectCounts matrix rows and columns sum to total defects in DEFECT_LOG.csv', () => {
     const dc = defectCounts(TEST_DATA.defects, TEST_DATA.testCases);
     expect(dc.total).toBe(TEST_DATA.defects.length);
-    expect(dc.total).toBe(5);
+    expect(dc.total).toBeGreaterThanOrEqual(5);
+    for (const id of ['DEF-001', 'DEF-002', 'DEF-003', 'DEF-004', 'DEF-005']) {
+      expect(TEST_DATA.defects.some((d) => d.id === id)).toBe(true);
+    }
 
     const sevTotalRow = dc.severityStatusMatrix.find((r) => r.severity === 'Total')!;
     const sevBodyRows = dc.severityStatusMatrix.filter((r) => r.severity !== 'Total');

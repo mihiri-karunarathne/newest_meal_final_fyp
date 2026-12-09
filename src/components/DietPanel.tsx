@@ -22,6 +22,10 @@ export interface BoardPatient {
   referredToNutritionMo?: boolean;
   referredToNutritionAt?: string | null;
   nutritionReferralNote?: string | null;
+  markedForDischarge?: boolean;
+  markedForDischargeAt?: string | null;
+  markedForDischargeByName?: string | null;
+  markedForDischargeNote?: string | null;
   dietNeededFlag: boolean;
   liquidReminderDue?: boolean;
   dietCode: string | null;
@@ -98,6 +102,8 @@ export function DietPanel({
   variant,
   isMO,
   canReferNutrition = false,
+  canMarkDischarge = false,
+  initialShowDischarge = false,
   extraFoodItems,
   onClose,
   onSaved,
@@ -107,6 +113,8 @@ export function DietPanel({
   variant: string;
   isMO: boolean;
   canReferNutrition?: boolean;
+  canMarkDischarge?: boolean;
+  initialShowDischarge?: boolean;
   extraFoodItems: ExtraFoodOption[];
   onClose: () => void;
   onSaved: () => void;
@@ -141,6 +149,11 @@ export function DietPanel({
   const [nutritionNote, setNutritionNote] = useState('');
   const [referringBusy, setReferringBusy] = useState(false);
 
+  // MO -> Mark for discharge state (Nurse completes actual discharge)
+  const [markedDischarge, setMarkedDischarge] = useState(false);
+  const [dischargeMarkNote, setDischargeMarkNote] = useState('');
+  const [markDischargeBusy, setMarkDischargeBusy] = useState(false);
+
   useEffect(() => {
     if (!patient) return;
     const d = patient.diet;
@@ -156,13 +169,15 @@ export function DietPanel({
     setIsPregnant(d?.isPregnant ?? false);
     setHeItems(Array.isArray(d?.heProteinItems) ? d!.heProteinItems : []);
     setExtras(patient.extras ?? []);
-    setShowDischarge(false);
+    setShowDischarge(Boolean(initialShowDischarge));
     setDischargeOutcome('');
     setDischargeOther('');
     setDischargeErr(false);
     setReferredNutrition(Boolean(patient.referredToNutritionMo));
     setNutritionNote(patient.nutritionReferralNote || '');
-  }, [patient]);
+    setMarkedDischarge(Boolean(patient.markedForDischarge));
+    setDischargeMarkNote(patient.markedForDischargeNote || '');
+  }, [patient, initialShowDischarge]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -314,6 +329,35 @@ export function DietPanel({
     }
   };
 
+  const handleMarkDischarge = async (nextMarked: boolean) => {
+    setMarkDischargeBusy(true);
+    try {
+      const res = await fetch(`/api/v1/patients/${patient.id}/mark-discharge`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          marked: nextMarked,
+          note: nextMarked ? dischargeMarkNote.trim() || null : null,
+        }),
+      });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        onToast(d.error?.message || 'Could not update discharge mark.', 'error');
+        return;
+      }
+      setMarkedDischarge(nextMarked);
+      if (!nextMarked) setDischargeMarkNote('');
+      onToast(
+        nextMarked
+          ? `${patient.fullName} marked for discharge. Nursing Officer can now complete the discharge.`
+          : `Removed discharge mark for ${patient.fullName}.`,
+      );
+      onSaved();
+    } finally {
+      setMarkDischargeBusy(false);
+    }
+  };
+
   const handleAskMO = async () => {
     const res = await fetch(`/api/v1/patients/${patient.id}/diet-needed`, { method: 'POST' });
     if (res.ok) {
@@ -383,6 +427,15 @@ export function DietPanel({
                 {nutritionNote && <span className="font-normal">· {nutritionNote}</span>}
               </div>
             )}
+            {markedDischarge && (
+              <div className="mt-1.5 inline-flex flex-wrap items-center gap-1.5 text-[12px] font-bold px-2.5 py-0.5 rounded-full bg-alert-soft text-alert ml-1.5">
+                <span>Marked for discharge</span>
+                {patient.markedForDischargeByName && (
+                  <span className="font-normal">· by {patient.markedForDischargeByName}</span>
+                )}
+                {dischargeMarkNote && <span className="font-normal">· {dischargeMarkNote}</span>}
+              </div>
+            )}
           </div>
           <button
             type="button"
@@ -397,6 +450,20 @@ export function DietPanel({
         {!isMO ? (
           <>
             <div className="p-6 overflow-y-auto flex-1 space-y-5">
+              {patient.markedForDischarge && (
+                <div className="p-4 rounded-m bg-alert-soft border border-alert/40 space-y-1.5">
+                  <strong className="block text-[15px] text-alert">
+                    Marked for discharge by Doctor{patient.markedForDischargeByName ? ` (${patient.markedForDischargeByName})` : ''}
+                  </strong>
+                  {patient.markedForDischargeNote && (
+                    <p className="text-[14px] m-0">Note: {patient.markedForDischargeNote}</p>
+                  )}
+                  <p className="text-[13px] text-muted m-0">
+                    Please complete the discharge process below once the patient leaves the ward.
+                  </p>
+                </div>
+              )}
+
               <div>
                 <p className="text-muted text-[15px] mb-1">Current diet</p>
                 <div className="text-[30px] font-bold text-primary tabular-nums">
@@ -473,9 +540,13 @@ export function DietPanel({
               <button
                 type="button"
                 onClick={() => setShowDischarge(true)}
-                className="min-h-[44px] px-4 rounded-m border border-line bg-surface hover:bg-sunken font-bold"
+                className={`min-h-[44px] px-4 rounded-m font-bold ${
+                  patient.markedForDischarge
+                    ? 'bg-primary text-primary-ink hover:brightness-105'
+                    : 'border border-line bg-surface hover:bg-sunken'
+                }`}
               >
-                Discharge
+                {patient.markedForDischarge ? 'Complete discharge' : 'Discharge'}
               </button>
               <div className="flex-1" />
               <button
@@ -828,6 +899,54 @@ export function DietPanel({
                         className="min-h-[40px] px-3.5 rounded-m border border-line bg-surface hover:bg-sunken font-bold text-[14px] disabled:opacity-50"
                       >
                         Cancel referral
+                      </button>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {canMarkDischarge && (
+                <div className="p-4 rounded-m border border-line bg-sunken/50 space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <strong className="text-[15px]">Discharge plan (Mark for discharge)</strong>
+                    {markedDischarge && (
+                      <span className="text-[12px] font-bold px-2.5 py-0.5 rounded-full bg-alert-soft text-alert">
+                        Marked for discharge
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-[13px] text-muted m-0">
+                    Mark this patient for discharge so the Nursing Officer in this ward can see them in the Marked for discharge table and complete the discharge process.
+                  </p>
+                  <input
+                    type="text"
+                    value={dischargeMarkNote}
+                    onChange={(e) => setDischargeMarkNote(e.target.value)}
+                    placeholder="Optional discharge note (e.g. Fit for discharge after afternoon review)"
+                    maxLength={300}
+                    className="w-full min-h-[40px] px-3 rounded-s border border-line bg-surface text-[14px]"
+                  />
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      disabled={markDischargeBusy}
+                      onClick={() => handleMarkDischarge(true)}
+                      className="min-h-[40px] px-4 rounded-m bg-alert text-white font-bold text-[14px] disabled:opacity-50"
+                    >
+                      {markDischargeBusy
+                        ? 'Saving…'
+                        : markedDischarge
+                          ? 'Update discharge mark'
+                          : 'Mark for discharge'}
+                    </button>
+                    {markedDischarge && (
+                      <button
+                        type="button"
+                        disabled={markDischargeBusy}
+                        onClick={() => handleMarkDischarge(false)}
+                        className="min-h-[40px] px-3.5 rounded-m border border-line bg-surface hover:bg-sunken font-bold text-[14px] disabled:opacity-50"
+                      >
+                        Cancel mark
                       </button>
                     )}
                   </div>

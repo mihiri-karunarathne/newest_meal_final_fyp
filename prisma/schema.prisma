@@ -402,6 +402,10 @@ model Patient {
   referredToNutritionAt   DateTime?
   referredToNutritionById String?
   nutritionReferralNote   String?
+  markedForDischarge      Boolean           @default(false)
+  markedForDischargeAt    DateTime?
+  markedForDischargeById  String?
+  markedForDischargeNote  String?
   createdAt               DateTime          @default(now())
   updatedAt        DateTime          @updatedAt
 

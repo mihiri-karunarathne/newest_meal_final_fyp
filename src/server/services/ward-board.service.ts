@@ -13,35 +13,63 @@ export async function buildWardBoard(
   const today = todayColomboDate();
   const now = new Date();
 
-  const [ward, variant, patients, dietTypes, extraFoodItems, latestReminder, availabilityMap] = await Promise.all([
-    prisma.ward.findUnique({ where: { id: wardId } }),
-    getDayVariant(today),
-    prisma.patient.findMany({
-      where: {
-        wardId,
-        dischargedAt: null,
-        ...(options?.onlyNutritionReferred ? { referredToNutritionMo: true } : {}),
-      },
-      include: {
-        bed: { select: { label: true } },
-        dietEntries: { where: { validTo: null }, include: { dietType: { select: { name: true } } }, take: 1 },
-        dietExtras: { where: { validTo: null }, include: { foodItem: { select: { name: true } } } },
-        dietFlags: { where: { resolvedAt: null }, orderBy: { raisedAt: 'desc' }, take: 1 },
-      },
-    }),
-    prisma.dietType.findMany({ where: { audience: 'PATIENT' }, orderBy: { code: 'asc' } }),
-    prisma.foodItem.findMany({
-      where: { serial: { in: EXTRA_FOOD_SERIALS } },
-      orderBy: { name: 'asc' },
-    }),
-    prisma.dietReminder.findFirst({ where: { wardId, dietDate: today }, orderBy: { sentAt: 'desc' } }),
-    getFoodItemAvailabilities({
-      month: today.slice(0, 7),
-      foodItemSerials: EXTRA_FOOD_SERIALS,
-    }),
-  ]);
+  const [ward, variant, patients, dischargedPatients, dietTypes, extraFoodItems, latestReminder, availabilityMap] =
+    await Promise.all([
+      prisma.ward.findUnique({ where: { id: wardId } }),
+      getDayVariant(today),
+      prisma.patient.findMany({
+        where: {
+          wardId,
+          dischargedAt: null,
+          ...(options?.onlyNutritionReferred ? { referredToNutritionMo: true } : {}),
+        },
+        include: {
+          bed: { select: { label: true } },
+          dietEntries: { where: { validTo: null }, include: { dietType: { select: { name: true } } }, take: 1 },
+          dietExtras: { where: { validTo: null }, include: { foodItem: { select: { name: true } } } },
+          dietFlags: { where: { resolvedAt: null }, orderBy: { raisedAt: 'desc' }, take: 1 },
+        },
+      }),
+      prisma.patient.findMany({
+        where: {
+          wardId,
+          dischargedAt: { not: null },
+          ...(options?.onlyNutritionReferred ? { referredToNutritionMo: true } : {}),
+        },
+        include: {
+          bed: { select: { label: true } },
+        },
+        orderBy: { dischargedAt: 'desc' },
+        take: 100,
+      }),
+      prisma.dietType.findMany({ where: { audience: 'PATIENT' }, orderBy: { code: 'asc' } }),
+      prisma.foodItem.findMany({
+        where: { serial: { in: EXTRA_FOOD_SERIALS } },
+        orderBy: { name: 'asc' },
+      }),
+      prisma.dietReminder.findFirst({ where: { wardId, dietDate: today }, orderBy: { sentAt: 'desc' } }),
+      getFoodItemAvailabilities({
+        month: today.slice(0, 7),
+        foodItemSerials: EXTRA_FOOD_SERIALS,
+      }),
+    ]);
 
   if (!ward) throw new AppError('NOT_FOUND', 'Ward not found.', 404);
+
+  const markerIds = Array.from(
+    new Set(
+      [...patients, ...dischargedPatients]
+        .map((p) => p.markedForDischargeById)
+        .filter((id): id is string => Boolean(id)),
+    ),
+  );
+  const markerUsers = markerIds.length
+    ? await prisma.user.findMany({
+        where: { id: { in: markerIds } },
+        select: { id: true, fullName: true },
+      })
+    : [];
+  const markerNameById = new Map(markerUsers.map((u) => [u.id, u.fullName]));
 
   const sorted = patients.sort((a, b) => (parseInt(a.bed.label, 10) || 0) - (parseInt(b.bed.label, 10) || 0));
 
@@ -76,6 +104,10 @@ export async function buildWardBoard(
       referredToNutritionMo: p.referredToNutritionMo,
       referredToNutritionAt: p.referredToNutritionAt?.toISOString() ?? null,
       nutritionReferralNote: p.nutritionReferralNote,
+      markedForDischarge: p.markedForDischarge,
+      markedForDischargeAt: p.markedForDischargeAt?.toISOString() ?? null,
+      markedForDischargeByName: p.markedForDischargeById ? (markerNameById.get(p.markedForDischargeById) ?? null) : null,
+      markedForDischargeNote: p.markedForDischargeNote,
       dietNeededFlag: p.dietFlags.length > 0,
       liquidReminderDue: liquidDue,
       dietCode: code,
@@ -106,6 +138,26 @@ export async function buildWardBoard(
     };
   });
 
+  const dischargedBoard = dischargedPatients.map((p) => ({
+    id: p.id,
+    bhtNo: p.bhtNo,
+    fullName: p.fullName,
+    age: Number(p.age),
+    sex: p.sex,
+    bedLabel: p.bed.label,
+    wardId: ward.id,
+    wardCode: ward.code,
+    wardName: ward.name,
+    outcome: p.outcome,
+    outcomeOtherText: p.outcomeOtherText,
+    admittedAt: p.admittedAt.toISOString(),
+    dischargedAt: p.dischargedAt?.toISOString() ?? null,
+    markedForDischarge: p.markedForDischarge,
+    markedForDischargeAt: p.markedForDischargeAt?.toISOString() ?? null,
+    markedForDischargeByName: p.markedForDischargeById ? (markerNameById.get(p.markedForDischargeById) ?? null) : null,
+    markedForDischargeNote: p.markedForDischargeNote,
+  }));
+
   const enrichedExtraFoodItems = extraFoodItems.map((fi) => {
     const av = availabilityMap.get(fi.id);
     return {
@@ -131,6 +183,7 @@ export async function buildWardBoard(
     dietDate: today,
     variant,
     patients: board,
+    dischargedPatients: dischargedBoard,
     dietTypes,
     extraFoodItems: enrichedExtraFoodItems,
     latestReminder,

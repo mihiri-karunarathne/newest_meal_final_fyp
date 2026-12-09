@@ -49,6 +49,8 @@ export default function DonationsPage() {
   const [recvQty, setRecvQty] = useState('');
   const [recvNote, setRecvNote] = useState('');
   const [busy, setBusy] = useState(false);
+  const [donSearch, setDonSearch] = useState('');
+  const [donStatusFilter, setDonStatusFilter] = useState<'ALL' | 'RECORDED' | 'RECEIVED'>('ALL');
 
   const load = useCallback(async () => {
     const res = await fetch('/api/v1/donations', { cache: 'no-store' });
@@ -293,7 +295,29 @@ export default function DonationsPage() {
         </form>
       )}
 
-      <h2 className="text-[20px] font-bold mb-3">Donation register</h2>
+      <div className="flex flex-wrap items-end justify-between gap-3 mb-3">
+        <h2 className="text-[20px] font-bold m-0">Donation register</h2>
+        <div className="flex flex-wrap items-end gap-2">
+          <input
+            type="search"
+            aria-label="Search donations"
+            value={donSearch}
+            onChange={(e) => setDonSearch(e.target.value)}
+            placeholder="Donor, item, ward…"
+            className="min-h-[38px] px-3 rounded-s border border-line bg-surface text-[14px]"
+          />
+          <select
+            aria-label="Filter donation status"
+            value={donStatusFilter}
+            onChange={(e) => setDonStatusFilter(e.target.value as typeof donStatusFilter)}
+            className="min-h-[38px] px-3 rounded-s border border-line bg-surface text-[14px]"
+          >
+            <option value="ALL">All statuses</option>
+            <option value="RECORDED">Waiting for kitchen</option>
+            <option value="RECEIVED">Received</option>
+          </select>
+        </div>
+      </div>
       <div className="overflow-x-auto border border-line rounded-l bg-surface">
         <table className="w-full border-collapse">
           <thead>
@@ -308,7 +332,17 @@ export default function DonationsPage() {
             </tr>
           </thead>
           <tbody>
-            {donations.flatMap((d) =>
+            {donations
+              .filter((d) => {
+                if (donStatusFilter === 'RECORDED' && d.status !== 'RECORDED') return false;
+                if (donStatusFilter === 'RECEIVED' && d.status === 'RECORDED') return false;
+                if (donSearch.trim()) {
+                  const hay = `${d.donor} ${d.date} ${d.ward?.name || ''} ${d.lines.map((l) => l.foodItem?.name || l.otherItemText || '').join(' ')}`.toLowerCase();
+                  if (!hay.includes(donSearch.trim().toLowerCase())) return false;
+                }
+                return true;
+              })
+              .flatMap((d) =>
               d.lines.map((l) => {
                 const itemName = l.foodItem ? l.foodItem.name : `Other: ${l.otherItemText ?? ''}`;
                 const waiting = d.status === 'RECORDED';

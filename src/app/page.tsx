@@ -15,6 +15,7 @@ export default async function HomePage() {
   if (r.has('MO') || r.has('NUTRITION_MO')) redirect('/ward');
   if (r.has('NO')) redirect('/ward');
   if (r.has('APPROVER')) redirect('/approvals');
+  if (r.has('MGMT')) redirect('/director');
   if (r.has('RECEIVING')) redirect('/deliveries');
   if (r.has('ADMIN')) redirect('/setup');
   redirect('/reports');

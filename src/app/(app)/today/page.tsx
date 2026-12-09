@@ -38,6 +38,8 @@ export default function TodayPage() {
   const [loading, setLoading] = useState(true);
   const [showMissing, setShowMissing] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [wardSearch, setWardSearch] = useState('');
+  const [wardStatusFilter, setWardStatusFilter] = useState<'ALL' | 'WITH_PATIENTS' | 'NOT_CONFIRMED' | 'CONFIRMED' | 'MISSING'>('ALL');
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -209,8 +211,87 @@ export default function TodayPage() {
           )}
         </div>
       </div>
+      <div className="flex flex-wrap items-end gap-3 bg-surface border border-line rounded-l p-3.5 mb-3">
+        <div className="flex flex-col gap-1 flex-1 min-w-[200px]">
+          <label htmlFor="today-ward-search" className="text-[12px] font-bold text-muted">
+            Search wards
+          </label>
+          <input
+            id="today-ward-search"
+            type="search"
+            value={wardSearch}
+            onChange={(e) => setWardSearch(e.target.value)}
+            placeholder="e.g. Medical Ward 1, Ward 12…"
+            className="min-h-[38px] px-3 rounded-s border border-line bg-surface text-[14px]"
+          />
+        </div>
+        <div className="flex flex-col gap-1">
+          <label htmlFor="today-ward-filter" className="text-[12px] font-bold text-muted">
+            Filter wards
+          </label>
+          <select
+            id="today-ward-filter"
+            value={wardStatusFilter}
+            onChange={(e) => setWardStatusFilter(e.target.value as typeof wardStatusFilter)}
+            className="min-h-[38px] px-3 rounded-s border border-line bg-surface text-[14px]"
+          >
+            <option value="ALL">All wards ({data.wards.length})</option>
+            <option value="WITH_PATIENTS">
+              With patients ({data.wards.filter((w) => w.totalPatients > 0).length})
+            </option>
+            <option value="NOT_CONFIRMED">
+              Not confirmed (
+              {
+                data.wards.filter(
+                  (w) => !['CONFIRMED', 'FROZEN', 'REVIEWED_AFTER_FREEZE'].includes(w.status),
+                ).length
+              }
+              )
+            </option>
+            <option value="CONFIRMED">
+              Confirmed (
+              {
+                data.wards.filter((w) =>
+                  ['CONFIRMED', 'FROZEN', 'REVIEWED_AFTER_FREEZE'].includes(w.status),
+                ).length
+              }
+              )
+            </option>
+            <option value="MISSING">
+              Missing diets ({data.wards.filter((w) => w.missingDiets > 0).length})
+            </option>
+          </select>
+        </div>
+        {(wardSearch.trim() !== '' || wardStatusFilter !== 'ALL') && (
+          <button
+            type="button"
+            onClick={() => {
+              setWardSearch('');
+              setWardStatusFilter('ALL');
+            }}
+            className="min-h-[38px] px-3 rounded-s border border-line bg-surface hover:bg-sunken font-bold text-[13px]"
+          >
+            Clear
+          </button>
+        )}
+      </div>
+
       <div className="bg-surface border border-line rounded-l overflow-hidden divide-y divide-line">
-        {data.wards.map((w) => {
+        {data.wards
+          .filter((w) => {
+            const confirmed =
+              w.status === 'CONFIRMED' || w.status === 'FROZEN' || w.status === 'REVIEWED_AFTER_FREEZE';
+            if (wardStatusFilter === 'WITH_PATIENTS' && w.totalPatients === 0) return false;
+            if (wardStatusFilter === 'NOT_CONFIRMED' && confirmed) return false;
+            if (wardStatusFilter === 'CONFIRMED' && !confirmed) return false;
+            if (wardStatusFilter === 'MISSING' && w.missingDiets === 0) return false;
+            if (wardSearch.trim()) {
+              const hay = `${w.code} ${w.name}`.toLowerCase();
+              if (!hay.includes(wardSearch.trim().toLowerCase())) return false;
+            }
+            return true;
+          })
+          .map((w) => {
           const isConfirmed = w.status === 'CONFIRMED' || w.status === 'FROZEN' || w.status === 'REVIEWED_AFTER_FREEZE';
           const issues: string[] = [];
           if (w.missingDiets > 0) issues.push(`${w.missingDiets} without diet`);

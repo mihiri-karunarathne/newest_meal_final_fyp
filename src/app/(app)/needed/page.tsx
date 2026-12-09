@@ -34,6 +34,9 @@ export default function DietNeededPage() {
   const [active, setActive] = useState<BoardPatient | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [searchQ, setSearchQ] = useState('');
+  const [wardFilter, setWardFilter] = useState('ALL');
+  const [reasonFilter, setReasonFilter] = useState<'ALL' | 'FLAG' | 'NO_DIET' | 'REFERRED'>('ALL');
   const activeControllerRef = useRef<AbortController | null>(null);
 
   const load = useCallback(async () => {
@@ -133,8 +136,86 @@ export default function DietNeededPage() {
           </p>
         </div>
       ) : (
-        <div className="bg-surface border border-line rounded-l overflow-hidden divide-y divide-line">
-          {items.map((p) => (
+        <>
+          <div className="flex flex-wrap items-end gap-3 bg-surface border border-line rounded-l p-3.5 mb-4">
+            <div className="flex flex-col gap-1 flex-1 min-w-[200px]">
+              <label htmlFor="needed-search" className="text-[12px] font-bold text-muted">
+                Search patients
+              </label>
+              <input
+                id="needed-search"
+                type="search"
+                value={searchQ}
+                onChange={(e) => setSearchQ(e.target.value)}
+                placeholder="Name, BHT, bed, ward…"
+                className="min-h-[38px] px-3 rounded-s border border-line bg-surface text-[14px]"
+              />
+            </div>
+            {new Set(items.map((i) => i.wardId)).size > 1 && (
+              <div className="flex flex-col gap-1">
+                <label htmlFor="needed-ward" className="text-[12px] font-bold text-muted">
+                  Ward
+                </label>
+                <select
+                  id="needed-ward"
+                  value={wardFilter}
+                  onChange={(e) => setWardFilter(e.target.value)}
+                  className="min-h-[38px] px-3 rounded-s border border-line bg-surface text-[14px]"
+                >
+                  <option value="ALL">All wards</option>
+                  {[...new Map(items.map((i) => [i.wardId, i.wardName])).entries()].map(([id, name]) => (
+                    <option key={id} value={id}>
+                      {name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+            <div className="flex flex-col gap-1">
+              <label htmlFor="needed-reason" className="text-[12px] font-bold text-muted">
+                Status
+              </label>
+              <select
+                id="needed-reason"
+                value={reasonFilter}
+                onChange={(e) => setReasonFilter(e.target.value as typeof reasonFilter)}
+                className="min-h-[38px] px-3 rounded-s border border-line bg-surface text-[14px]"
+              >
+                <option value="ALL">All ({items.length})</option>
+                <option value="FLAG">Nurse requested</option>
+                <option value="NO_DIET">No diet yet</option>
+                <option value="REFERRED">Nutrition MO referral</option>
+              </select>
+            </div>
+            {(searchQ.trim() !== '' || wardFilter !== 'ALL' || reasonFilter !== 'ALL') && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchQ('');
+                  setWardFilter('ALL');
+                  setReasonFilter('ALL');
+                }}
+                className="min-h-[38px] px-3 rounded-s border border-line bg-surface hover:bg-sunken font-bold text-[13px]"
+              >
+                Clear
+              </button>
+            )}
+          </div>
+
+          <div className="bg-surface border border-line rounded-l overflow-hidden divide-y divide-line">
+            {items
+              .filter((p) => {
+                if (wardFilter !== 'ALL' && p.wardId !== wardFilter) return false;
+                if (reasonFilter === 'FLAG' && !p.dietNeededFlag) return false;
+                if (reasonFilter === 'NO_DIET' && p.dietCode) return false;
+                if (reasonFilter === 'REFERRED' && !p.referredToNutritionMo) return false;
+                if (searchQ.trim()) {
+                  const hay = `${p.fullName} ${p.bhtNo} ${p.bedLabel} ${p.wardName} ${p.nutritionReferralNote || ''}`.toLowerCase();
+                  if (!hay.includes(searchQ.trim().toLowerCase())) return false;
+                }
+                return true;
+              })
+              .map((p) => (
             <div
               key={p.id}
               role="button"
@@ -185,7 +266,8 @@ export default function DietNeededPage() {
               </button>
             </div>
           ))}
-        </div>
+          </div>
+        </>
       )}
 
       <DietPanel

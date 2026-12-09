@@ -64,6 +64,8 @@ export default function OrdersPage() {
   const [overInputs, setOverInputs] = useState<Record<string, { reason: string; ref: string }>>({});
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [itemSearch, setItemSearch] = useState('');
+  const [supplierFilter, setSupplierFilter] = useState('ALL');
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -382,11 +384,66 @@ export default function OrdersPage() {
         </div>
       </div>
 
+      <div className="flex flex-wrap items-end gap-3 bg-surface border border-line rounded-l p-3.5 mb-4">
+        <div className="flex flex-col gap-1 flex-1 min-w-[200px]">
+          <label htmlFor="orders-item-search" className="text-[12px] font-bold text-muted">
+            Search items or serials
+          </label>
+          <input
+            id="orders-item-search"
+            type="search"
+            value={itemSearch}
+            onChange={(e) => setItemSearch(e.target.value)}
+            placeholder="Item name, serial, supplier…"
+            className="min-h-[38px] px-3 rounded-s border border-line bg-surface text-[14px]"
+          />
+        </div>
+        <div className="flex flex-col gap-1">
+          <label htmlFor="orders-supplier-filter" className="text-[12px] font-bold text-muted">
+            Supplier
+          </label>
+          <select
+            id="orders-supplier-filter"
+            value={supplierFilter}
+            onChange={(e) => setSupplierFilter(e.target.value)}
+            className="min-h-[38px] px-3 rounded-s border border-line bg-surface text-[14px]"
+          >
+            <option value="ALL">All suppliers ({bySup.size})</option>
+            {[...bySup.entries()].map(([id, ls]) => (
+              <option key={id} value={id}>
+                {ls[0]!.supplier.name}
+              </option>
+            ))}
+          </select>
+        </div>
+        {(itemSearch.trim() !== '' || supplierFilter !== 'ALL') && (
+          <button
+            type="button"
+            onClick={() => {
+              setItemSearch('');
+              setSupplierFilter('ALL');
+            }}
+            className="min-h-[38px] px-3 rounded-s border border-line bg-surface hover:bg-sunken font-bold text-[13px]"
+          >
+            Clear
+          </button>
+        )}
+      </div>
+
       <div className="space-y-4">
-        {[...bySup.entries()].map(([supId, lines]) => {
-          const sup = lines[0]!.supplier;
-          const flagged = lines.some((l) => l.limitPct && Number(l.limitPct) >= 90);
-          const sub = lines.reduce((s, l) => s + Number(l.orderQty) * Number(l.unitPrice), 0);
+        {[...bySup.entries()]
+          .filter(([supId]) => supplierFilter === 'ALL' || supId === supplierFilter)
+          .map(([supId, rawLines]) => {
+            const q = itemSearch.trim().toLowerCase();
+            const lines = q
+              ? rawLines.filter((l) =>
+                  `${l.foodItem.name} ${l.foodItem.serial} ${l.supplier.name}`.toLowerCase().includes(q),
+                )
+              : rawLines;
+            if (lines.length === 0) return null;
+            const sup = lines[0]!.supplier;
+            const flagged = lines.some((l) => l.limitPct && Number(l.limitPct) >= 90);
+            const sub = lines.reduce((s, l) => s + Number(l.orderQty) * Number(l.unitPrice), 0);
 
           return (
             <details key={supId} open={flagged || bySup.size <= 4} className="group">

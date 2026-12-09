@@ -7,6 +7,7 @@ import { formatDesignation } from '@/lib/role-labels';
 import { DemoTimeFloatingPanel } from './DemoTimeFloatingPanel';
 import {
   AlertTriangle,
+  BarChart3,
   CalendarClock,
   CheckCircle2,
   ClipboardCheck,
@@ -96,13 +97,15 @@ function getNavItems(roles: string[]): NavItem[] {
     pushUnique({ href: '/meal-check', label: 'Meal check', icon: ClipboardCheck });
     pushUnique({ href: '/admit', label: 'Admit patient', icon: UserPlus });
   }
+  if (r.has('MGMT')) {
+    pushUnique({ href: '/director', label: 'Director panel', icon: BarChart3 });
+    pushUnique({ href: '/vendors', label: 'Vendors', icon: FileSignature });
+  }
   if (r.has('APPROVER')) {
     pushUnique({ href: '/approvals', label: 'Approvals', icon: CheckCircle2 });
+    pushUnique({ href: '/director', label: 'Director panel', icon: BarChart3 });
     pushUnique({ href: '/vendors', label: 'Vendors', icon: FileSignature });
     pushUnique({ href: '/vendor-reviews', label: 'Vendor reviews', icon: MessageSquareWarning });
-  }
-  if (r.has('MGMT')) {
-    pushUnique({ href: '/vendors', label: 'Vendors', icon: FileSignature });
   }
   if (r.has('RECEIVING')) {
     pushUnique({ href: '/deliveries', label: 'Deliveries', icon: PackageCheck });

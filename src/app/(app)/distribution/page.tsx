@@ -22,6 +22,8 @@ export default function DistributionPage() {
   const [rows, setRows] = useState<CookedRow[]>([]);
   const [dietDate, setDietDate] = useState('');
   const [rmLines, setRmLines] = useState<Array<{ id: string; mealSlot: string; qty: number; ward: { name: string }; packetType: { name: string } }>>([]);
+  const [wardSearch, setWardSearch] = useState('');
+  const [onlyNonZero, setOnlyNonZero] = useState(false);
 
   useEffect(() => {
     fetch('/api/v1/distribution', { cache: 'no-store' })
@@ -68,9 +70,30 @@ export default function DistributionPage() {
         </div>
       )}
 
-      <h2 className="text-[20px] font-bold mb-3">
-        {rmLines.length > 0 ? 'Cooked in the kitchen' : 'Portions by ward and meal'}
-      </h2>
+      <div className="flex flex-wrap items-end justify-between gap-3 mb-3">
+        <h2 className="text-[20px] font-bold m-0">
+          {rmLines.length > 0 ? 'Cooked in the kitchen' : 'Portions by ward and meal'}
+        </h2>
+        <div className="flex flex-wrap items-center gap-3">
+          <input
+            type="search"
+            aria-label="Filter wards"
+            value={wardSearch}
+            onChange={(e) => setWardSearch(e.target.value)}
+            placeholder="Search ward…"
+            className="min-h-[38px] px-3 rounded-s border border-line bg-surface text-[14px]"
+          />
+          <label className="inline-flex items-center gap-2 text-[14px] cursor-pointer">
+            <input
+              type="checkbox"
+              checked={onlyNonZero}
+              onChange={(e) => setOnlyNonZero(e.target.checked)}
+              className="w-4 h-4 accent-primary"
+            />
+            <span>Active wards only</span>
+          </label>
+        </div>
+      </div>
       <div className="overflow-x-auto border border-line rounded-l bg-surface">
         <table className="w-full border-collapse">
           <thead>
@@ -83,7 +106,30 @@ export default function DistributionPage() {
             </tr>
           </thead>
           <tbody>
-            {rows.map((r) => (
+            {rows
+              .filter((r) => {
+                if (onlyNonZero) {
+                  const total =
+                    r.eveningTea.full +
+                    r.eveningTea.half +
+                    r.eveningTea.special +
+                    r.dinner.full +
+                    r.dinner.half +
+                    r.dinner.special +
+                    r.morningTea.full +
+                    r.morningTea.half +
+                    r.morningTea.special +
+                    r.lunch.full +
+                    r.lunch.half +
+                    r.lunch.special;
+                  if (total === 0) return false;
+                }
+                if (wardSearch.trim()) {
+                  if (!r.wardName.toLowerCase().includes(wardSearch.trim().toLowerCase())) return false;
+                }
+                return true;
+              })
+              .map((r) => (
               <tr key={r.wardId} className="border-t border-line">
                 <td className="py-2.5 px-4 font-bold">{r.wardName}</td>
                 <td className="py-2.5 px-4 text-right tabular-nums">{fmtCell(r.eveningTea)}</td>

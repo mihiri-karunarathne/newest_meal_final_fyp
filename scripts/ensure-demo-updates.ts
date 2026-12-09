@@ -209,6 +209,44 @@ async function main() {
       }
     }
   }
+
+  // 4. Scope demo Nurse (no.kumari) strictly to Medical Ward 1 (W1) so Nurse sees ONLY her assigned ward
+  const w1Ward = coreWards.find((w) => w.code === 'W1');
+  const nurse = await prisma.user.findUnique({
+    where: { username: 'no.kumari' },
+    include: { wards: true },
+  });
+  if (nurse && w1Ward) {
+    const hasOnlyW1 = nurse.wards.length === 1 && nurse.wards[0]!.wardId === w1Ward.id;
+    if (!hasOnlyW1) {
+      await prisma.userWard.deleteMany({ where: { userId: nurse.id } });
+      await prisma.userWard.create({ data: { userId: nurse.id, wardId: w1Ward.id } });
+      console.log('ensure-demo-updates: scoped demo Nurse no.kumari strictly to Medical Ward 1 (W1).');
+    }
+  }
+
+  // 5. Ensure demo Hospital Director account (director) exists
+  const existingDirector = await prisma.user.findUnique({ where: { username: 'director' } });
+  if (!existingDirector) {
+    const pwHash = await hash('DietDesk2026!', {
+      memoryCost: 19456,
+      timeCost: 2,
+      parallelism: 1,
+    });
+    await prisma.user.create({
+      data: {
+        username: 'director',
+        fullName: 'Dr. H. Wickramasinghe',
+        designation: 'Hospital Director',
+        email: 'mihizjp+director@gmail.com',
+        passwordHash: pwHash,
+        active: true,
+        mustChangePassword: false,
+        roles: { create: [{ role: Role.MGMT }] },
+      },
+    });
+    console.log('ensure-demo-updates: created demo Hospital Director account (director).');
+  }
 }
 
 main()

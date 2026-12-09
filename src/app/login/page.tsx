@@ -11,6 +11,7 @@ const DEMO_ACCOUNTS = [
   { username: 'dr.senanayake', label: 'Nutrition Clinical Officer', name: 'Dr. P. Senanayake' },
   { username: 'no.kumari', label: 'Nursing Officer', name: 'N.O. S. Kumari' },
   { username: 'dr.wijesinghe', label: 'Approving Officer', name: 'Dr. R. Wijesinghe' },
+  { username: 'director', label: 'Hospital Director', name: 'Dr. H. Wickramasinghe' },
   { username: 'kitchen.herath', label: 'Kitchen / Receiving', name: 'M. Herath' },
   { username: 'admin', label: 'Hospital Administrator', name: 'Hospital Administrator' },
 ];

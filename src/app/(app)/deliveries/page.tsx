@@ -35,6 +35,8 @@ export default function DeliveriesPage() {
   const [showErr, setShowErr] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [itemSearch, setItemSearch] = useState('');
+  const [supplierFilter, setSupplierFilter] = useState('ALL');
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -205,9 +207,55 @@ export default function DeliveriesPage() {
           </select>
         )}
       </div>
-      <p className="text-muted mb-5">
+      <p className="text-muted mb-4">
         Enter what you actually received (fields start blank by policy). Short items go to the Shortage Register (Health 945).
       </p>
+
+      <div className="flex flex-wrap items-end gap-3 bg-surface border border-line rounded-l p-3.5 mb-4">
+        <div className="flex flex-col gap-1 flex-1 min-w-[200px]">
+          <label htmlFor="deliv-search" className="text-[12px] font-bold text-muted">
+            Search items
+          </label>
+          <input
+            id="deliv-search"
+            type="search"
+            value={itemSearch}
+            onChange={(e) => setItemSearch(e.target.value)}
+            placeholder="Item or supplier name…"
+            className="min-h-[38px] px-3 rounded-s border border-line bg-surface text-[14px]"
+          />
+        </div>
+        <div className="flex flex-col gap-1">
+          <label htmlFor="deliv-supplier" className="text-[12px] font-bold text-muted">
+            Supplier
+          </label>
+          <select
+            id="deliv-supplier"
+            value={supplierFilter}
+            onChange={(e) => setSupplierFilter(e.target.value)}
+            className="min-h-[38px] px-3 rounded-s border border-line bg-surface text-[14px]"
+          >
+            <option value="ALL">All suppliers</option>
+            {[...new Set(rows.map((r) => r.supplier))].sort().map((sup) => (
+              <option key={sup} value={sup}>
+                {sup}
+              </option>
+            ))}
+          </select>
+        </div>
+        {(itemSearch.trim() !== '' || supplierFilter !== 'ALL') && (
+          <button
+            type="button"
+            onClick={() => {
+              setItemSearch('');
+              setSupplierFilter('ALL');
+            }}
+            className="min-h-[38px] px-3 rounded-s border border-line bg-surface hover:bg-sunken font-bold text-[13px]"
+          >
+            Clear
+          </button>
+        )}
+      </div>
 
       <div className="overflow-x-auto border border-line rounded-l bg-surface">
         <table className="w-full border-collapse">
@@ -221,7 +269,16 @@ export default function DeliveriesPage() {
             </tr>
           </thead>
           <tbody>
-            {rows.map((r) => {
+            {rows
+              .filter((r) => {
+                if (supplierFilter !== 'ALL' && r.supplier !== supplierFilter) return false;
+                if (itemSearch.trim()) {
+                  const hay = `${r.name} ${r.supplier}`.toLowerCase();
+                  if (!hay.includes(itemSearch.trim().toLowerCase())) return false;
+                }
+                return true;
+              })
+              .map((r) => {
               const raw = qtyMap[r.key] ?? '';
               const num = parseFloat(raw);
               const isShort = raw !== '' && !isNaN(num) && num < r.ordered;

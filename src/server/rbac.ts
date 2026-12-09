@@ -45,6 +45,7 @@ export type Action =
   | 'vendor-review:view-all'
   | 'vendor-review:resolve'
   | 'ward:view'
+  | 'director:view'
   | 'account:self';
 
 const ACTION_ROLES: Record<Action, Role[]> = {
@@ -90,6 +91,7 @@ const ACTION_ROLES: Record<Action, Role[]> = {
   'vendor-review:view-all': [Role.ADMIN, Role.MGMT],
   'vendor-review:resolve': [Role.ADMIN],
   'ward:view': [Role.MO, Role.NUTRITION_MO, Role.NO, Role.CLERK, Role.APPROVER, Role.RECEIVING, Role.OVERSEER, Role.ADMIN, Role.MGMT],
+  'director:view': [Role.MGMT, Role.APPROVER, Role.ADMIN],
   'account:self': [Role.MO, Role.NUTRITION_MO, Role.NO, Role.CLERK, Role.APPROVER, Role.RECEIVING, Role.OVERSEER, Role.ADMIN, Role.MGMT],
 };
 

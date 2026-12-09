@@ -3,7 +3,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import Link from 'next/link';
 import { useApp } from '@/components/AppShell';
-import { formatDesignation, formatRoleLabel } from '@/lib/role-labels';
+import { StaffManagementTab } from '@/components/StaffManagementTab';
 
 interface AdminPayload {
   hospital: { name: string; address: string } | null;
@@ -25,7 +25,7 @@ export default function SetupPage() {
   const { toast } = useApp();
   const [data, setData] = useState<AdminPayload | null>(null);
   const [tab, setTab] = useState<'checklist' | 'scales' | 'users' | 'audit'>('checklist');
-  const [testEmail, setTestEmail] = useState('mihizjp@gmail.com');
+  const [testEmail, setTestEmail] = useState('dietoffice@hospital.local');
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
@@ -294,36 +294,7 @@ export default function SetupPage() {
         </div>
       )}
 
-      {tab === 'users' && (
-        <div className="overflow-x-auto border border-line rounded-l bg-surface">
-          <table className="w-full border-collapse text-[15px]">
-            <thead>
-              <tr className="bg-sunken text-muted text-[14px]">
-                <th className="py-2.5 px-4 text-left">Username</th>
-                <th className="py-2.5 px-4 text-left">Name</th>
-                <th className="py-2.5 px-4 text-left">Designation</th>
-                <th className="py-2.5 px-4 text-left">Roles</th>
-                <th className="py-2.5 px-4 text-left">Email</th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.users.map((u) => (
-                <tr key={u.id} className="border-t border-line">
-                  <td className="py-2.5 px-4 font-bold">{u.username}</td>
-                  <td className="py-2.5 px-4">{u.fullName}</td>
-                  <td className="py-2.5 px-4 text-muted">
-                    {formatDesignation(u.designation, u.roles.map((r) => r.role))}
-                  </td>
-                  <td className="py-2.5 px-4">
-                    {u.roles.map((r) => formatRoleLabel(r.role)).join(', ')}
-                  </td>
-                  <td className="py-2.5 px-4 text-muted">{u.email || '—'}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+      {tab === 'users' && <StaffManagementTab onChanged={load} />}
 
       {tab === 'audit' && (
         <div className="overflow-x-auto border border-line rounded-l bg-surface">

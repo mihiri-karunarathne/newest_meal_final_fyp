@@ -69,6 +69,7 @@ async function handleApprovedHistoryGet(req: NextRequest, user: Awaited<ReturnTy
   const defaultFrom = addDaysYmd(today, -29);
   const defaultTo = today;
 
+  const showAll = searchParams.get('showAll') === 'true';
   const fromParam = searchParams.get('from');
   const toParam = searchParams.get('to');
   const fromDate = fromParam && /^\d{4}-\d{2}-\d{2}$/.test(fromParam) ? fromParam : defaultFrom;
@@ -87,14 +88,18 @@ async function handleApprovedHistoryGet(req: NextRequest, user: Awaited<ReturnTy
   const page = Math.max(1, parseInt(searchParams.get('page') || '1', 10) || 1);
   const pageSize = Math.min(100, Math.max(1, parseInt(searchParams.get('pageSize') || '20', 10) || 20));
 
-  const where = {
+  const baseWhere = {
     status: { in: COMMITTED_ORDER_STATUSES },
-    dietDate: { gte: fromDate, lte: toDate },
     ...(typeFilter ? { type: typeFilter } : {}),
     ...(approvedByParam ? { approvedByUserId: approvedByParam } : {}),
   };
 
-  const [rows, total, approverRows, hospital] = await Promise.all([
+  const where = {
+    ...baseWhere,
+    ...(showAll ? {} : { dietDate: { gte: fromDate, lte: toDate } }),
+  };
+
+  const [rows, total, totalAllTime, approverRows, hospital] = await Promise.all([
     prisma.order.findMany({
       where,
       select: {
@@ -135,6 +140,7 @@ async function handleApprovedHistoryGet(req: NextRequest, user: Awaited<ReturnTy
       take: isExport ? 500 : pageSize,
     }),
     prisma.order.count({ where }),
+    prisma.order.count({ where: baseWhere }),
     prisma.order.findMany({
       where: { status: { in: COMMITTED_ORDER_STATUSES }, approvedByUserId: { not: null } },
       distinct: ['approvedByUserId'],
@@ -249,7 +255,7 @@ async function handleApprovedHistoryGet(req: NextRequest, user: Awaited<ReturnTy
       title: 'Approved Orders History',
       formNo: 'MOH Circular 01-21/2015',
       hospitalName: hospital?.name || 'Base Hospital',
-      periodLabel: `${formatColomboDateDisplay(fromDate)} to ${formatColomboDateDisplay(toDate)}${typeFilter ? ` · ${ORDER_TYPE_LABELS[typeFilter]}` : ''}`,
+      periodLabel: `${showAll ? 'All dates' : `${formatColomboDateDisplay(fromDate)} to ${formatColomboDateDisplay(toDate)}`}${typeFilter ? ` · ${ORDER_TYPE_LABELS[typeFilter]}` : ''}`,
       columns: [
         { key: 'docNo', header: 'Order no.' },
         { key: 'typeLabel', header: 'Type' },
@@ -326,12 +332,14 @@ async function handleApprovedHistoryGet(req: NextRequest, user: Awaited<ReturnTy
   return NextResponse.json({
     orders,
     total,
+    totalAllTime,
+    showAll,
     page,
     pageSize,
     totalPages: Math.max(1, Math.ceil(total / pageSize)),
     defaultFrom,
     defaultTo,
-    filters: { from: fromDate, to: toDate, type: typeFilter ?? '', approvedBy: approvedByParam ?? '' },
+    filters: { from: showAll ? '' : fromDate, to: showAll ? '' : toDate, type: typeFilter ?? '', approvedBy: approvedByParam ?? '' },
     approvers,
   });
 }

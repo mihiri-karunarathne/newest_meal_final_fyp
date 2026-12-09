@@ -40,6 +40,11 @@ function LoginPageInner() {
         setError(data.error?.message || 'Sign in failed.');
         return;
       }
+      if (data.user?.mustChangePassword) {
+        router.push('/set-password');
+        router.refresh();
+        return;
+      }
       router.push(nextDest);
       router.refresh();
     } catch {
@@ -129,26 +134,32 @@ function LoginPageInner() {
           >
             {loading ? 'Signing in…' : 'Sign in'}
           </button>
+
+          <p className="text-[14px] text-muted text-center m-0 pt-1">
+            Forgot your password? Contact the Hospital Administrator.
+          </p>
         </form>
 
-        <div className="bg-surface border border-line rounded-l p-4">
-          <p className="font-bold text-[14px] text-muted m-0 mb-2">
-            Demo hospital accounts (click to fill)
-          </p>
-          <div className="grid grid-cols-2 gap-2">
-            {DEMO_ACCOUNTS.map((a) => (
-              <button
-                key={a.username}
-                type="button"
-                onClick={() => quickFill(a.username)}
-                className="text-left p-2 rounded-s border border-line bg-bg hover:bg-sunken text-[13px]"
-              >
-                <strong className="block text-text">{a.label}</strong>
-                <span className="text-muted">{a.name}</span>
-              </button>
-            ))}
+        {process.env.NEXT_PUBLIC_DEMO_MODE === 'true' && (
+          <div className="bg-surface border border-line rounded-l p-4">
+            <p className="font-bold text-[14px] text-muted m-0 mb-2">
+              Demo hospital accounts (click to fill)
+            </p>
+            <div className="grid grid-cols-2 gap-2">
+              {DEMO_ACCOUNTS.map((a) => (
+                <button
+                  key={a.username}
+                  type="button"
+                  onClick={() => quickFill(a.username)}
+                  className="text-left p-2 rounded-s border border-line bg-bg hover:bg-sunken text-[13px]"
+                >
+                  <strong className="block text-text">{a.label}</strong>
+                  <span className="text-muted">{a.name}</span>
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
+        )}
       </div>
     </div>
   );

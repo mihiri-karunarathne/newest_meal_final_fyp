@@ -1,10 +1,21 @@
 import crypto from 'crypto';
 
+const DEV_FALLBACK_ENCRYPTION_KEY = 'MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=';
+
 function getKey(): Buffer {
-  const raw = process.env.APP_ENCRYPTION_KEY || 'MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=';
-  const buf = Buffer.from(raw, 'base64');
+  const configured = process.env.APP_ENCRYPTION_KEY?.trim();
+  if (!configured) {
+    if (process.env.NODE_ENV === 'production') {
+      throw new Error('APP_ENCRYPTION_KEY environment variable is required in production.');
+    }
+    const fallbackBuf = Buffer.from(DEV_FALLBACK_ENCRYPTION_KEY, 'base64');
+    return fallbackBuf.length === 32
+      ? fallbackBuf
+      : crypto.createHash('sha256').update(DEV_FALLBACK_ENCRYPTION_KEY).digest();
+  }
+  const buf = Buffer.from(configured, 'base64');
   if (buf.length === 32) return buf;
-  return crypto.createHash('sha256').update(raw).digest();
+  return crypto.createHash('sha256').update(configured).digest();
 }
 
 export function encryptSecret(plain: string): string {
@@ -30,4 +41,30 @@ export function sha256(value: string | Buffer): string {
 
 export function generateSessionToken(): string {
   return crypto.randomBytes(32).toString('base64url');
+}
+
+/**
+ * Generates an easy-to-read 12-character temporary password (C-14.1):
+ * - Excludes ambiguous characters 0/O and 1/l/I
+ * - Guaranteed at least 1 uppercase, 1 lowercase, and 1 digit
+ */
+export function generateTemporaryPassword(length = 12): string {
+  const upper = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+  const lower = 'abcdefghijkmnopqrstuvwxyz';
+  const digits = '23456789';
+  const all = upper + lower + digits;
+
+  const pick = (charset: string) => charset[crypto.randomInt(0, charset.length)]!;
+  const chars = [pick(upper), pick(lower), pick(digits)];
+  while (chars.length < length) {
+    chars.push(pick(all));
+  }
+  // Fisher-Yates shuffle using crypto.randomInt
+  for (let i = chars.length - 1; i > 0; i--) {
+    const j = crypto.randomInt(0, i + 1);
+    const tmp = chars[i]!;
+    chars[i] = chars[j]!;
+    chars[j] = tmp;
+  }
+  return chars.join('');
 }

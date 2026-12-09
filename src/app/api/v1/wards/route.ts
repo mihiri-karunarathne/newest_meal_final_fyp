@@ -8,6 +8,7 @@ import { buildWardBoard } from '@/server/services/ward-board.service';
 export async function GET(req: NextRequest) {
   try {
     const user = await requireSessionUser();
+    assertCan(user, 'ward:view');
     const allowed = getAllowedWardFilter(user);
 
     const searchParams = new URL(req.url).searchParams;

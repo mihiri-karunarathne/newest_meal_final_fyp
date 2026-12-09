@@ -268,19 +268,26 @@ model Hospital {
 }
 
 model User {
-  id                 String    @id @default(cuid())
-  username           String    @unique
-  fullName           String
-  designation        String
-  email              String?
-  passwordHash       String
-  mustChangePassword Boolean   @default(false)
-  active             Boolean   @default(true)
-  failedLoginCount   Int       @default(0)
-  lockedUntil        DateTime?
-  lastLoginAt        DateTime?
-  createdAt          DateTime  @default(now())
-  updatedAt          DateTime  @updatedAt
+  id                    String    @id @default(cuid())
+  username              String    @unique
+  fullName              String
+  designation           String
+  email                 String?
+  phone                 String?
+  passwordHash          String
+  mustChangePassword    Boolean   @default(false)
+  tempPasswordExpiresAt DateTime?
+  passwordChangedAt     DateTime?
+  accountEmailFailed    Boolean   @default(false)
+  active                Boolean   @default(true)
+  deactivatedAt         DateTime?
+  deactivatedById       String?
+  deactivationReason    String?
+  failedLoginCount      Int       @default(0)
+  lockedUntil           DateTime?
+  lastLoginAt           DateTime?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
 
   roles              UserRole[]
   wards              UserWard[]

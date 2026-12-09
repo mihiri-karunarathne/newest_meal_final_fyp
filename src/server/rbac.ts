@@ -43,7 +43,9 @@ export type Action =
   | 'vendor-bill:manage'
   | 'vendor-review:write'
   | 'vendor-review:view-all'
-  | 'vendor-review:resolve';
+  | 'vendor-review:resolve'
+  | 'ward:view'
+  | 'account:self';
 
 const ACTION_ROLES: Record<Action, Role[]> = {
   'patient:view': [Role.MO, Role.NO, Role.CLERK, Role.APPROVER, Role.MGMT],
@@ -87,6 +89,8 @@ const ACTION_ROLES: Record<Action, Role[]> = {
   'vendor-review:write': [Role.CLERK, Role.RECEIVING, Role.APPROVER],
   'vendor-review:view-all': [Role.ADMIN, Role.MGMT],
   'vendor-review:resolve': [Role.ADMIN],
+  'ward:view': [Role.MO, Role.NO, Role.CLERK, Role.APPROVER, Role.RECEIVING, Role.OVERSEER, Role.ADMIN, Role.MGMT],
+  'account:self': [Role.MO, Role.NO, Role.CLERK, Role.APPROVER, Role.RECEIVING, Role.OVERSEER, Role.ADMIN, Role.MGMT],
 };
 
 export function hasAnyRole(user: SessionUser, roles: Role[]): boolean {

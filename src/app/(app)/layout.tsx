@@ -16,6 +16,9 @@ export default async function AuthenticatedLayout({ children }: { children: Reac
     }
     redirect('/login');
   }
+  if (user.mustChangePassword) {
+    redirect('/set-password');
+  }
 
   const now = new Date();
   const [hospital, activeSituation] = await Promise.all([

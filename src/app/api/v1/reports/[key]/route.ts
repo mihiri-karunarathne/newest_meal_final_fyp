@@ -2,12 +2,12 @@ import { NextRequest, NextResponse } from 'next/server';
 import { EmailKind } from '@prisma/client';
 import { z } from 'zod';
 import { requireSessionUser } from '@/server/auth/session';
-import { assertCan } from '@/server/rbac';
+import { assertCan, getAllowedWardFilter } from '@/server/rbac';
 import { prisma } from '@/server/db';
 import { writeAudit } from '@/server/audit';
 import { handleApiError, parseBody } from '@/server/http';
 import { AppError } from '@/lib/errors';
-import { generateReportData } from '@/server/services/reports.service';
+import { generateReportData, REPORT_CATALOG } from '@/server/services/reports.service';
 import { buildReportCsv, buildReportPdf, buildReportXlsx } from '@/server/documents/builder';
 import { sendDietDeskEmail } from '@/server/email/mailer';
 import { formatColomboDateTime } from '@/lib/time';
@@ -25,7 +25,17 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ key:
     const wardId = searchParams.get('wardId') || undefined;
     const orderId = searchParams.get('orderId') || undefined;
 
-    const { report } = await generateReportData(key, { date, month, wardId, orderId });
+    const catalogEntry = REPORT_CATALOG.find((c) => c.key === key);
+    if (catalogEntry?.containsPatientNames) {
+      assertCan(
+        user,
+        'patient:view',
+        wardId && wardId !== 'ALL' ? { wardId } : undefined,
+      );
+    }
+    const allowedWardIds = getAllowedWardFilter(user) ?? undefined;
+
+    const { report } = await generateReportData(key, { date, month, wardId, orderId, allowedWardIds });
 
     await writeAudit({
       userId: user.id,
@@ -112,10 +122,21 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ key
       throw new AppError('VALIDATION', 'Choose at least one recipient or enter an email address.', 400);
     }
 
+    const catalogEntry = REPORT_CATALOG.find((c) => c.key === key);
+    if (catalogEntry?.containsPatientNames) {
+      assertCan(
+        user,
+        'patient:view',
+        body.wardId && body.wardId !== 'ALL' ? { wardId: body.wardId } : undefined,
+      );
+    }
+    const allowedWardIds = getAllowedWardFilter(user) ?? undefined;
+
     const { report, containsPatientNames } = await generateReportData(key, {
       date: body.date,
       month: body.month,
       wardId: body.wardId,
+      allowedWardIds,
     });
 
     const attachments = [];

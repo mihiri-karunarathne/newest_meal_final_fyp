@@ -9,6 +9,7 @@ import { formatDesignation } from '@/lib/role-labels';
 
 export const SESSION_COOKIE = 'dietdesk_session';
 const SESSION_HOURS = 8;
+const IDLE_TIMEOUT_MS = 15 * 60 * 1000; // 15 minutes (C-17.8)
 const LOCKOUT_MINUTES = 15;
 const MAX_FAILED_ATTEMPTS = 5;
 
@@ -96,6 +97,23 @@ export async function loginWithCredentials(
     throw new AppError('UNAUTHENTICATED', 'Username or password is incorrect.', 401);
   }
 
+  // Enforce temporary password expiry (C-14.1)
+  if (user.mustChangePassword && user.tempPasswordExpiresAt && user.tempPasswordExpiresAt < now) {
+    await writeAudit({
+      userId: user.id,
+      action: 'LOGIN_FAILED',
+      entity: 'User',
+      entityId: user.id,
+      after: { reason: 'temp_password_expired' },
+      ip,
+    });
+    throw new AppError(
+      'UNAUTHENTICATED',
+      'Your temporary password has expired. Contact the Hospital Administrator.',
+      401,
+    );
+  }
+
   const token = generateSessionToken();
   const expiresAt = new Date(now.getTime() + SESSION_HOURS * 60 * 60 * 1000);
 
@@ -143,7 +161,13 @@ export async function loginWithCredentials(
   };
 }
 
-const LAST_ACTIVE_THROTTLE_MS = 5 * 60 * 1000;
+const LAST_ACTIVE_THROTTLE_MS = 2 * 60 * 1000;
+
+export async function getCurrentSessionTokenHash(): Promise<string | null> {
+  const cookieStore = await cookies();
+  const token = cookieStore.get(SESSION_COOKIE)?.value;
+  return token ? sha256(token) : null;
+}
 
 export async function getSessionUser(): Promise<SessionUser | null> {
   const cookieStore = await cookies();
@@ -173,14 +197,17 @@ export async function getSessionUser(): Promise<SessionUser | null> {
   });
 
   const now = new Date();
-  if (!session || !session.user.active || session.expiresAt < now) {
+  const isIdleExpired = session
+    ? now.getTime() - session.lastActiveAt.getTime() > IDLE_TIMEOUT_MS
+    : false;
+  if (!session || !session.user.active || session.expiresAt < now || isIdleExpired) {
     if (session) {
       await prisma.userSession.delete({ where: { id: session.id } }).catch(() => undefined);
     }
     return null;
   }
 
-  // Throttle lastActiveAt writes (at most once per 5 minutes) to avoid an extra DB write on every request
+  // Throttle lastActiveAt writes (at most once per 2 minutes) to avoid an extra DB write on every request
   if (now.getTime() - session.lastActiveAt.getTime() > LAST_ACTIVE_THROTTLE_MS) {
     prisma.userSession
       .update({ where: { id: session.id }, data: { lastActiveAt: now } })

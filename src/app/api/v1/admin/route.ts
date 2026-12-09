@@ -19,7 +19,7 @@ import {
 export async function GET() {
   try {
     const user = await requireSessionUser();
-    assertCan(user, 'scale:view');
+    assertCan(user, 'admin:manage');
 
     const [hospital, wards, users, suppliers, standbyArrangements, smtpConfig, scaleVersion, weeklyProgramme, settings, auditLogs, noAgreementPreview] =
       await Promise.all([

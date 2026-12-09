@@ -6,6 +6,9 @@ export default async function HomePage() {
   if (!user) {
     redirect('/login');
   }
+  if (user.mustChangePassword) {
+    redirect('/set-password');
+  }
 
   const r = new Set(user.roles);
   if (r.has('CLERK')) redirect('/today');

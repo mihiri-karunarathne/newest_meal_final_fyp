@@ -1,15 +1,19 @@
 import { NextResponse } from 'next/server';
+import { Role } from '@prisma/client';
 import { requireSessionUser } from '@/server/auth/session';
-import { assertCan, getAllowedWardFilter } from '@/server/rbac';
+import { assertCan, getAllowedWardFilter, hasAnyRole } from '@/server/rbac';
 import { prisma } from '@/server/db';
 import { handleApiError } from '@/server/http';
 import { REPORT_CATALOG } from '@/server/services/reports.service';
+
+const PATIENT_REPORT_ROLES: Role[] = [Role.MO, Role.NO, Role.CLERK, Role.APPROVER, Role.MGMT];
 
 export async function GET() {
   try {
     const user = await requireSessionUser();
     assertCan(user, 'report:view');
     const allowedWards = getAllowedWardFilter(user);
+    const canSeePatientReports = hasAnyRole(user, PATIENT_REPORT_ROLES);
 
     const [wards, schedules, emailLog, contacts, contactGroups] = await Promise.all([
       prisma.ward.findMany({
@@ -23,7 +27,9 @@ export async function GET() {
     ]);
 
     return NextResponse.json({
-      catalog: REPORT_CATALOG,
+      catalog: canSeePatientReports
+        ? REPORT_CATALOG
+        : REPORT_CATALOG.filter((r) => !r.containsPatientNames),
       wards,
       schedules,
       emailLog,

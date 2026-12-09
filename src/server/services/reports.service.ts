@@ -33,13 +33,18 @@ export const REPORT_CATALOG: ReportCatalogItem[] = [
 
 export async function generateReportData(
   reportKey: string,
-  params: { date?: string; month?: string; wardId?: string; orderId?: string },
+  params: { date?: string; month?: string; wardId?: string; orderId?: string; allowedWardIds?: string[] },
 ): Promise<{ report: TabularReport; containsPatientNames: boolean }> {
   const hospital = await prisma.hospital.findFirst();
   const hospitalName = hospital?.name || 'Base Hospital';
   const dateStr = params.date || todayColomboDate();
   const monthStr = params.month || dateStr.slice(0, 7);
-  const wardFilter = params.wardId && params.wardId !== 'ALL' ? { wardId: params.wardId } : {};
+  const wardFilter =
+    params.wardId && params.wardId !== 'ALL'
+      ? { wardId: params.wardId }
+      : params.allowedWardIds
+        ? { wardId: { in: params.allowedWardIds } }
+        : {};
 
   switch (reportKey) {
     case 'diet-sheet-h31': {

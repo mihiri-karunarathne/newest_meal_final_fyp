@@ -129,6 +129,8 @@ export function ApprovedHistorySection({
   const [approvedBy, setApprovedBy] = useState('');
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
+  const [totalAllTime, setTotalAllTime] = useState(0);
+  const [showAll, setShowAll] = useState(false);
   const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -147,8 +149,12 @@ export function ApprovedHistorySection({
         page: String(page),
         pageSize: '20',
       });
-      if (from) qs.set('from', from);
-      if (to) qs.set('to', to);
+      if (showAll) {
+        qs.set('showAll', 'true');
+      } else {
+        if (from) qs.set('from', from);
+        if (to) qs.set('to', to);
+      }
       if (typeFilter) qs.set('type', typeFilter);
       if (approvedBy) qs.set('approvedBy', approvedBy);
 
@@ -161,8 +167,9 @@ export function ApprovedHistorySection({
       setRows(Array.isArray(data.orders) ? data.orders : []);
       setApprovers(Array.isArray(data.approvers) ? data.approvers : []);
       setTotal(typeof data.total === 'number' ? data.total : 0);
+      setTotalAllTime(typeof data.totalAllTime === 'number' ? data.totalAllTime : 0);
       setTotalPages(typeof data.totalPages === 'number' ? data.totalPages : 1);
-      if ((!from && data.defaultFrom) || (!to && data.defaultTo)) {
+      if (!showAll && ((!from && data.defaultFrom) || (!to && data.defaultTo))) {
         skipSyncReloadRef.current = true;
         if (!from && data.defaultFrom) setFrom(data.defaultFrom);
         if (!to && data.defaultTo) setTo(data.defaultTo);
@@ -172,7 +179,7 @@ export function ApprovedHistorySection({
     } finally {
       setLoading(false);
     }
-  }, [page, from, to, typeFilter, approvedBy]);
+  }, [page, from, to, typeFilter, approvedBy, showAll]);
 
   useEffect(() => {
     if (skipSyncReloadRef.current) {
@@ -200,8 +207,12 @@ export function ApprovedHistorySection({
   };
 
   const exportParams = new URLSearchParams({ view: 'history' });
-  if (from) exportParams.set('from', from);
-  if (to) exportParams.set('to', to);
+  if (showAll) {
+    exportParams.set('showAll', 'true');
+  } else {
+    if (from) exportParams.set('from', from);
+    if (to) exportParams.set('to', to);
+  }
   if (typeFilter) exportParams.set('type', typeFilter);
   if (approvedBy) exportParams.set('approvedBy', approvedBy);
 
@@ -244,11 +255,13 @@ export function ApprovedHistorySection({
             id="hist-from"
             type="date"
             value={from}
+            disabled={showAll}
             onChange={(e) => {
+              setShowAll(false);
               setFrom(e.target.value);
               setPage(1);
             }}
-            className="min-h-[40px] px-3 rounded-s border border-line bg-surface text-[14px]"
+            className="min-h-[40px] px-3 rounded-s border border-line bg-surface text-[14px] disabled:opacity-50"
           />
         </div>
         <div className="flex flex-col gap-1">
@@ -259,13 +272,27 @@ export function ApprovedHistorySection({
             id="hist-to"
             type="date"
             value={to}
+            disabled={showAll}
             onChange={(e) => {
+              setShowAll(false);
               setTo(e.target.value);
               setPage(1);
             }}
-            className="min-h-[40px] px-3 rounded-s border border-line bg-surface text-[14px]"
+            className="min-h-[40px] px-3 rounded-s border border-line bg-surface text-[14px] disabled:opacity-50"
           />
         </div>
+        {showAll && (
+          <button
+            type="button"
+            onClick={() => {
+              setShowAll(false);
+              setPage(1);
+            }}
+            className="min-h-[40px] px-3.5 rounded-s border border-line bg-surface hover:bg-sunken font-bold text-[14px]"
+          >
+            Last 30 days
+          </button>
+        )}
         <div className="flex flex-col gap-1">
           <label htmlFor="hist-type" className="font-bold text-[13px] text-muted">
             Type
@@ -333,8 +360,24 @@ export function ApprovedHistorySection({
           </button>
         </div>
       ) : rows.length === 0 ? (
-        <div className="bg-surface border border-line rounded-l p-5 text-muted text-[15px]">
-          No approved orders in this period.
+        <div className="bg-surface border border-line rounded-l p-5 flex flex-wrap items-center justify-between gap-3">
+          <span className="text-muted text-[15px]">
+            {!showAll && totalAllTime > 0
+              ? 'No approved orders in the last 30 days.'
+              : 'No approved orders in this period.'}
+          </span>
+          {!showAll && totalAllTime > 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                setShowAll(true);
+                setPage(1);
+              }}
+              className="min-h-[40px] px-4 rounded-m bg-primary text-primary-ink font-bold text-[14px]"
+            >
+              Show all ({totalAllTime})
+            </button>
+          )}
         </div>
       ) : (
         <div className="bg-surface border border-line rounded-l overflow-hidden">

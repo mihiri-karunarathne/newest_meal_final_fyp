@@ -150,3 +150,19 @@ DROP TRIGGER IF EXISTS trg_agreement_scope_no_overlap ON "AgreementScope";
 CREATE TRIGGER trg_agreement_scope_no_overlap
   BEFORE INSERT OR UPDATE ON "AgreementScope"
   FOR EACH ROW EXECUTE FUNCTION check_agreement_scope_no_overlap();
+
+-- 8. Immutable User.username trigger (v6 C-13.3 / §7)
+CREATE OR REPLACE FUNCTION prevent_username_change()
+RETURNS trigger AS $$
+BEGIN
+  IF NEW."username" IS DISTINCT FROM OLD."username" THEN
+    RAISE EXCEPTION 'USERNAME_IMMUTABLE: Username cannot be changed once created.';
+  END IF;
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS trg_user_username_immutable ON "User";
+CREATE TRIGGER trg_user_username_immutable
+  BEFORE UPDATE ON "User"
+  FOR EACH ROW EXECUTE FUNCTION prevent_username_change();

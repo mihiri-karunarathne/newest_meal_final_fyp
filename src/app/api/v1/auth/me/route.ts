@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getSessionUser } from '@/server/auth/session';
+import { assertCan } from '@/server/rbac';
 import { prisma } from '@/server/db';
 import { getActiveSpecialSituationBanner } from '@/server/services/day-order.service';
 
@@ -8,6 +9,7 @@ export async function GET() {
   if (!user) {
     return NextResponse.json({ user: null }, { status: 401 });
   }
+  assertCan(user, 'account:self');
   const [hospital, activeSituation] = await Promise.all([
     prisma.hospital.findFirst({ select: { name: true, address: true } }),
     getActiveSpecialSituationBanner(),

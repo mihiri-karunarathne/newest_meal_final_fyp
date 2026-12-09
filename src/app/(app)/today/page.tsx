@@ -187,7 +187,28 @@ export default function TodayPage() {
         </div>
       )}
 
-      <h2 className="text-[20px] font-bold mt-7 mb-3">Ward diet sheets (Health 31)</h2>
+      <div className="flex flex-wrap items-center justify-between gap-3 mt-7 mb-3">
+        <h2 className="text-[20px] font-bold m-0">Ward diet sheets (Health 31)</h2>
+        <div className="flex flex-wrap gap-2">
+          {!data.snapshot ? (
+            <button
+              type="button"
+              disabled={busy}
+              onClick={freezeNow}
+              className="min-h-[40px] px-4 rounded-m bg-primary text-primary-ink font-bold text-[14px] disabled:opacity-50"
+            >
+              Freeze window & calculate order
+            </button>
+          ) : (
+            <Link
+              href="/orders"
+              className="min-h-[40px] px-4 inline-flex items-center rounded-m bg-primary text-primary-ink font-bold text-[14px]"
+            >
+              Open calculated order
+            </Link>
+          )}
+        </div>
+      </div>
       <div className="bg-surface border border-line rounded-l overflow-hidden divide-y divide-line">
         {data.wards.map((w) => {
           const isConfirmed = w.status === 'CONFIRMED' || w.status === 'FROZEN' || w.status === 'REVIEWED_AFTER_FREEZE';

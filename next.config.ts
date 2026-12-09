@@ -32,12 +32,19 @@ const nextConfig: NextConfig = {
   serverExternalPackages: [
     '@node-rs/argon2',
     '@react-pdf/renderer',
+    'pdfkit',
     'exceljs',
     'nodemailer',
     'pg',
     'pg-boss',
     'pino',
   ],
+  outputFileTracingIncludes: {
+    '/api/**': [
+      './node_modules/pdfkit/js/standard-fonts/**/*',
+      './node_modules/pdfkit/js/data/**/*',
+    ],
+  },
   async headers() {
     return [
       {

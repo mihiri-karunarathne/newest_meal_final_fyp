@@ -40,6 +40,7 @@ export default function TodayPage() {
   const [busy, setBusy] = useState(false);
   const [wardSearch, setWardSearch] = useState('');
   const [wardStatusFilter, setWardStatusFilter] = useState<'ALL' | 'WITH_PATIENTS' | 'NOT_CONFIRMED' | 'CONFIRMED' | 'MISSING'>('ALL');
+  const [selectedWardIds, setSelectedWardIds] = useState<string[]>([]);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -66,10 +67,33 @@ export default function TodayPage() {
       });
       if (res.ok) {
         toast(`${wardName} confirmed`);
+        setSelectedWardIds((prev) => prev.filter((id) => id !== wardId));
         await load();
       } else {
         const err = await res.json();
         toast(err.error?.message || 'Could not confirm ward', 'error');
+      }
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const confirmWardsBulk = async (wardIds: string[]) => {
+    if (!data || wardIds.length === 0) return;
+    setBusy(true);
+    try {
+      const res = await fetch('/api/v1/day', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'confirm_wards', dietDate: data.dietDate, window: 'A', wardIds }),
+      });
+      const out = await res.json().catch(() => ({}));
+      if (res.ok) {
+        toast(`Confirmed ${out.confirmedCount ?? wardIds.length} ward(s)`);
+        setSelectedWardIds((prev) => prev.filter((id) => !wardIds.includes(id)));
+        await load();
+      } else {
+        toast(out.error?.message || 'Could not confirm selected wards', 'error');
       }
     } finally {
       setBusy(false);
@@ -128,6 +152,43 @@ export default function TodayPage() {
       </div>
     );
   }
+
+  const filteredWards = data.wards.filter((w) => {
+    const confirmed =
+      w.status === 'CONFIRMED' || w.status === 'FROZEN' || w.status === 'REVIEWED_AFTER_FREEZE';
+    if (wardStatusFilter === 'WITH_PATIENTS' && w.totalPatients === 0) return false;
+    if (wardStatusFilter === 'NOT_CONFIRMED' && confirmed) return false;
+    if (wardStatusFilter === 'CONFIRMED' && !confirmed) return false;
+    if (wardStatusFilter === 'MISSING' && w.missingDiets === 0) return false;
+    if (wardSearch.trim()) {
+      const hay = `${w.code} ${w.name}`.toLowerCase();
+      if (!hay.includes(wardSearch.trim().toLowerCase())) return false;
+    }
+    return true;
+  });
+
+  const unconfirmedVisibleIds = filteredWards
+    .filter((w) => !['CONFIRMED', 'FROZEN', 'REVIEWED_AFTER_FREEZE'].includes(w.status))
+    .map((w) => w.wardId);
+  const allUnconfirmedIds = data.wards
+    .filter((w) => !['CONFIRMED', 'FROZEN', 'REVIEWED_AFTER_FREEZE'].includes(w.status))
+    .map((w) => w.wardId);
+  const allVisibleSelected =
+    unconfirmedVisibleIds.length > 0 && unconfirmedVisibleIds.every((id) => selectedWardIds.includes(id));
+
+  const toggleSelectWard = (wardId: string) => {
+    setSelectedWardIds((prev) =>
+      prev.includes(wardId) ? prev.filter((id) => id !== wardId) : [...prev, wardId],
+    );
+  };
+
+  const toggleSelectAllVisible = () => {
+    if (allVisibleSelected) {
+      setSelectedWardIds((prev) => prev.filter((id) => !unconfirmedVisibleIds.includes(id)));
+    } else {
+      setSelectedWardIds((prev) => Array.from(new Set([...prev, ...unconfirmedVisibleIds])));
+    }
+  };
 
   return (
     <div>
@@ -277,22 +338,44 @@ export default function TodayPage() {
       </div>
 
       <div className="bg-surface border border-line rounded-l overflow-hidden divide-y divide-line">
-        {data.wards
-          .filter((w) => {
-            const confirmed =
-              w.status === 'CONFIRMED' || w.status === 'FROZEN' || w.status === 'REVIEWED_AFTER_FREEZE';
-            if (wardStatusFilter === 'WITH_PATIENTS' && w.totalPatients === 0) return false;
-            if (wardStatusFilter === 'NOT_CONFIRMED' && confirmed) return false;
-            if (wardStatusFilter === 'CONFIRMED' && !confirmed) return false;
-            if (wardStatusFilter === 'MISSING' && w.missingDiets === 0) return false;
-            if (wardSearch.trim()) {
-              const hay = `${w.code} ${w.name}`.toLowerCase();
-              if (!hay.includes(wardSearch.trim().toLowerCase())) return false;
-            }
-            return true;
-          })
-          .map((w) => {
+        {unconfirmedVisibleIds.length > 0 && (
+          <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3 bg-sunken/70">
+            <label className="inline-flex items-center gap-2.5 cursor-pointer font-bold text-[14px]">
+              <input
+                type="checkbox"
+                checked={allVisibleSelected}
+                onChange={toggleSelectAllVisible}
+                className="w-4 h-4 accent-primary"
+              />
+              <span>
+                Select all unconfirmed ({unconfirmedVisibleIds.length})
+              </span>
+            </label>
+            <div className="flex flex-wrap items-center gap-2">
+              {selectedWardIds.length > 0 && (
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => confirmWardsBulk(selectedWardIds)}
+                  className="min-h-[38px] px-4 rounded-m bg-primary text-primary-ink font-bold text-[14px] disabled:opacity-50"
+                >
+                  Confirm selected ({selectedWardIds.length})
+                </button>
+              )}
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => confirmWardsBulk(allUnconfirmedIds)}
+                className="min-h-[38px] px-4 rounded-m border border-primary text-primary hover:bg-primary-soft font-bold text-[14px] disabled:opacity-50"
+              >
+                Confirm all ({allUnconfirmedIds.length})
+              </button>
+            </div>
+          </div>
+        )}
+        {filteredWards.map((w) => {
           const isConfirmed = w.status === 'CONFIRMED' || w.status === 'FROZEN' || w.status === 'REVIEWED_AFTER_FREEZE';
+          const isSelected = selectedWardIds.includes(w.wardId);
           const issues: string[] = [];
           if (w.missingDiets > 0) issues.push(`${w.missingDiets} without diet`);
           if (w.lateAdmissions > 0) issues.push(`${w.lateAdmissions} admitted after count`);
@@ -302,6 +385,17 @@ export default function TodayPage() {
 
           return (
             <div key={w.wardId} className="flex flex-wrap items-center gap-4 px-5 py-3.5">
+              {!isConfirmed ? (
+                <input
+                  type="checkbox"
+                  checked={isSelected}
+                  onChange={() => toggleSelectWard(w.wardId)}
+                  aria-label={`Select ${w.name} to confirm`}
+                  className="w-4 h-4 accent-primary"
+                />
+              ) : (
+                <span className="w-4 inline-block" aria-hidden="true" />
+              )}
               <div className="flex-1 min-w-[200px]">
                 <strong className="block">{w.name}</strong>
                 <span className="text-muted text-[15px] tabular-nums">

@@ -142,6 +142,12 @@ const dayActionSchema = z.discriminatedUnion('action', [
     wardId: z.string().min(1),
   }),
   z.object({
+    action: z.literal('confirm_wards'),
+    dietDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    window: z.nativeEnum(OrderWindow).default(OrderWindow.A),
+    wardIds: z.array(z.string().min(1)).min(1),
+  }),
+  z.object({
     action: z.literal('freeze'),
     dietDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
     window: z.nativeEnum(OrderWindow).default(OrderWindow.A),
@@ -211,6 +217,82 @@ export async function POST(req: NextRequest) {
         return c;
       });
       return NextResponse.json({ confirmation: conf });
+    }
+
+    if (body.action === 'confirm_wards') {
+      assertCan(user, 'ward:confirm');
+      const uniqueWardIds = Array.from(new Set(body.wardIds));
+      const [patients, snap] = await Promise.all([
+        prisma.patient.findMany({
+          where: { wardId: { in: uniqueWardIds }, dischargedAt: null },
+          select: {
+            id: true,
+            wardId: true,
+            bhtNo: true,
+            lateAdmission: true,
+            bed: { select: { label: true } },
+            dietEntries: { where: { validTo: null }, select: { id: true }, take: 1 },
+          },
+        }),
+        prisma.snapshot.findUnique({
+          where: { dietDate_window: { dietDate: body.dietDate, window: body.window } },
+          select: { id: true },
+        }),
+      ]);
+
+      const byWard = new Map<string, typeof patients>();
+      for (const p of patients) {
+        const list = byWard.get(p.wardId) ?? [];
+        list.push(p);
+        byWard.set(p.wardId, list);
+      }
+
+      const nextStatus = snap ? WardConfirmStatus.REVIEWED_AFTER_FREEZE : WardConfirmStatus.CONFIRMED;
+      const now = new Date();
+      const confirmedCount = await prisma.$transaction(async (tx) => {
+        for (const wardId of uniqueWardIds) {
+          const wardPatients = byWard.get(wardId) ?? [];
+          const tally = checkWardTally(
+            wardPatients.map((p) => ({
+              patientId: p.id,
+              bedLabel: p.bed.label,
+              bhtNo: p.bhtNo,
+              hasDietOrNd: p.dietEntries.length > 0,
+              lateAdmission: p.lateAdmission,
+            })),
+          );
+          await tx.wardConfirmation.upsert({
+            where: { dietDate_window_wardId: { dietDate: body.dietDate, window: body.window, wardId } },
+            update: {
+              status: nextStatus,
+              confirmedByUserId: user.id,
+              at: now,
+              tallyPresent: tally.tallyPresent,
+              tallyEntries: tally.tallyEntries,
+              changesSinceCheck: 0,
+            },
+            create: {
+              dietDate: body.dietDate,
+              window: body.window,
+              wardId,
+              status: nextStatus,
+              confirmedByUserId: user.id,
+              tallyPresent: tally.tallyPresent,
+              tallyEntries: tally.tallyEntries,
+            },
+          });
+        }
+        await writeAudit({
+          userId: user.id,
+          action: 'WARDS_CONFIRMED_BULK',
+          entity: 'WardConfirmation',
+          entityId: `${body.dietDate}:${body.window}`,
+          after: { count: uniqueWardIds.length, wardIds: uniqueWardIds, status: nextStatus },
+          tx,
+        });
+        return uniqueWardIds.length;
+      });
+      return NextResponse.json({ confirmedCount });
     }
 
     if (body.action === 'send_reminders') {

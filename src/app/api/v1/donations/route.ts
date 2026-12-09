@@ -9,6 +9,7 @@ import { handleApiError, parseBody } from '@/server/http';
 import { AppError } from '@/lib/errors';
 import { OTHER_REQUIRED_MESSAGE } from '@/domain/other-choice';
 import { getAllowedDonationUnits } from '@/domain/donations';
+import { sortWardsNaturally } from '@/lib/ward-sort';
 
 export async function GET() {
   try {
@@ -31,7 +32,7 @@ export async function GET() {
       prisma.ward.findMany({ where: { active: true }, orderBy: { code: 'asc' } }),
     ]);
 
-    return NextResponse.json({ donations, foodItems, wards });
+    return NextResponse.json({ donations, foodItems, wards: sortWardsNaturally(wards) });
   } catch (err) {
     return handleApiError(err, 'GET /api/v1/donations');
   }

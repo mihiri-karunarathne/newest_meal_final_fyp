@@ -12,6 +12,7 @@ import { calculateReadyMadeOrder } from '@/domain/ready-made';
 import { PacketTypeRule, PatientDietInput, SlotCode, StandbyExtraRule } from '@/domain/types';
 import { getActiveSpecialSituation } from '@/server/services/day-order.service';
 import { todayColomboDate } from '@/lib/time';
+import { sortWardsNaturally } from '@/lib/ward-sort';
 
 export async function GET() {
   try {
@@ -36,6 +37,7 @@ export async function GET() {
       }),
     ]);
 
+    const sortedWards = sortWardsNaturally(wards);
     let activeOrder = null;
     if (activeSituation) {
       const activeOrderRaw = await prisma.order.findFirst({
@@ -63,7 +65,7 @@ export async function GET() {
         : null;
     }
 
-    return NextResponse.json({ activeSituation, activeOrder, activeArrangement, wards, history });
+    return NextResponse.json({ activeSituation, activeOrder, activeArrangement, wards: sortedWards, history });
   } catch (err) {
     return handleApiError(err, 'GET /api/v1/special-situations');
   }

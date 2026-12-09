@@ -9,7 +9,8 @@ import { handleApiError, parseBody } from '@/server/http';
 import { AppError } from '@/lib/errors';
 import { generateTemporaryPassword } from '@/server/crypto';
 import { OTHER_REQUIRED_MESSAGE } from '@/domain/other-choice';
-import { formatDesignation } from '@/lib/role-labels';
+import { formatDesignation, formatRoleLabel } from '@/lib/role-labels';
+import { sortWardsNaturally } from '@/lib/ward-sort';
 import {
   computeStaffStatus,
   sendAccountTempPasswordEmail,
@@ -21,7 +22,7 @@ const USERNAME_RE = /^[a-z0-9.]{3,30}$/;
 const createUserSchema = z
   .object({
     fullName: z.string().trim().min(2, 'Enter the staff member’s full name').max(100),
-    designation: z.string().trim().min(2, 'Choose a designation').max(100),
+    designation: z.string().trim().max(100).optional().nullable(),
     designationOther: z.string().trim().max(100).optional().nullable(),
     username: z
       .string()
@@ -33,7 +34,7 @@ const createUserSchema = z
       ),
     email: z.string().trim().toLowerCase().email('Enter a valid email address'),
     phone: z.string().trim().max(30).optional().nullable(),
-    roles: z.array(z.nativeEnum(Role)).min(1, 'Select at least one role'),
+    roles: z.array(z.nativeEnum(Role)).min(1, 'Select at least one designation'),
     wardIds: z.array(z.string().min(1)).default([]),
   })
   .superRefine((d, ctx) => {
@@ -138,7 +139,7 @@ export async function GET(req: NextRequest) {
         return true;
       });
 
-    return NextResponse.json({ users: mapped, wards });
+    return NextResponse.json({ users: mapped, wards: sortWardsNaturally(wards) });
   } catch (err) {
     return handleApiError(err, 'GET /api/v1/users');
   }
@@ -150,8 +151,11 @@ export async function POST(req: NextRequest) {
     assertCan(actor, 'admin:manage');
 
     const body = parseBody(createUserSchema, await req.json());
+    const derivedDesignation = body.roles.map((r) => formatRoleLabel(r)).join(', ');
     const finalDesignation =
-      body.designation === 'OTHER' ? body.designationOther!.trim() : body.designation;
+      body.designation === 'OTHER'
+        ? body.designationOther!.trim()
+        : body.designation?.trim() || derivedDesignation;
     const needsWards = body.roles.includes(Role.MO) || body.roles.includes(Role.NO);
     const wardIds = needsWards ? [...new Set(body.wardIds)] : [];
 

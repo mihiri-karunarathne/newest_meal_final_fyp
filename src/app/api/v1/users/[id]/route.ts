@@ -9,17 +9,18 @@ import { handleApiError, parseBody } from '@/server/http';
 import { AppError } from '@/lib/errors';
 import { generateTemporaryPassword } from '@/server/crypto';
 import { OTHER_REQUIRED_MESSAGE } from '@/domain/other-choice';
+import { formatRoleLabel } from '@/lib/role-labels';
 import { sendAccountTempPasswordEmail } from '@/server/services/users.service';
 
 const editUserSchema = z
   .object({
     username: z.string().optional(),
     fullName: z.string().trim().min(2, 'Enter the staff member’s full name').max(100),
-    designation: z.string().trim().min(2, 'Choose a designation').max(100),
+    designation: z.string().trim().max(100).optional().nullable(),
     designationOther: z.string().trim().max(100).optional().nullable(),
     email: z.string().trim().toLowerCase().email('Enter a valid email address'),
     phone: z.string().trim().max(30).optional().nullable(),
-    roles: z.array(z.nativeEnum(Role)).min(1, 'Select at least one role'),
+    roles: z.array(z.nativeEnum(Role)).min(1, 'Select at least one designation'),
     wardIds: z.array(z.string().min(1)).default([]),
   })
   .superRefine((d, ctx) => {
@@ -89,8 +90,11 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     }
 
     const body = parseBody(editUserSchema, raw);
+    const derivedDesignation = body.roles.map((r) => formatRoleLabel(r)).join(', ');
     const finalDesignation =
-      body.designation === 'OTHER' ? body.designationOther!.trim() : body.designation;
+      body.designation === 'OTHER'
+        ? body.designationOther!.trim()
+        : body.designation?.trim() || derivedDesignation;
     const needsWards = body.roles.includes(Role.MO) || body.roles.includes(Role.NO);
     const wardIds = needsWards ? [...new Set(body.wardIds)] : [];
 

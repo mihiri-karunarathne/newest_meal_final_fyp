@@ -11,6 +11,7 @@ import { AppError } from '@/lib/errors';
 import { canConfirmScaleStep2 } from '@/domain/separation';
 import { sendDietDeskEmail } from '@/server/email/mailer';
 import { formatColomboDateTime } from '@/lib/time';
+import { sortWardsNaturally } from '@/lib/ward-sort';
 import {
   getNoAgreementConfirmPreview,
   NO_AGREEMENT_SETTING_KEY,
@@ -84,7 +85,7 @@ export async function GET() {
 
     return NextResponse.json({
       hospital,
-      wards,
+      wards: sortWardsNaturally(wards),
       users,
       suppliers,
       standbyArrangements,

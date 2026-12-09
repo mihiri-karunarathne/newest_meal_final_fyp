@@ -33,7 +33,7 @@ interface StaffUserRow {
   wards: WardOpt[];
 }
 
-const ALL_ROLES = [
+const ALL_DESIGNATIONS = [
   { code: 'MO', label: 'Medical Officer' },
   { code: 'NO', label: 'Nursing Officer' },
   { code: 'CLERK', label: 'Diet Clerk' },
@@ -42,19 +42,6 @@ const ALL_ROLES = [
   { code: 'ADMIN', label: 'Hospital Administrator' },
   { code: 'MGMT', label: 'Management' },
   { code: 'OVERSEER', label: 'Overseer' },
-];
-
-const DESIGNATION_OPTIONS = [
-  { value: 'Medical Officer', label: 'Medical Officer' },
-  { value: 'Nursing Officer', label: 'Nursing Officer' },
-  { value: 'Diet Clerk', label: 'Diet Clerk' },
-  { value: 'Head of Institution', label: 'Head of Institution' },
-  { value: 'Deputy Director (Finance)', label: 'Deputy Director (Finance)' },
-  { value: 'Hospital Secretary', label: 'Hospital Secretary' },
-  { value: 'Receiving Officer / Kitchen', label: 'Receiving Officer / Kitchen' },
-  { value: 'Diet Stewardess', label: 'Diet Stewardess' },
-  { value: 'Hospital Administrator', label: 'Hospital Administrator' },
-  { value: 'Director / Management', label: 'Director / Management' },
 ];
 
 const DEACTIVATE_REASON_OPTIONS = [
@@ -118,16 +105,14 @@ export function StaffManagementTab({ onChanged }: { onChanged?: () => void }) {
   const [formMode, setFormMode] = useState<'add' | 'edit' | null>(null);
   const [editTarget, setEditTarget] = useState<StaffUserRow | null>(null);
   const [fullName, setFullName] = useState('');
-  const [designation, setDesignation] = useState('');
-  const [designationOther, setDesignationOther] = useState('');
   const [username, setUsername] = useState('');
   const [usernameTouched, setUsernameTouched] = useState(false);
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [roles, setRoles] = useState<string[]>([]);
   const [wardIds, setWardIds] = useState<string[]>([]);
+  const [wardSearch, setWardSearch] = useState('');
   const [formErr, setFormErr] = useState<string | null>(null);
-  const [showDesigOtherErr, setShowDesigOtherErr] = useState(false);
 
   // Deactivate modal state
   const [deactTarget, setDeactTarget] = useState<StaffUserRow | null>(null);
@@ -173,33 +158,28 @@ export function StaffManagementTab({ onChanged }: { onChanged?: () => void }) {
     setFormMode('add');
     setEditTarget(null);
     setFullName('');
-    setDesignation('');
-    setDesignationOther('');
     setUsername('');
     setUsernameTouched(false);
     setEmail('');
     setPhone('');
     setRoles([]);
     setWardIds([]);
+    setWardSearch('');
     setFormErr(null);
-    setShowDesigOtherErr(false);
   };
 
   const openEdit = (u: StaffUserRow) => {
     setFormMode('edit');
     setEditTarget(u);
     setFullName(u.fullName);
-    const matchesPreset = DESIGNATION_OPTIONS.some((o) => o.value === u.rawDesignation);
-    setDesignation(matchesPreset ? u.rawDesignation : 'OTHER');
-    setDesignationOther(matchesPreset ? '' : u.rawDesignation);
     setUsername(u.username);
     setUsernameTouched(true);
     setEmail(u.email || '');
     setPhone(u.phone || '');
     setRoles([...u.roles]);
     setWardIds(u.wards.map((w) => w.id));
+    setWardSearch('');
     setFormErr(null);
-    setShowDesigOtherErr(false);
   };
 
   const toggleRole = (code: string) => {
@@ -211,19 +191,18 @@ export function StaffManagementTab({ onChanged }: { onChanged?: () => void }) {
   };
 
   const needsWards = roles.includes('MO') || roles.includes('NO');
+  const filteredWards = wardSearch.trim()
+    ? wards.filter((w) =>
+        `${w.code} ${w.name}`.toLowerCase().includes(wardSearch.trim().toLowerCase()),
+      )
+    : wards;
 
   const handleSaveUser = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormErr(null);
-    setShowDesigOtherErr(false);
 
-    if (designation === 'OTHER' && designationOther.trim().length < 3) {
-      setShowDesigOtherErr(true);
-      setFormErr('You chose Other for designation. Please say what it is.');
-      return;
-    }
     if (roles.length === 0) {
-      setFormErr('Select at least one role.');
+      setFormErr('Select at least one designation.');
       return;
     }
     if (needsWards && wardIds.length === 0) {
@@ -233,10 +212,10 @@ export function StaffManagementTab({ onChanged }: { onChanged?: () => void }) {
 
     setBusy(true);
     try {
+      const derivedDesignation = roles.map((r) => formatRoleLabel(r)).join(', ');
       const payload = {
         fullName: fullName.trim(),
-        designation,
-        designationOther: designation === 'OTHER' ? designationOther.trim() : null,
+        designation: derivedDesignation,
         ...(formMode === 'add' ? { username: username.trim().toLowerCase() } : {}),
         email: email.trim().toLowerCase(),
         phone: phone.trim() || null,
@@ -343,7 +322,7 @@ export function StaffManagementTab({ onChanged }: { onChanged?: () => void }) {
           </div>
           <div className="flex flex-col gap-1">
             <label htmlFor="staff-role" className="font-bold text-[13px] text-muted">
-              Role
+              Designation
             </label>
             <select
               id="staff-role"
@@ -351,8 +330,8 @@ export function StaffManagementTab({ onChanged }: { onChanged?: () => void }) {
               onChange={(e) => setRoleFilter(e.target.value)}
               className="min-h-[40px] px-3 rounded-s border border-line bg-surface text-[14px]"
             >
-              <option value="">All roles</option>
-              {ALL_ROLES.map((r) => (
+              <option value="">All designations</option>
+              {ALL_DESIGNATIONS.map((r) => (
                 <option key={r.code} value={r.code}>
                   {r.label}
                 </option>
@@ -397,10 +376,10 @@ export function StaffManagementTab({ onChanged }: { onChanged?: () => void }) {
           <table className="w-full border-collapse text-[14px]">
             <thead>
               <tr className="bg-sunken text-muted text-[13px] text-left">
-                <th className="py-2.5 px-3">Name, Designation</th>
+                <th className="py-2.5 px-3">Name</th>
                 <th className="py-2.5 px-3">Username</th>
                 <th className="py-2.5 px-3">Email</th>
-                <th className="py-2.5 px-3">Role(s), Wards</th>
+                <th className="py-2.5 px-3">Designation, Wards</th>
                 <th className="py-2.5 px-3">Status</th>
                 <th className="py-2.5 px-3 whitespace-nowrap">Last sign-in</th>
                 <th className="py-2.5 px-3 text-right">Actions</th>
@@ -409,16 +388,17 @@ export function StaffManagementTab({ onChanged }: { onChanged?: () => void }) {
             <tbody>
               {users.map((u) => {
                 const showWardList = u.roles.includes('MO') || u.roles.includes('NO');
+                const designationLabel =
+                  u.roles.length > 0 ? u.roles.map((r) => formatRoleLabel(r)).join(', ') : u.designation;
                 return (
                   <tr key={u.id} className="border-t border-line align-top">
                     <td className="py-3 px-3">
                       <strong className="block text-[15px]">{u.fullName}</strong>
-                      <span className="text-[13px] text-muted">{u.designation}</span>
                     </td>
                     <td className="py-3 px-3 font-mono text-[13px]">{u.username}</td>
                     <td className="py-3 px-3 text-muted">{u.email || '—'}</td>
                     <td className="py-3 px-3">
-                      <div>{u.roles.map((r) => formatRoleLabel(r)).join(', ')}</div>
+                      <div>{designationLabel}</div>
                       {showWardList && u.wards.length > 0 && (
                         <div className="text-[12px] text-muted mt-0.5">
                           Wards: {u.wards.map((w) => w.name).join(', ')}
@@ -542,7 +522,7 @@ export function StaffManagementTab({ onChanged }: { onChanged?: () => void }) {
               <p className="text-[14px] text-muted m-0 mt-1">
                 {formMode === 'add'
                   ? 'A temporary password will be emailed directly to the user. You will not see it.'
-                  : 'Changes to roles and wards apply on the user’s next request.'}
+                  : 'Changes to designation and wards apply on the user’s next request.'}
               </p>
             </header>
 
@@ -572,18 +552,6 @@ export function StaffManagementTab({ onChanged }: { onChanged?: () => void }) {
                   className="min-h-[42px] px-3 rounded-s border border-line bg-surface"
                 />
               </div>
-
-              <ChoiceWithOther
-                id="u-desig"
-                label="Designation"
-                value={designation}
-                otherText={designationOther}
-                onChange={setDesignation}
-                onOtherChange={setDesignationOther}
-                showError={showDesigOtherErr}
-                placeholder="e.g. Registrar in Medicine"
-                options={DESIGNATION_OPTIONS}
-              />
 
               <div className="flex flex-col gap-1">
                 <label htmlFor="u-username" className="font-bold text-[14px]">
@@ -641,9 +609,9 @@ export function StaffManagementTab({ onChanged }: { onChanged?: () => void }) {
               </div>
 
               <div>
-                <span className="block font-bold text-[14px] mb-1.5">Role(s)</span>
+                <span className="block font-bold text-[14px] mb-1.5">Designation</span>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  {ALL_ROLES.map((r) => (
+                  {ALL_DESIGNATIONS.map((r) => (
                     <label
                       key={r.code}
                       className="flex items-center gap-2 p-2.5 rounded-s border border-line bg-bg cursor-pointer text-[14px]"
@@ -661,12 +629,40 @@ export function StaffManagementTab({ onChanged }: { onChanged?: () => void }) {
 
               {needsWards && (
                 <div>
-                  <span className="block font-bold text-[14px] mb-1.5">Assigned wards (required for MO / NO)</span>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    {wards.map((w) => (
+                  <div className="flex items-center justify-between gap-2 mb-1.5">
+                    <span className="font-bold text-[14px]">
+                      Assigned wards (required for MO / NO)
+                    </span>
+                    <div className="flex items-center gap-2 text-[12px]">
+                      <span className="text-muted">
+                        {wardIds.length} of {wards.length} selected
+                      </span>
+                      {wardIds.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => setWardIds([])}
+                          className="text-primary underline font-bold"
+                        >
+                          Clear
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                  {wards.length > 8 && (
+                    <input
+                      type="search"
+                      value={wardSearch}
+                      onChange={(e) => setWardSearch(e.target.value)}
+                      placeholder="Filter wards… e.g. Ward 12"
+                      aria-label="Filter wards"
+                      className="w-full min-h-[38px] px-3 mb-2 rounded-s border border-line bg-surface text-[14px]"
+                    />
+                  )}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[220px] overflow-y-auto p-2 rounded-s border border-line bg-sunken/30">
+                    {filteredWards.map((w) => (
                       <label
                         key={w.id}
-                        className="flex items-center gap-2 p-2.5 rounded-s border border-line bg-bg cursor-pointer text-[14px]"
+                        className="flex items-center gap-2 p-2 rounded-s border border-line bg-bg cursor-pointer text-[14px]"
                       >
                         <input
                           type="checkbox"
@@ -676,6 +672,11 @@ export function StaffManagementTab({ onChanged }: { onChanged?: () => void }) {
                         <span>{w.name}</span>
                       </label>
                     ))}
+                    {filteredWards.length === 0 && (
+                      <div className="col-span-full text-[13px] text-muted py-2 px-1">
+                        No wards match &ldquo;{wardSearch}&rdquo;.
+                      </div>
+                    )}
                   </div>
                 </div>
               )}

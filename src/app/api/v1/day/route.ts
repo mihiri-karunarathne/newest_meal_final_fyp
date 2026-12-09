@@ -10,6 +10,7 @@ import { freezeWindow, getActiveSpecialSituationBanner, getDayVariant, getSettin
 import { runDietReminders } from '@/server/services/reminders.service';
 import { checkWardTally } from '@/domain/tally';
 import { todayColomboDate } from '@/lib/time';
+import { sortWardsNaturally } from '@/lib/ward-sort';
 
 export async function GET(req: NextRequest) {
   try {
@@ -82,7 +83,7 @@ export async function GET(req: NextRequest) {
     let totalMissing = 0;
     const missingPatients: Array<{ id: string; bhtNo: string; fullName: string; wardName: string; bedLabel: string; lateAdmission: boolean }> = [];
 
-    const wardReadiness = wards.map((w) => {
+    const wardReadiness = sortWardsNaturally(wards).map((w) => {
       const tally = checkWardTally(
         w.patients.map((p) => ({
           patientId: p.id,

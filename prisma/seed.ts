@@ -399,12 +399,16 @@ async function seedDemoHospital(bySerial: Map<string, { id: string; serial: stri
     await prisma.smtpConfig.update({ where: { id: existingSmtp.id }, data: smtpData });
   }
 
-  // Wards & Beds (4 wards, 20 beds each = 80 beds)
-  const wardDefs = [
+  // Wards & Beds (47 wards: W1–W4 kept as-is + Ward 5 to Ward 47, 20 beds each = 940 beds)
+  const wardDefs: Array<{ code: string; name: string; category: string }> = [
     { code: 'W1', name: 'Medical Ward 1', category: 'MEDICAL' },
     { code: 'W2', name: 'Surgical Ward 2', category: 'SURGICAL' },
     { code: 'W3', name: 'Medical Ward 3', category: 'MEDICAL' },
     { code: 'W4', name: 'Surgical Ward 4', category: 'SURGICAL' },
+    ...Array.from({ length: 43 }, (_, idx) => {
+      const n = idx + 5;
+      return { code: `W${n}`, name: `Ward ${n}`, category: 'GENERAL' };
+    }),
   ];
   const wards = new Map<string, { id: string; code: string; name: string }>();
   for (const w of wardDefs) {
@@ -414,13 +418,13 @@ async function seedDemoHospital(bySerial: Map<string, { id: string; serial: stri
       create: w,
     });
     wards.set(w.code, ward);
-    for (let b = 1; b <= 20; b++) {
-      await prisma.bed.upsert({
-        where: { wardId_label: { wardId: ward.id, label: String(b) } },
-        update: {},
-        create: { wardId: ward.id, label: String(b) },
-      });
-    }
+    await prisma.bed.createMany({
+      data: Array.from({ length: 20 }, (_, i) => ({
+        wardId: ward.id,
+        label: String(i + 1),
+      })),
+      skipDuplicates: true,
+    });
   }
 
   // Users for every role (password: DietDesk2026! — hashed with argon2id)

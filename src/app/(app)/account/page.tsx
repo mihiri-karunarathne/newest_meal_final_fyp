@@ -132,7 +132,9 @@ export default function MyAccountPage() {
           </div>
           <div>
             <dt className="text-[13px] text-muted">Designation</dt>
-            <dd className="m-0 font-bold">{profile.designation}</dd>
+            <dd className="m-0 font-bold">
+              {profile.roleLabels.length > 0 ? profile.roleLabels.join(', ') : profile.designation}
+            </dd>
           </div>
           <div>
             <dt className="text-[13px] text-muted">Username</dt>
@@ -146,10 +148,6 @@ export default function MyAccountPage() {
             <dd className="m-0">{profile.email || '—'}</dd>
           </div>
           <div>
-            <dt className="text-[13px] text-muted">Role(s)</dt>
-            <dd className="m-0">{profile.roleLabels.join(', ')}</dd>
-          </div>
-          <div>
             <dt className="text-[13px] text-muted">Assigned wards</dt>
             <dd className="m-0">
               {profile.wards.length > 0 ? profile.wards.map((w) => w.name).join(', ') : '—'}
@@ -161,7 +159,7 @@ export default function MyAccountPage() {
           </div>
         </dl>
         <p className="text-[13px] text-muted m-0 pt-2 border-t border-line">
-          Name, designation, email, roles and wards are managed centrally. To change these, contact the Hospital Administrator.
+          Name, designation, email and wards are managed centrally. To change these, contact the Hospital Administrator.
         </p>
       </section>
 

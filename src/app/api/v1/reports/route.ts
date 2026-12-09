@@ -5,6 +5,7 @@ import { assertCan, getAllowedWardFilter, hasAnyRole } from '@/server/rbac';
 import { prisma } from '@/server/db';
 import { handleApiError } from '@/server/http';
 import { REPORT_CATALOG } from '@/server/services/reports.service';
+import { sortWardsNaturally } from '@/lib/ward-sort';
 
 const PATIENT_REPORT_ROLES: Role[] = [Role.MO, Role.NO, Role.CLERK, Role.APPROVER, Role.MGMT];
 
@@ -30,7 +31,7 @@ export async function GET() {
       catalog: canSeePatientReports
         ? REPORT_CATALOG
         : REPORT_CATALOG.filter((r) => !r.containsPatientNames),
-      wards,
+      wards: sortWardsNaturally(wards),
       schedules,
       emailLog,
       contacts,

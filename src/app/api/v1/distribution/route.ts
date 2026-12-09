@@ -5,6 +5,7 @@ import { prisma } from '@/server/db';
 import { handleApiError } from '@/server/http';
 import { getActiveSpecialSituation } from '@/server/services/day-order.service';
 import { todayColomboDate } from '@/lib/time';
+import { sortWardsNaturally } from '@/lib/ward-sort';
 
 export async function GET(req: NextRequest) {
   try {
@@ -29,7 +30,7 @@ export async function GET(req: NextRequest) {
       getActiveSpecialSituation(),
     ]);
 
-    const cookedRows = wards.map((w) => {
+    const cookedRows = sortWardsNaturally(wards).map((w) => {
       const countFor = (slot: 'EVENING_TEA' | 'DINNER' | 'MORNING_TEA' | 'LUNCH') => {
         let full = 0;
         let half = 0;

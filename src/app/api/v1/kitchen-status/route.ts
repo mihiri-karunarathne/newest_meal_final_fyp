@@ -6,6 +6,7 @@ import { prisma } from '@/server/db';
 import { handleApiError } from '@/server/http';
 import { getActiveSpecialSituation } from '@/server/services/day-order.service';
 import { todayColomboDate } from '@/lib/time';
+import { sortWardsNaturally } from '@/lib/ward-sort';
 
 /**
  * Read-only Kitchen Status dashboard for Diet Clerk (and Kitchen/Approver/Mgmt/Admin).
@@ -140,7 +141,7 @@ export async function GET(req: NextRequest) {
     });
 
     // Kitchen meal prep / distribution totals per ward
-    const distribution = wards.map((w) => {
+    const distribution = sortWardsNaturally(wards).map((w) => {
       const countFor = (slot: 'EVENING_TEA' | 'DINNER' | 'MORNING_TEA' | 'LUNCH') => {
         let full = 0;
         let half = 0;

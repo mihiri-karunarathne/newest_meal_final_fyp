@@ -4,6 +4,7 @@ import { assertCan, getAllowedWardFilter } from '@/server/rbac';
 import { prisma } from '@/server/db';
 import { handleApiError } from '@/server/http';
 import { buildWardBoard } from '@/server/services/ward-board.service';
+import { sortWardsNaturally } from '@/lib/ward-sort';
 
 export async function GET(req: NextRequest) {
   try {
@@ -40,7 +41,7 @@ export async function GET(req: NextRequest) {
       orderBy: { code: 'asc' },
     });
 
-    const formatted = wards.map((w) => ({
+    const formatted = sortWardsNaturally(wards).map((w) => ({
       id: w.id,
       code: w.code,
       name: w.name,

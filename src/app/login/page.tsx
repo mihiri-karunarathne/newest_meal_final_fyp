@@ -5,6 +5,8 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { Eye, EyeOff, Lock } from 'lucide-react';
 import { safeNext } from '@/lib/safe-next';
 
+const SHOW_DEMO_ACCOUNTS_CARD = false;
+
 const DEMO_ACCOUNTS = [
   { username: 'clerk.silva', label: 'Diet Clerk', name: 'K. Silva' },
   { username: 'dr.fernando', label: 'Medical Officer (Ward 1)', name: 'Dr. A. Fernando' },
@@ -143,7 +145,7 @@ function LoginPageInner() {
           </p>
         </form>
 
-        {process.env.NEXT_PUBLIC_DEMO_MODE === 'true' && (
+        {SHOW_DEMO_ACCOUNTS_CARD && process.env.NEXT_PUBLIC_DEMO_MODE === 'true' && (
           <div className="bg-surface border border-line rounded-l p-4">
             <p className="font-bold text-[14px] text-muted m-0 mb-2">
               Demo hospital accounts (click to fill)

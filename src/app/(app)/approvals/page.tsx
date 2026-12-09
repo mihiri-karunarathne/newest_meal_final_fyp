@@ -183,7 +183,20 @@ export default function ApprovalsPage() {
     }
   };
 
-  if (loading) return <div className="h-44 bg-surface border border-line rounded-l animate-pulse" />;
+  if (loading) {
+    return (
+      <div>
+        <h1 className="text-[28px] font-bold mb-1">Approvals</h1>
+        <p className="text-muted mb-5">Orders waiting for your approval appear here.</p>
+        <div className="h-44 bg-surface border border-line rounded-l animate-pulse" />
+        <ApprovedHistorySection
+          refreshKey={historyRefreshKey}
+          onResend={handleResend}
+          busy={busy}
+        />
+      </div>
+    );
+  }
 
   if (orders.length === 0) {
     return (

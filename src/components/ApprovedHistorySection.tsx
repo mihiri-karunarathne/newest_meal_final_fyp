@@ -133,6 +133,7 @@ export function ApprovedHistorySection({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [expandedReturnId, setExpandedReturnId] = useState<string | null>(null);
+  const skipSyncReloadRef = React.useRef(false);
 
   const [viewOrder, setViewOrder] = useState<OrderDetailModalData | null>(null);
   const [viewLoading, setViewLoading] = useState(false);
@@ -161,8 +162,11 @@ export function ApprovedHistorySection({
       setApprovers(Array.isArray(data.approvers) ? data.approvers : []);
       setTotal(typeof data.total === 'number' ? data.total : 0);
       setTotalPages(typeof data.totalPages === 'number' ? data.totalPages : 1);
-      if (!from && data.defaultFrom) setFrom(data.defaultFrom);
-      if (!to && data.defaultTo) setTo(data.defaultTo);
+      if ((!from && data.defaultFrom) || (!to && data.defaultTo)) {
+        skipSyncReloadRef.current = true;
+        if (!from && data.defaultFrom) setFrom(data.defaultFrom);
+        if (!to && data.defaultTo) setTo(data.defaultTo);
+      }
     } catch {
       setError('Could not reach the server. Check your connection and try again.');
     } finally {
@@ -171,6 +175,10 @@ export function ApprovedHistorySection({
   }, [page, from, to, typeFilter, approvedBy]);
 
   useEffect(() => {
+    if (skipSyncReloadRef.current) {
+      skipSyncReloadRef.current = false;
+      return;
+    }
     loadHistory();
   }, [loadHistory, refreshKey]);
 

@@ -15,7 +15,13 @@ export interface BoardPatient {
   foodsToAvoid?: string | null;
   bedId: string;
   bedLabel: string;
+  wardId?: string;
+  wardCode?: string;
+  wardName?: string;
   lateAdmission: boolean;
+  referredToNutritionMo?: boolean;
+  referredToNutritionAt?: string | null;
+  nutritionReferralNote?: string | null;
   dietNeededFlag: boolean;
   liquidReminderDue?: boolean;
   dietCode: string | null;
@@ -91,6 +97,7 @@ export function DietPanel({
   patient,
   variant,
   isMO,
+  canReferNutrition = false,
   extraFoodItems,
   onClose,
   onSaved,
@@ -99,6 +106,7 @@ export function DietPanel({
   patient: BoardPatient | null;
   variant: string;
   isMO: boolean;
+  canReferNutrition?: boolean;
   extraFoodItems: ExtraFoodOption[];
   onClose: () => void;
   onSaved: () => void;
@@ -128,6 +136,11 @@ export function DietPanel({
   const [dischargeErr, setDischargeErr] = useState(false);
   const [saving, setSaving] = useState(false);
 
+  // MO -> Nutrition Clinical Officer referral state
+  const [referredNutrition, setReferredNutrition] = useState(false);
+  const [nutritionNote, setNutritionNote] = useState('');
+  const [referringBusy, setReferringBusy] = useState(false);
+
   useEffect(() => {
     if (!patient) return;
     const d = patient.diet;
@@ -147,6 +160,8 @@ export function DietPanel({
     setDischargeOutcome('');
     setDischargeOther('');
     setDischargeErr(false);
+    setReferredNutrition(Boolean(patient.referredToNutritionMo));
+    setNutritionNote(patient.nutritionReferralNote || '');
   }, [patient]);
 
   useEffect(() => {
@@ -270,6 +285,35 @@ export function DietPanel({
     }
   };
 
+  const handleNutritionReferral = async (nextReferred: boolean) => {
+    setReferringBusy(true);
+    try {
+      const res = await fetch(`/api/v1/patients/${patient.id}/nutrition-referral`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          referred: nextReferred,
+          note: nextReferred ? nutritionNote.trim() || null : null,
+        }),
+      });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        onToast(d.error?.message || 'Could not update Nutrition Clinical Officer referral.', 'error');
+        return;
+      }
+      setReferredNutrition(nextReferred);
+      if (!nextReferred) setNutritionNote('');
+      onToast(
+        nextReferred
+          ? `${patient.fullName} sent to the Nutrition Clinical Officer for special diet attention.`
+          : `Removed Nutrition Clinical Officer referral for ${patient.fullName}.`,
+      );
+      onSaved();
+    } finally {
+      setReferringBusy(false);
+    }
+  };
+
   const handleAskMO = async () => {
     const res = await fetch(`/api/v1/patients/${patient.id}/diet-needed`, { method: 'POST' });
     if (res.ok) {
@@ -330,9 +374,15 @@ export function DietPanel({
               {patient.fullName}
             </h2>
             <p className="text-muted text-[15px] m-0">
-              Bed {patient.bedLabel} · {patient.bhtNo} · {patient.age} y
+              {patient.wardName ? `${patient.wardName} · ` : ''}Bed {patient.bedLabel} · {patient.bhtNo} · {patient.age} y
               {patient.foodsToAvoid ? ` · Avoid: ${patient.foodsToAvoid}` : ''}
             </p>
+            {referredNutrition && (
+              <div className="mt-1.5 inline-flex flex-wrap items-center gap-1.5 text-[12px] font-bold px-2.5 py-0.5 rounded-full bg-primary-soft text-primary">
+                <span>Nutrition Clinical Officer referral</span>
+                {nutritionNote && <span className="font-normal">· {nutritionNote}</span>}
+              </div>
+            )}
           </div>
           <button
             type="button"
@@ -735,6 +785,54 @@ export function DietPanel({
                   </div>
                 </div>
               </div>
+
+              {canReferNutrition && (
+                <div className="p-4 rounded-m border border-line bg-sunken/50 space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <strong className="text-[15px]">Special diet attention — Nutrition Clinical Officer</strong>
+                    {referredNutrition && (
+                      <span className="text-[12px] font-bold px-2.5 py-0.5 rounded-full bg-ok-soft text-ok">
+                        Sent
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-[13px] text-muted m-0">
+                    Send this patient&apos;s profile to the Nutrition Clinical Officer assigned to this ward so they can review and allocate a specialised diet.
+                  </p>
+                  <input
+                    type="text"
+                    value={nutritionNote}
+                    onChange={(e) => setNutritionNote(e.target.value)}
+                    placeholder="Optional clinical note (e.g. renal diet review, malnutrition)"
+                    maxLength={300}
+                    className="w-full min-h-[40px] px-3 rounded-s border border-line bg-surface text-[14px]"
+                  />
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      disabled={referringBusy}
+                      onClick={() => handleNutritionReferral(true)}
+                      className="min-h-[40px] px-4 rounded-m bg-primary text-primary-ink font-bold text-[14px] disabled:opacity-50"
+                    >
+                      {referringBusy
+                        ? 'Sending…'
+                        : referredNutrition
+                          ? 'Update nutrition referral'
+                          : 'Send to Nutrition Clinical Officer'}
+                    </button>
+                    {referredNutrition && (
+                      <button
+                        type="button"
+                        disabled={referringBusy}
+                        onClick={() => handleNutritionReferral(false)}
+                        className="min-h-[40px] px-3.5 rounded-m border border-line bg-surface hover:bg-sunken font-bold text-[14px] disabled:opacity-50"
+                      >
+                        Cancel referral
+                      </button>
+                    )}
+                  </div>
+                </div>
+              )}
             </div>
 
             <footer className="px-6 py-3.5 border-t border-line flex items-center gap-3">

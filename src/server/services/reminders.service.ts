@@ -2,7 +2,7 @@ import { EmailKind, EmailStatus, OrderWindow, Role } from '@prisma/client';
 import { prisma } from '../db';
 import { writeAudit } from '../audit';
 import { sendDietDeskEmail } from '../email/mailer';
-import { getSettingString } from './day-order.service';
+import { formatHHmm12h, getEffectiveOrderSchedule } from './effective-schedule.service';
 
 export interface RunDietRemindersOptions {
   actorUserId?: string | null;
@@ -21,11 +21,10 @@ export async function runDietReminders(
   forceResend = false,
   options?: RunDietRemindersOptions,
 ) {
+  const schedule = await getEffectiveOrderSchedule();
   const cutoffHHmm =
-    window === OrderWindow.B
-      ? await getSettingString('window_B_cutoff', '07:00')
-      : await getSettingString('window_A_cutoff', '12:00');
-  const cutoffLabel = window === OrderWindow.B ? '7:00 a.m.' : '12:00 noon';
+    window === OrderWindow.B ? schedule.effective.cutoffB : schedule.effective.cutoffA;
+  const cutoffLabel = formatHHmm12h(cutoffHHmm);
   const windowMeals =
     window === OrderWindow.B ? "today's lunch" : "evening tea, dinner and tomorrow's morning tea";
   const appUrl =
@@ -59,21 +58,43 @@ export async function runDietReminders(
     const missing = patients.filter((p) => p.dietEntries.length === 0);
     if (missing.length === 0) continue;
 
-    // Find MOs assigned to this ward
-    const mos = await prisma.user.findMany({
+    // Find ONLY the Medical Officers explicitly assigned to THIS ward (never all doctors)
+    const wardMos = await prisma.user.findMany({
       where: {
         active: true,
         roles: { some: { role: Role.MO } },
         wards: { some: { wardId: ward.id } },
       },
+      include: {
+        wards: { select: { wardId: true } },
+      },
     });
+    const mos = wardMos.filter((u) => u.wards.some((w) => w.wardId === ward.id));
+
+    // Also notify Nutrition Clinical Officers assigned to THIS ward ONLY for patients referred to them
+    const missingReferred = missing.filter((p) => p.referredToNutritionMo);
+    const wardNutritionMos =
+      missingReferred.length > 0
+        ? (
+            await prisma.user.findMany({
+              where: {
+                active: true,
+                roles: { some: { role: Role.NUTRITION_MO } },
+                wards: { some: { wardId: ward.id } },
+              },
+              include: { wards: { select: { wardId: true } } },
+            })
+          ).filter((u) => u.wards.some((w) => w.wardId === ward.id))
+        : [];
 
     const recipientUserIds: string[] = [];
     const missingEmailMOs: string[] = [];
     let overallStatus: EmailStatus = EmailStatus.SENT;
+    const sentToIds = new Set<string>();
 
     for (const mo of mos) {
       recipientUserIds.push(mo.id);
+      sentToIds.add(mo.id);
       if (!mo.email) {
         missingEmailMOs.push(mo.fullName);
         continue;
@@ -96,6 +117,34 @@ export async function runDietReminders(
         relatedId: ward.id,
       });
 
+      if (res.status === EmailStatus.FAILED) {
+        overallStatus = EmailStatus.FAILED;
+      }
+    }
+
+    for (const nmo of wardNutritionMos) {
+      if (sentToIds.has(nmo.id)) continue;
+      recipientUserIds.push(nmo.id);
+      if (!nmo.email) {
+        missingEmailMOs.push(nmo.fullName);
+        continue;
+      }
+      const res = await sendDietDeskEmail({
+        emailCode: 'E-01',
+        kind: EmailKind.REMINDER,
+        to: [nmo.email],
+        subject: `${ward.name}: ${missingReferred.length} referred patient${missingReferred.length === 1 ? '' : 's'} need${missingReferred.length === 1 ? 's' : ''} a diet before ${cutoffLabel}`,
+        titleLine: `${ward.name}: ${missingReferred.length} referred bed${missingReferred.length === 1 ? '' : 's'} without a diet`,
+        greeting: `Dear ${nmo.fullName},`,
+        introText: `The order for ${windowMeals} closes at ${cutoffLabel} (${cutoffHHmm}) today. These patients referred to the Nutrition Clinical Officer in ${ward.name} have no diet yet:`,
+        table: {
+          headers: ['Bed', 'BHT number'],
+          rows: missingReferred.map((p) => [p.bed.label, p.bhtNo]),
+        },
+        actionButton: { label: `Open ${ward.name}`, href: `${appUrl}/ward?ward=${ward.id}` },
+        closingText: `Diets not entered by ${cutoffLabel} are not ordered, and the patient gets no hospital meal from this order.`,
+        relatedId: ward.id,
+      });
       if (res.status === EmailStatus.FAILED) {
         overallStatus = EmailStatus.FAILED;
       }

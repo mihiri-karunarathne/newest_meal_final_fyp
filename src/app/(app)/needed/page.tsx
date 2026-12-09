@@ -153,6 +153,11 @@ export default function DietNeededPage() {
                 <span className="text-muted text-[15px]">
                   {p.wardName}, Bed {p.bedLabel} · {p.bhtNo} · {p.age} y
                 </span>
+                {p.nutritionReferralNote && (
+                  <span className="block text-[13px] text-primary mt-0.5">
+                    Note: {p.nutritionReferralNote}
+                  </span>
+                )}
               </div>
               <div className="flex flex-col items-start sm:items-end gap-1">
                 <span
@@ -186,7 +191,8 @@ export default function DietNeededPage() {
       <DietPanel
         patient={active}
         variant={variant}
-        isMO={user.roles.includes('MO')}
+        isMO={user.roles.includes('MO') || user.roles.includes('NUTRITION_MO')}
+        canReferNutrition={user.roles.includes('MO')}
         extraFoodItems={extraFoodItems}
         onClose={() => setActive(null)}
         onSaved={load}

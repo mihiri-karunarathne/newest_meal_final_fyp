@@ -1,5 +1,6 @@
 export const ROLE_DISPLAY_NAMES: Record<string, string> = {
   MO: 'Medical Officer',
+  NUTRITION_MO: 'Nutrition Clinical Officer',
   NO: 'Nursing Officer',
   CLERK: 'Diet Clerk',
   APPROVER: 'Approving Officer',

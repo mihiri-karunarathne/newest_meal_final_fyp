@@ -16,13 +16,14 @@ import {
   getNoAgreementConfirmPreview,
   NO_AGREEMENT_SETTING_KEY,
 } from '@/server/services/item-availability.service';
+import { getEffectiveOrderSchedule } from '@/server/services/effective-schedule.service';
 
 export async function GET() {
   try {
     const user = await requireSessionUser();
     assertCan(user, 'admin:manage');
 
-    const [hospital, wards, users, suppliers, standbyArrangements, smtpConfig, scaleVersion, weeklyProgramme, settings, auditLogs, noAgreementPreview] =
+    const [hospital, wards, users, suppliers, standbyArrangements, smtpConfig, scaleVersion, weeklyProgramme, settings, auditLogs, noAgreementPreview, effectiveSchedule] =
       await Promise.all([
         prisma.hospital.findFirst(),
         prisma.ward.findMany({ include: { _count: { select: { beds: true } } }, orderBy: { code: 'asc' } }),
@@ -76,6 +77,7 @@ export async function GET() {
           take: 40,
         }),
         getNoAgreementConfirmPreview(),
+        getEffectiveOrderSchedule(),
       ]);
 
     const latestSettings: Record<string, unknown> = {};
@@ -94,6 +96,7 @@ export async function GET() {
       weeklyProgramme,
       settings: latestSettings,
       noAgreementPreview,
+      effectiveSchedule,
       auditLogs,
     });
   } catch (err) {
@@ -285,7 +288,16 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ user: { id: created.id, username: created.username } }, { status: 201 });
     }
 
-    // save_settings
+    // save_settings — prevent conflict while floating Demo time slot is active
+    const currentSchedule = await getEffectiveOrderSchedule();
+    if (currentSchedule.demoEnabled) {
+      throw new AppError(
+        'CONFLICT',
+        'Demo time slot is currently active. Switch back to the Admin time slot before editing Administrator time settings.',
+        409,
+      );
+    }
+
     const updates: Array<[string, string]> = [
       ['order_mode', body.orderMode],
       ['window_A_cutoff', body.cutoffA],

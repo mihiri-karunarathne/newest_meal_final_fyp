@@ -16,7 +16,9 @@ function WardBoardPageInner() {
   const { user, toast } = useApp();
   const searchParams = useSearchParams();
   const requestedWardId = searchParams.get('ward');
-  const isMO = user.roles.includes('MO');
+  const isMO = user.roles.includes('MO') || user.roles.includes('NUTRITION_MO');
+  const canReferNutrition = user.roles.includes('MO');
+  const isNutritionMoOnly = user.roles.includes('NUTRITION_MO') && !user.roles.includes('MO');
   const [wards, setWards] = useState<WardOption[]>([]);
   const [selectedWardId, setSelectedWardId] = useState<string>('');
   const [wardAccessDenied, setWardAccessDenied] = useState(false);
@@ -128,9 +130,11 @@ function WardBoardPageInner() {
       )}
 
       <p className="text-muted mb-4">
-        {isMO
-          ? 'Tap a bed to set or change the diet. Changes count until cut-off.'
-          : 'Diets are set by the Medical Officer. Tap a bed to see details, ask for a diet, or discharge.'}
+        {isNutritionMoOnly
+          ? 'Showing patients in your assigned wards referred for special diet attention. Tap a bed to allocate or update the diet.'
+          : isMO
+            ? 'Tap a bed to set or change the diet. Changes count until cut-off.'
+            : 'Diets are set by the Medical Officer. Tap a bed to see details, ask for a diet, or discharge.'}
       </p>
 
       <div className="flex flex-wrap items-center gap-3 mb-4">
@@ -183,6 +187,10 @@ function WardBoardPageInner() {
             <div key={i} className="h-28 bg-surface border border-line rounded-m animate-pulse" />
           ))}
         </div>
+      ) : patients.length === 0 && isNutritionMoOnly ? (
+        <div className="bg-surface border border-line rounded-l p-6 text-muted text-[15px]">
+          No patients in {currentWard?.name || 'this ward'} have been referred to the Nutrition Clinical Officer yet.
+        </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           {patients.map((p) => {
@@ -199,13 +207,14 @@ function WardBoardPageInner() {
                 }`}
               >
                 <span className="text-[13px] text-muted tabular-nums">
-                  Bed {p.bedLabel} · {p.bhtNo}
+                  {p.wardName ? `${p.wardName} · ` : ''}Bed {p.bedLabel} · {p.bhtNo}
                 </span>
                 <span className="font-bold text-[16px] leading-snug">{p.fullName}</span>
                 <span className="text-[13px] text-muted">
                   {p.age} y{p.extras.length > 0 ? ' · extras' : ''}
                   {p.diet && !p.diet.takesMilk ? ' · no milk' : ''}
                   {p.liquidReminderDue ? ' · LQ > 3 days' : ''}
+                  {p.referredToNutritionMo ? ' · Nutrition MO' : ''}
                 </span>
                 <span
                   className={`mt-auto font-bold ${
@@ -235,6 +244,7 @@ function WardBoardPageInner() {
         patient={activePatient}
         variant={variant}
         isMO={isMO}
+        canReferNutrition={canReferNutrition}
         extraFoodItems={extraFoodItems}
         onClose={() => setActivePatient(null)}
         onSaved={loadBoard}

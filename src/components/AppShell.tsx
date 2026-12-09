@@ -4,6 +4,7 @@ import React, { createContext, useContext, useState, useCallback, useEffect } fr
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { formatDesignation } from '@/lib/role-labels';
+import { DemoTimeFloatingPanel } from './DemoTimeFloatingPanel';
 import {
   AlertTriangle,
   CalendarClock,
@@ -86,7 +87,7 @@ function getNavItems(roles: string[]): NavItem[] {
     pushUnique({ href: '/donations', label: 'Donations', icon: HeartHandshake });
     pushUnique({ href: '/vendor-reviews', label: 'Vendor reviews', icon: MessageSquareWarning });
   }
-  if (r.has('MO')) {
+  if (r.has('MO') || r.has('NUTRITION_MO')) {
     pushUnique({ href: '/ward', label: 'My wards', icon: Users });
     pushUnique({ href: '/needed', label: 'Diet needed', icon: AlertTriangle });
   }
@@ -266,6 +267,7 @@ export function AppShell({
             {toastState.msg}
           </div>
         )}
+        {process.env.NEXT_PUBLIC_DEMO_MODE === 'true' && <DemoTimeFloatingPanel />}
       </div>
     </AppContext.Provider>
   );

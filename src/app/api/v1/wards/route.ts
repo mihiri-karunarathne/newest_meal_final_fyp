@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireSessionUser } from '@/server/auth/session';
-import { assertCan, getAllowedWardFilter } from '@/server/rbac';
+import { assertCan, getAllowedWardFilter, isNutritionMoOnly } from '@/server/rbac';
 import { prisma } from '@/server/db';
 import { handleApiError } from '@/server/http';
 import { buildWardBoard } from '@/server/services/ward-board.service';
@@ -80,7 +80,9 @@ export async function GET(req: NextRequest) {
     let board = null;
     if (selectedWardId) {
       assertCan(user, 'diet:view', { wardId: selectedWardId });
-      board = await buildWardBoard(selectedWardId);
+      board = await buildWardBoard(selectedWardId, {
+        onlyNutritionReferred: isNutritionMoOnly(user),
+      });
     }
 
     return NextResponse.json({

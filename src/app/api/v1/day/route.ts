@@ -6,7 +6,8 @@ import { assertCan } from '@/server/rbac';
 import { prisma } from '@/server/db';
 import { writeAudit } from '@/server/audit';
 import { handleApiError, parseBody } from '@/server/http';
-import { freezeWindow, getActiveSpecialSituationBanner, getDayVariant, getSettingsMap } from '@/server/services/day-order.service';
+import { freezeWindow, getActiveSpecialSituationBanner, getDayVariant } from '@/server/services/day-order.service';
+import { getEffectiveOrderSchedule } from '@/server/services/effective-schedule.service';
 import { runDietReminders } from '@/server/services/reminders.service';
 import { checkWardTally } from '@/domain/tally';
 import { todayColomboDate } from '@/lib/time';
@@ -21,7 +22,7 @@ export async function GET(req: NextRequest) {
     const dietDate = searchParams.get('date') || todayColomboDate();
     const windowParam = (searchParams.get('window') as OrderWindow) || OrderWindow.A;
 
-    const [wards, confirmations, snapshot, reminders, variant, settingsMap, activeSituation] =
+    const [wards, confirmations, snapshot, reminders, variant, scheduleState, activeSituation] =
       await Promise.all([
         prisma.ward.findMany({
           where: { active: true },
@@ -61,21 +62,15 @@ export async function GET(req: NextRequest) {
           select: { wardId: true, sentAt: true, missingEmailMOs: true },
         }),
         getDayVariant(dietDate),
-        getSettingsMap({
-          order_mode: 'TWO_ORDERS',
-          window_A_cutoff: '12:00',
-          window_A_delivery: '14:00',
-          window_B_cutoff: '07:00',
-          window_B_delivery: '08:00',
-        }),
+        getEffectiveOrderSchedule(),
         getActiveSpecialSituationBanner(),
       ]);
 
-    const orderMode = settingsMap.order_mode;
-    const cutoffA = settingsMap.window_A_cutoff;
-    const deliveryA = settingsMap.window_A_delivery;
-    const cutoffB = settingsMap.window_B_cutoff;
-    const deliveryB = settingsMap.window_B_delivery;
+    const orderMode = scheduleState.effective.orderMode;
+    const cutoffA = scheduleState.effective.cutoffA;
+    const deliveryA = scheduleState.effective.deliveryA;
+    const cutoffB = scheduleState.effective.cutoffB;
+    const deliveryB = scheduleState.effective.deliveryB;
 
     const confByWard = new Map(confirmations.map((c) => [c.wardId, c]));
     const remByWard = new Map(reminders.map((r) => [r.wardId, r]));

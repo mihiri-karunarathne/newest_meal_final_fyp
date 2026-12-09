@@ -46,12 +46,15 @@ const createUserSchema = z
         params: { appCode: 'OTHER_REQUIRED' },
       });
     }
-    const needsWards = d.roles.includes(Role.MO) || d.roles.includes(Role.NO);
+    const needsWards =
+      d.roles.includes(Role.MO) ||
+      d.roles.includes(Role.NO) ||
+      d.roles.includes(Role.NUTRITION_MO);
     if (needsWards && d.wardIds.length === 0) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ['wardIds'],
-        message: 'Select at least one ward for a Medical Officer or Nursing Officer.',
+        message: 'Select at least one ward for a Medical Officer, Nutrition Clinical Officer, or Nursing Officer.',
       });
     }
   });
@@ -156,7 +159,10 @@ export async function POST(req: NextRequest) {
       body.designation === 'OTHER'
         ? body.designationOther!.trim()
         : body.designation?.trim() || derivedDesignation;
-    const needsWards = body.roles.includes(Role.MO) || body.roles.includes(Role.NO);
+    const needsWards =
+      body.roles.includes(Role.MO) ||
+      body.roles.includes(Role.NO) ||
+      body.roles.includes(Role.NUTRITION_MO);
     const wardIds = needsWards ? [...new Set(body.wardIds)] : [];
 
     // Check uniqueness of username and email (case-insensitive)

@@ -54,12 +54,12 @@ export interface ItemAvailabilityResult {
 export const NO_AGREEMENT_BLOCK_REASON = 'No supplier agreement for this item on this date.';
 
 /**
- * Pure evaluation of an item's monthly and yearly Rs. & quantity allocation.
+ * Pure evaluation of an item's monthly and yearly Rs. money allocation.
  * Hard-blocks when:
  *  - Monthly Rs. remaining is <= 0 OR strictly below minRemainingRs (e.g. < Rs. 500)
  *  - Yearly Rs. remaining is <= 0 OR strictly below minRemainingRs
- *  - Monthly or yearly quantity limit is >= 100% exhausted (when a budget/qty cap is set)
  *  - No active supplier agreement covers the item on the evaluation date (when hasActiveAgreement === false)
+ * Note: monthly/yearly quantity figures are tracked for visibility only; money allocations are the budget barrier.
  */
 export function evaluateItemAvailability(input: ItemBudgetInput): ItemAvailabilityResult {
   const warnThreshold = new Decimal(input.warnPct ?? 90);
@@ -111,24 +111,15 @@ export function evaluateItemAvailability(input: ItemBudgetInput): ItemAvailabili
     }
   }
 
+  // Track quantity usage % for reporting only — monthly/yearly money allocations act as the item limitation barrier
   if (input.monthlyQtyLimit !== null && input.monthlyQtyLimit > 0) {
     const cap = new Decimal(input.monthlyQtyLimit);
     monthlyQtyUsedPct = mtdQty.div(cap).mul(100).toDecimalPlaces(1);
-    if (monthlyQtyUsedPct.gte(100)) {
-      blockReasons.push(`Monthly quantity limit (${cap.toString()} ${input.orderUnit}) reached.`);
-    } else if (monthlyQtyUsedPct.gte(warnThreshold)) {
-      isLow = true;
-    }
   }
 
   if (input.yearlyQtyLimit !== null && input.yearlyQtyLimit > 0) {
     const cap = new Decimal(input.yearlyQtyLimit);
     yearlyQtyUsedPct = ytdQty.div(cap).mul(100).toDecimalPlaces(1);
-    if (yearlyQtyUsedPct.gte(100)) {
-      blockReasons.push(`Yearly quantity limit (${cap.toString()} ${input.orderUnit}) reached.`);
-    } else if (yearlyQtyUsedPct.gte(warnThreshold)) {
-      isLow = true;
-    }
   }
 
   if (input.hasActiveAgreement === false) {

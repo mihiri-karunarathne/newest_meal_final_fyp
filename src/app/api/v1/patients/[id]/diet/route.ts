@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { OrderWindow, PortionType, Prisma, WardConfirmStatus } from '@prisma/client';
 import { z } from 'zod';
 import { requireSessionUser } from '@/server/auth/session';
-import { assertCan } from '@/server/rbac';
+import { assertCan, isNutritionMoOnly } from '@/server/rbac';
 import { prisma } from '@/server/db';
 import { writeAudit } from '@/server/audit';
 import { handleApiError, parseBody } from '@/server/http';
@@ -54,6 +54,13 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
     const patient = await prisma.patient.findUnique({ where: { id } });
     if (!patient) throw new AppError('NOT_FOUND', 'Patient not found.', 404);
     assertCan(user, 'diet:view', { wardId: patient.wardId });
+    if (isNutritionMoOnly(user) && !patient.referredToNutritionMo) {
+      throw new AppError(
+        'FORBIDDEN',
+        'This patient has not been referred to the Nutrition Clinical Officer.',
+        403,
+      );
+    }
 
     const history = await prisma.dietEntry.findMany({
       where: { patientId: id },
@@ -75,6 +82,13 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
     if (patient.dischargedAt) throw new AppError('CONFLICT', 'Cannot change diet for a discharged patient.', 409);
 
     assertCan(user, 'diet:write', { wardId: patient.wardId });
+    if (isNutritionMoOnly(user) && !patient.referredToNutritionMo) {
+      throw new AppError(
+        'FORBIDDEN',
+        'This patient has not been referred to the Nutrition Clinical Officer.',
+        403,
+      );
+    }
 
     const body = parseBody(putDietSchema, await req.json());
 

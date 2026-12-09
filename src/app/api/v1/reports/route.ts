@@ -7,7 +7,7 @@ import { handleApiError } from '@/server/http';
 import { REPORT_CATALOG } from '@/server/services/reports.service';
 import { sortWardsNaturally } from '@/lib/ward-sort';
 
-const PATIENT_REPORT_ROLES: Role[] = [Role.MO, Role.NO, Role.CLERK, Role.APPROVER, Role.MGMT];
+const PATIENT_REPORT_ROLES: Role[] = [Role.MO, Role.NUTRITION_MO, Role.NO, Role.CLERK, Role.APPROVER, Role.MGMT];
 
 export async function GET() {
   try {

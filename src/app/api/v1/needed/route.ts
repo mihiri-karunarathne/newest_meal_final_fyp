@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { requireSessionUser } from '@/server/auth/session';
-import { assertCan, getAllowedWardFilter } from '@/server/rbac';
+import { assertCan, getAllowedWardFilter, isNutritionMoOnly } from '@/server/rbac';
 import { prisma } from '@/server/db';
 import { handleApiError } from '@/server/http';
 import { generateDietCode, isLiquidDietReminderDue } from '@/domain/diet-code';
@@ -15,6 +15,7 @@ export async function GET() {
     assertCan(user, 'diet:view');
 
     const allowedWards = getAllowedWardFilter(user);
+    const nutritionMoOnly = isNutritionMoOnly(user);
     const today = todayColomboDate();
     const now = new Date();
 
@@ -34,10 +35,14 @@ export async function GET() {
           dischargedAt: null,
           ward: { active: true },
           ...(allowedWards ? { wardId: { in: allowedWards } } : {}),
-          OR: [
-            { dietEntries: { none: { validTo: null } } },
-            { dietFlags: { some: { resolvedAt: null } } },
-          ],
+          ...(nutritionMoOnly
+            ? { referredToNutritionMo: true }
+            : {
+                OR: [
+                  { dietEntries: { none: { validTo: null } } },
+                  { dietFlags: { some: { resolvedAt: null } } },
+                ],
+              }),
         },
         include: {
           ward: { select: { id: true, code: true, name: true } },
@@ -98,8 +103,18 @@ export async function GET() {
             })
           : null;
         const liquidDue = entry ? isLiquidDietReminderDue(entry.dietTypeCode, entry.validFrom, now) : false;
-        const reason = flag ? 'Nurse asked: Diet needed' : 'No diet';
-        const raisedAt = (flag?.raisedAt ?? p.admittedAt).toISOString();
+        const reason = nutritionMoOnly
+          ? entry
+            ? 'Referred for special diet attention'
+            : 'Referred — no diet yet'
+          : flag
+            ? 'Nurse asked: Diet needed'
+            : 'No diet';
+        const raisedAt = (
+          nutritionMoOnly
+            ? (p.referredToNutritionAt ?? flag?.raisedAt ?? p.admittedAt)
+            : (flag?.raisedAt ?? p.admittedAt)
+        ).toISOString();
 
         return {
           id: p.id,
@@ -114,6 +129,9 @@ export async function GET() {
           bedId: p.bedId,
           bedLabel: p.bed.label,
           lateAdmission: p.lateAdmission,
+          referredToNutritionMo: p.referredToNutritionMo,
+          referredToNutritionAt: p.referredToNutritionAt?.toISOString() ?? null,
+          nutritionReferralNote: p.nutritionReferralNote,
           dietNeededFlag: Boolean(flag),
           reason,
           raisedAt,

@@ -298,7 +298,7 @@ export function findCoveringAgreement(
   return null;
 }
 
-export const EXTRA_FOOD_SERIALS = ['2010', '2009', '2008', '2002', '2004', '2006', '2011', '3001', '5001', '6018', '6041'];
+export const EXTRA_FOOD_SERIALS = ['2001', '2010', '2009', '2008', '2002', '2004', '2006', '2011', '3001', '5001', '6018', '6041'];
 
 /**
  * Computes live monthly & yearly quantity/Rs. usage, active supplier agreement coverage,

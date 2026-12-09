@@ -48,10 +48,10 @@ export type Action =
   | 'account:self';
 
 const ACTION_ROLES: Record<Action, Role[]> = {
-  'patient:view': [Role.MO, Role.NO, Role.CLERK, Role.APPROVER, Role.MGMT],
+  'patient:view': [Role.MO, Role.NUTRITION_MO, Role.NO, Role.CLERK, Role.APPROVER, Role.MGMT],
   'patient:write': [Role.NO],
-  'diet:view': [Role.MO, Role.NO, Role.CLERK, Role.APPROVER, Role.RECEIVING, Role.MGMT],
-  'diet:write': [Role.MO], // Circular para 7.5: MO ONLY, never NO or ADMIN
+  'diet:view': [Role.MO, Role.NUTRITION_MO, Role.NO, Role.CLERK, Role.APPROVER, Role.RECEIVING, Role.MGMT],
+  'diet:write': [Role.MO, Role.NUTRITION_MO], // Circular para 7.5: Medical Officer / Nutrition Clinical Officer only
   'diet-needed:raise': [Role.NO],
   'ward:confirm': [Role.CLERK],
   'day:view': [Role.CLERK, Role.MGMT, Role.APPROVER, Role.ADMIN],
@@ -63,23 +63,23 @@ const ACTION_ROLES: Record<Action, Role[]> = {
   'donation:record': [Role.CLERK],
   'donation:confirm': [Role.RECEIVING],
   'donation:view': [Role.CLERK, Role.RECEIVING, Role.MGMT, Role.APPROVER],
-  'meal-check:view': [Role.MO, Role.NO, Role.CLERK, Role.APPROVER, Role.RECEIVING, Role.MGMT],
+  'meal-check:view': [Role.MO, Role.NUTRITION_MO, Role.NO, Role.CLERK, Role.APPROVER, Role.RECEIVING, Role.MGMT],
   'meal-check:write': [Role.NO],
-  'situation:view': [Role.MO, Role.NO, Role.CLERK, Role.APPROVER, Role.RECEIVING, Role.OVERSEER, Role.ADMIN, Role.MGMT],
+  'situation:view': [Role.MO, Role.NUTRITION_MO, Role.NO, Role.CLERK, Role.APPROVER, Role.RECEIVING, Role.OVERSEER, Role.ADMIN, Role.MGMT],
   'situation:manage': [Role.CLERK],
   'standby:view': [Role.CLERK, Role.APPROVER, Role.RECEIVING, Role.ADMIN, Role.MGMT],
   'standby:manage': [Role.ADMIN],
-  'distribution:view': [Role.MO, Role.NO, Role.CLERK, Role.APPROVER, Role.RECEIVING, Role.MGMT],
+  'distribution:view': [Role.MO, Role.NUTRITION_MO, Role.NO, Role.CLERK, Role.APPROVER, Role.RECEIVING, Role.MGMT],
   'kitchen-status:view': [Role.CLERK, Role.RECEIVING, Role.APPROVER, Role.MGMT, Role.ADMIN],
-  'limit:view': [Role.CLERK, Role.ADMIN, Role.APPROVER, Role.MGMT, Role.MO],
+  'limit:view': [Role.CLERK, Role.ADMIN, Role.APPROVER, Role.MGMT, Role.MO, Role.NUTRITION_MO],
   'limit:manage': [Role.CLERK, Role.ADMIN],
   'employee:view': [Role.CLERK, Role.APPROVER, Role.RECEIVING, Role.OVERSEER, Role.ADMIN, Role.MGMT],
   'employee:mark': [Role.OVERSEER],
-  'report:view': [Role.MO, Role.NO, Role.CLERK, Role.APPROVER, Role.RECEIVING, Role.OVERSEER, Role.ADMIN, Role.MGMT],
+  'report:view': [Role.MO, Role.NUTRITION_MO, Role.NO, Role.CLERK, Role.APPROVER, Role.RECEIVING, Role.OVERSEER, Role.ADMIN, Role.MGMT],
   'report:schedule': [Role.CLERK, Role.ADMIN],
   'email-log:manage': [Role.CLERK, Role.ADMIN],
   'admin:manage': [Role.ADMIN],
-  'scale:view': [Role.MO, Role.NO, Role.CLERK, Role.APPROVER, Role.RECEIVING, Role.OVERSEER, Role.ADMIN, Role.MGMT],
+  'scale:view': [Role.MO, Role.NUTRITION_MO, Role.NO, Role.CLERK, Role.APPROVER, Role.RECEIVING, Role.OVERSEER, Role.ADMIN, Role.MGMT],
   'scale:verify': [Role.ADMIN, Role.MGMT, Role.APPROVER],
   'audit:view': [Role.APPROVER, Role.ADMIN, Role.MGMT],
   'vendor:view': [Role.ADMIN, Role.MGMT, Role.APPROVER],
@@ -89,8 +89,8 @@ const ACTION_ROLES: Record<Action, Role[]> = {
   'vendor-review:write': [Role.CLERK, Role.RECEIVING, Role.APPROVER],
   'vendor-review:view-all': [Role.ADMIN, Role.MGMT],
   'vendor-review:resolve': [Role.ADMIN],
-  'ward:view': [Role.MO, Role.NO, Role.CLERK, Role.APPROVER, Role.RECEIVING, Role.OVERSEER, Role.ADMIN, Role.MGMT],
-  'account:self': [Role.MO, Role.NO, Role.CLERK, Role.APPROVER, Role.RECEIVING, Role.OVERSEER, Role.ADMIN, Role.MGMT],
+  'ward:view': [Role.MO, Role.NUTRITION_MO, Role.NO, Role.CLERK, Role.APPROVER, Role.RECEIVING, Role.OVERSEER, Role.ADMIN, Role.MGMT],
+  'account:self': [Role.MO, Role.NUTRITION_MO, Role.NO, Role.CLERK, Role.APPROVER, Role.RECEIVING, Role.OVERSEER, Role.ADMIN, Role.MGMT],
 };
 
 export function hasAnyRole(user: SessionUser, roles: Role[]): boolean {
@@ -120,7 +120,7 @@ export function assertCan(
       Role.ADMIN,
       Role.MGMT,
     ]);
-    const isWardScopedRole = hasAnyRole(user, [Role.MO, Role.NO]);
+    const isWardScopedRole = hasAnyRole(user, [Role.MO, Role.NO, Role.NUTRITION_MO]);
     if (isWardScopedRole && !hasHospitalWideRole) {
       if (!user.wardIds.includes(resource.wardId)) {
         throw new AppError(
@@ -131,6 +131,21 @@ export function assertCan(
       }
     }
   }
+}
+
+export function isNutritionMoOnly(user: SessionUser): boolean {
+  return (
+    hasAnyRole(user, [Role.NUTRITION_MO]) &&
+    !hasAnyRole(user, [
+      Role.MO,
+      Role.NO,
+      Role.CLERK,
+      Role.APPROVER,
+      Role.RECEIVING,
+      Role.ADMIN,
+      Role.MGMT,
+    ])
+  );
 }
 
 export function getAllowedWardFilter(user: SessionUser): string[] | null {

@@ -12,7 +12,7 @@ export default async function HomePage() {
 
   const r = new Set(user.roles);
   if (r.has('CLERK')) redirect('/today');
-  if (r.has('MO')) redirect('/ward');
+  if (r.has('MO') || r.has('NUTRITION_MO')) redirect('/ward');
   if (r.has('NO')) redirect('/ward');
   if (r.has('APPROVER')) redirect('/approvals');
   if (r.has('RECEIVING')) redirect('/deliveries');

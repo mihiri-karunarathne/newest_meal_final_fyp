@@ -36,6 +36,7 @@ async function main() {
       console.log('Database already seeded — skipping initial seed.');
       run('npx tsx scripts/ensure-47-wards.ts');
     }
+    run('npx tsx scripts/ensure-demo-updates.ts');
   } else {
     console.log('Local or unset DATABASE_URL — skipping cloud DB push during build.');
   }

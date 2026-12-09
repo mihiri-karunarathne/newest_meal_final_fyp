@@ -6,7 +6,10 @@ import { EXTRA_FOOD_SERIALS, getFoodItemAvailabilities } from '@/server/services
 import { todayColomboDate } from '@/lib/time';
 import { DietVariantCode } from '@/domain/types';
 
-export async function buildWardBoard(wardId: string) {
+export async function buildWardBoard(
+  wardId: string,
+  options?: { onlyNutritionReferred?: boolean },
+) {
   const today = todayColomboDate();
   const now = new Date();
 
@@ -14,7 +17,11 @@ export async function buildWardBoard(wardId: string) {
     prisma.ward.findUnique({ where: { id: wardId } }),
     getDayVariant(today),
     prisma.patient.findMany({
-      where: { wardId, dischargedAt: null },
+      where: {
+        wardId,
+        dischargedAt: null,
+        ...(options?.onlyNutritionReferred ? { referredToNutritionMo: true } : {}),
+      },
       include: {
         bed: { select: { label: true } },
         dietEntries: { where: { validTo: null }, include: { dietType: { select: { name: true } } }, take: 1 },
@@ -62,7 +69,13 @@ export async function buildWardBoard(wardId: string) {
       foodsToAvoid: p.foodsToAvoid,
       bedId: p.bedId,
       bedLabel: p.bed.label,
+      wardId: ward.id,
+      wardCode: ward.code,
+      wardName: ward.name,
       lateAdmission: p.lateAdmission,
+      referredToNutritionMo: p.referredToNutritionMo,
+      referredToNutritionAt: p.referredToNutritionAt?.toISOString() ?? null,
+      nutritionReferralNote: p.nutritionReferralNote,
       dietNeededFlag: p.dietFlags.length > 0,
       liquidReminderDue: liquidDue,
       dietCode: code,

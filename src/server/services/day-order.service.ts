@@ -273,15 +273,17 @@ export async function freezeWindow(params: {
     return { snapshot: existing, alreadyFrozen: true };
   }
 
-  const modeSetting = (await getSettingString('order_mode', 'TWO_ORDERS')) as OrderMode;
+  const { getEffectiveOrderSchedule } = await import('./effective-schedule.service');
+  const schedule = await getEffectiveOrderSchedule();
+  const modeSetting = schedule.effective.orderMode as OrderMode;
   const cutoffHHmm =
     params.window === OrderWindow.B
-      ? await getSettingString('window_B_cutoff', '07:00')
-      : await getSettingString('window_A_cutoff', '12:00');
+      ? schedule.effective.cutoffB
+      : schedule.effective.cutoffA;
   const deliveryHHmm =
     params.window === OrderWindow.B
-      ? await getSettingString('window_B_delivery', '08:00')
-      : await getSettingString('window_A_delivery', '14:00');
+      ? schedule.effective.deliveryB
+      : schedule.effective.deliveryA;
 
   const cutoffAt = colomboDateTimeToUtc(params.dietDate, cutoffHHmm);
   const deliveryAt = colomboDateTimeToUtc(params.dietDate, deliveryHHmm);

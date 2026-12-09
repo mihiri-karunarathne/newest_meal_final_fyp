@@ -444,6 +444,7 @@ async function seedDemoHospital(bySerial: Map<string, { id: string; serial: stri
   }> = [
     { username: 'admin', fullName: 'Hospital Administrator', designation: 'Hospital Administrator', email: 'hospitalmeal2@gmail.com', roles: [Role.ADMIN], wardCodes: [] },
     { username: 'dr.fernando', fullName: 'Dr. A. Fernando', designation: 'Medical Officer', email: 'mihizjp@gmail.com', roles: [Role.MO], wardCodes: ['W1', 'W2', 'W3', 'W4'] },
+    { username: 'dr.senanayake', fullName: 'Dr. P. Senanayake', designation: 'Nutrition Clinical Officer', email: 'mihizjp+nutrition@gmail.com', roles: [Role.NUTRITION_MO], wardCodes: ['W1', 'W2', 'W3', 'W4'] },
     { username: 'no.kumari', fullName: 'N.O. S. Kumari', designation: 'Nursing Officer in Charge', email: 'liliw3492@gmail.com', roles: [Role.NO], wardCodes: ['W1', 'W2', 'W3', 'W4'] },
     { username: 'clerk.silva', fullName: 'K. Silva', designation: 'Diet Clerk', email: 'hospitalmeal2@gmail.com', roles: [Role.CLERK], wardCodes: [] },
     { username: 'dr.wijesinghe', fullName: 'Dr. R. Wijesinghe', designation: 'Head of Institution', email: 'mihizjp@gmail.com', roles: [Role.APPROVER, Role.MGMT], wardCodes: [] },
@@ -566,6 +567,7 @@ async function seedDemoHospital(bySerial: Map<string, { id: string; serial: stri
     ['CFC-DFISH', 'CFC', 1800],
     ['FUEL-FW', 'WIJAYA', 45],
     ['5001', 'LANKADRY', 290],
+    ['2001', 'SUNRISE', 1800],
     ['2002', 'SUNRISE', 260],
     ['2006', 'SUNRISE', 32],
     ['2008', 'SUNRISE', 90],
@@ -603,7 +605,9 @@ async function seedDemoHospital(bySerial: Map<string, { id: string; serial: stri
     { serial: '1010', qty: 300, budgetRs: 50000, yearlyBudgetRs: 600000, minRemainingRs: 500 },
     { serial: '1012', qty: 300, budgetRs: 160000, yearlyBudgetRs: 1800000, minRemainingRs: 500 },
     { serial: '1040', qty: 350, budgetRs: 150000, yearlyBudgetRs: 1700000, minRemainingRs: 500 },
-    // Demo item with monthly allocation under Rs. 500 threshold -> hard-blocked for MO with Guava / Pears suggested
+    // Demo items with realistic monthly & yearly money allocations
+    { serial: '2001', qty: 25, budgetRs: 45000, yearlyBudgetRs: 540000, minRemainingRs: 500 },
+    { serial: '3001', qty: 1500, budgetRs: 63000, yearlyBudgetRs: 750000, minRemainingRs: 500 },
     { serial: '2010', qty: 20, budgetRs: 450, yearlyBudgetRs: 12000, minRemainingRs: 500 },
     { serial: '2002', qty: 100, budgetRs: 26000, yearlyBudgetRs: 300000, minRemainingRs: 500 },
     { serial: '2009', qty: 80, budgetRs: 18000, yearlyBudgetRs: 200000, minRemainingRs: 500 },

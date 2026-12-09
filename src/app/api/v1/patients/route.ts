@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { Nationality, Sex } from '@prisma/client';
 import { z } from 'zod';
 import { requireSessionUser } from '@/server/auth/session';
-import { assertCan, getAllowedWardFilter } from '@/server/rbac';
+import { assertCan, getAllowedWardFilter, isNutritionMoOnly } from '@/server/rbac';
 import { prisma } from '@/server/db';
 import { writeAudit } from '@/server/audit';
 import { handleApiError, parseBody } from '@/server/http';
@@ -38,6 +38,7 @@ export async function GET(req: NextRequest) {
     const patients = await prisma.patient.findMany({
       where: {
         ...(wardId ? { wardId } : allowedWards ? { wardId: { in: allowedWards } } : {}),
+        ...(isNutritionMoOnly(user) ? { referredToNutritionMo: true } : {}),
         ...(status === 'active' ? { dischargedAt: null } : status === 'discharged' ? { dischargedAt: { not: null } } : {}),
         ...(q
           ? {

@@ -35,6 +35,7 @@ interface StaffUserRow {
 
 const ALL_DESIGNATIONS = [
   { code: 'MO', label: 'Medical Officer' },
+  { code: 'NUTRITION_MO', label: 'Nutrition Clinical Officer' },
   { code: 'NO', label: 'Nursing Officer' },
   { code: 'CLERK', label: 'Diet Clerk' },
   { code: 'APPROVER', label: 'Approving Officer' },
@@ -190,7 +191,8 @@ export function StaffManagementTab({ onChanged }: { onChanged?: () => void }) {
     setWardIds((prev) => (prev.includes(id) ? prev.filter((w) => w !== id) : [...prev, id]));
   };
 
-  const needsWards = roles.includes('MO') || roles.includes('NO');
+  const needsWards =
+    roles.includes('MO') || roles.includes('NO') || roles.includes('NUTRITION_MO');
   const filteredWards = wardSearch.trim()
     ? wards.filter((w) =>
         `${w.code} ${w.name}`.toLowerCase().includes(wardSearch.trim().toLowerCase()),
@@ -206,7 +208,7 @@ export function StaffManagementTab({ onChanged }: { onChanged?: () => void }) {
       return;
     }
     if (needsWards && wardIds.length === 0) {
-      setFormErr('Select at least one ward for a Medical Officer or Nursing Officer.');
+      setFormErr('Select at least one ward for a Medical Officer, Nutrition Clinical Officer, or Nursing Officer.');
       return;
     }
 
@@ -387,7 +389,8 @@ export function StaffManagementTab({ onChanged }: { onChanged?: () => void }) {
             </thead>
             <tbody>
               {users.map((u) => {
-                const showWardList = u.roles.includes('MO') || u.roles.includes('NO');
+                const showWardList =
+                  u.roles.includes('MO') || u.roles.includes('NO') || u.roles.includes('NUTRITION_MO');
                 const designationLabel =
                   u.roles.length > 0 ? u.roles.map((r) => formatRoleLabel(r)).join(', ') : u.designation;
                 return (
@@ -631,7 +634,7 @@ export function StaffManagementTab({ onChanged }: { onChanged?: () => void }) {
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-1.5">
                     <span className="font-bold text-[14px]">
-                      Assigned wards (required for MO / NO)
+                      Assigned wards (required for MO / Nutrition MO / NO)
                     </span>
                     <div className="flex items-center gap-2 text-[12px]">
                       <span className="text-muted">

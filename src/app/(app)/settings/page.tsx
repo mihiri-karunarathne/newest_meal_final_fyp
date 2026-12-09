@@ -35,6 +35,10 @@ export default function SettingsPage() {
   const [noAgreementPreview, setNoAgreementPreview] = useState<NoAgreementPreview | null>(null);
   const [showConfirmTurnOn, setShowConfirmTurnOn] = useState(false);
   const [togglingSwitch, setTogglingSwitch] = useState(false);
+  const [demoOverride, setDemoOverride] = useState<{
+    demoEnabled: boolean;
+    demo: { cutoffA: string; reminderA: string; deliveryA: string };
+  } | null>(null);
 
   useEffect(() => {
     fetch('/api/v1/admin', { cache: 'no-store' })
@@ -51,6 +55,12 @@ export default function SettingsPage() {
         }
         if (d.noAgreementPreview) {
           setNoAgreementPreview(d.noAgreementPreview);
+        }
+        if (d.effectiveSchedule) {
+          setDemoOverride({
+            demoEnabled: Boolean(d.effectiveSchedule.demoEnabled),
+            demo: d.effectiveSchedule.demo,
+          });
         }
         if (d.weeklyProgramme?.length) {
           const p = [...patProg];
@@ -125,6 +135,35 @@ export default function SettingsPage() {
     <div>
       <h1 className="text-[28px] font-bold mb-1">Times and orders</h1>
       <p className="text-muted mb-5">Changes apply from the next diet day.</p>
+
+      {demoOverride?.demoEnabled && (
+        <div
+          role="status"
+          className="mb-5 max-w-[780px] p-4 rounded-l border border-turmeric bg-turmeric-soft flex flex-wrap items-center justify-between gap-3"
+        >
+          <div className="text-[14px] text-[#7A5600] dark:text-turmeric">
+            <strong className="block">Demo time slot is currently active</strong>
+            Order closing ({demoOverride.demo.cutoffA}) and reminder email ({demoOverride.demo.reminderA}) are controlled by the floating Demo time panel. Admin time changes are locked to avoid conflict.
+          </div>
+          <button
+            type="button"
+            onClick={async () => {
+              const r = await fetch('/api/v1/demo-time', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: 'select_source', source: 'ADMIN' }),
+              });
+              if (r.ok) {
+                setDemoOverride((prev) => (prev ? { ...prev, demoEnabled: false } : null));
+                toast('Switched back to Hospital Administrator time slot.');
+              }
+            }}
+            className="min-h-[40px] px-4 rounded-m bg-primary text-primary-ink font-bold text-[14px]"
+          >
+            Use Admin time slot
+          </button>
+        </div>
+      )}
 
       <div className="bg-surface border border-line rounded-l p-6 max-w-[780px] space-y-6">
         <div>

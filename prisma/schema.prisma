@@ -13,6 +13,7 @@ datasource db {
 
 enum Role {
   MO
+  NUTRITION_MO
   NO
   CLERK
   APPROVER
@@ -395,9 +396,13 @@ model Patient {
   admittedAt       DateTime          @default(now())
   dischargedAt     DateTime?
   outcome          DischargeOutcome?
-  outcomeOtherText String?
-  lateAdmission    Boolean           @default(false)
-  createdAt        DateTime          @default(now())
+  outcomeOtherText        String?
+  lateAdmission           Boolean           @default(false)
+  referredToNutritionMo   Boolean           @default(false)
+  referredToNutritionAt   DateTime?
+  referredToNutritionById String?
+  nutritionReferralNote   String?
+  createdAt               DateTime          @default(now())
   updatedAt        DateTime          @updatedAt
 
   ward          Ward              @relation(fields: [wardId], references: [id])

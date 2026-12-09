@@ -34,6 +34,7 @@ async function main() {
       run('npx tsx prisma/seed.ts');
     } else {
       console.log('Database already seeded — skipping initial seed.');
+      run('npx tsx scripts/ensure-47-wards.ts');
     }
   } else {
     console.log('Local or unset DATABASE_URL — skipping cloud DB push during build.');

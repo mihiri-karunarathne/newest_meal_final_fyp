@@ -219,13 +219,71 @@ export async function generateReportData(
       const order = params.orderId
         ? await prisma.order.findUnique({
             where: { id: params.orderId },
-            include: { lines: { include: { foodItem: true, supplier: true } }, approvedBy: true },
+            include: {
+              lines: { include: { foodItem: true, supplier: true } },
+              readyMadeLines: { include: { packetType: true, ward: true } },
+              readyMadeExtras: { include: { standbyExtraItem: true } },
+              specialSituation: { include: { arrangement: { include: { vendorSupplier: true } } } },
+              approvedBy: true,
+            },
           })
         : await prisma.order.findFirst({
             where: { dietDate: dateStr, type: { in: ['NORMAL', 'EMERGENCY'] } },
-            include: { lines: { include: { foodItem: true, supplier: true } }, approvedBy: true },
+            include: {
+              lines: { include: { foodItem: true, supplier: true } },
+              readyMadeLines: { include: { packetType: true, ward: true } },
+              readyMadeExtras: { include: { standbyExtraItem: true } },
+              specialSituation: { include: { arrangement: { include: { vendorSupplier: true } } } },
+              approvedBy: true,
+            },
             orderBy: { createdAt: 'desc' },
           });
+
+      if (order?.type === 'URGENT_READY_MADE') {
+        const vendorName = order.specialSituation?.arrangement.vendorSupplier.name ?? 'Standby Vendor';
+        const rows = [
+          ...order.readyMadeLines.map((l) => ({
+            ward: l.ward.name,
+            mealSlot: l.mealSlot,
+            item: l.packetType.name,
+            qty: l.qty,
+            unit: 'packets',
+            cost: formatRs(l.qty * Number(l.unitPrice)),
+          })),
+          ...order.readyMadeExtras.map((e) => ({
+            ward: 'Hospital total',
+            mealSlot: 'EXTRA',
+            item: e.standbyExtraItem.name,
+            qty: e.qty,
+            unit: e.standbyExtraItem.unit,
+            cost: formatRs(e.qty * Number(e.unitPrice)),
+          })),
+        ];
+        return {
+          containsPatientNames: false,
+          report: {
+            reportKey,
+            title: `Ready-Made Meal Order — ${order.docNo}`,
+            formNo: 'Standby Ready-Made',
+            hospitalName,
+            periodLabel: `${formatColomboDateDisplay(order.dietDate)} · Vendor: ${vendorName}`,
+            columns: [
+              { key: 'ward', header: 'Ward' },
+              { key: 'mealSlot', header: 'Meal Slot' },
+              { key: 'item', header: 'Packet / Extra' },
+              { key: 'qty', header: 'Qty', align: 'right' },
+              { key: 'unit', header: 'Unit' },
+              { key: 'cost', header: 'Est. Cost', align: 'right' },
+            ],
+            rows,
+            signatureBlock: {
+              approverLabel: 'Approving Officer (Circ. para 9.4)',
+              approvedBy: order.approvedBy ? `${order.approvedBy.fullName}, ${order.approvedBy.designation}` : undefined,
+              approvedAt: order.approvedAt ? formatColomboDateTime(order.approvedAt) : undefined,
+            },
+          },
+        };
+      }
 
       return {
         containsPatientNames: false,

@@ -855,6 +855,7 @@ model Order {
   @@index([dietDate, window])
   @@index([dietDate, status])
   @@index([status])
+  @@index([status, approvedAt(sort: Desc)])
 }
 
 model OrderLine {
@@ -906,6 +907,7 @@ model OrderDispatch {
   supplier Supplier @relation(fields: [supplierId], references: [id])
 
   @@unique([orderId, supplierId])
+  @@index([orderId, status])
 }
 
 model Receipt {
@@ -919,6 +921,8 @@ model Receipt {
   receivedBy    User           @relation(fields: [receivedByUserId], references: [id])
   lines         ReceiptLine[]
   vendorReviews VendorReview[]
+
+  @@index([orderId])
 }
 
 model ReceiptLine {
@@ -1120,6 +1124,8 @@ model SpecialSituation {
   declaredBy  User               @relation("SituationDeclaredBy", fields: [declaredByUserId], references: [id])
   endedBy     User?              @relation("SituationEndedBy", fields: [endedByUserId], references: [id])
   orders      Order[]
+
+  @@index([endedAt, startsAt, endsAt])
 }
 
 model ReadyMadeOrderLine {
@@ -1293,6 +1299,7 @@ model AuditLog {
   user User? @relation(fields: [userId], references: [id])
 
   @@index([entity, entityId])
+  @@index([entity, entityId, action])
   @@index([at])
 }
 

@@ -3,6 +3,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { useApp } from '@/components/AppShell';
 import { ChoiceWithOther } from '@/components/ChoiceWithOther';
+import { ApprovedHistorySection } from '@/components/ApprovedHistorySection';
 
 interface SubmittedOrder {
   id: string;
@@ -61,6 +62,7 @@ export default function ApprovalsPage() {
   const [orders, setOrders] = useState<SubmittedOrder[]>([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
+  const [historyRefreshKey, setHistoryRefreshKey] = useState(0);
 
   const [returnOrderId, setReturnOrderId] = useState<string | null>(null);
   const [retCat, setRetCat] = useState('');
@@ -111,6 +113,7 @@ export default function ApprovalsPage() {
         );
       }
       await load();
+      setHistoryRefreshKey((k) => k + 1);
     } finally {
       setBusy(false);
     }
@@ -131,6 +134,7 @@ export default function ApprovalsPage() {
         toast('Order email resent successfully.');
       }
       await load();
+      setHistoryRefreshKey((k) => k + 1);
     } finally {
       setBusy(false);
     }
@@ -192,6 +196,12 @@ export default function ApprovalsPage() {
             There are no submitted orders awaiting approval right now.
           </span>
         </div>
+
+        <ApprovedHistorySection
+          refreshKey={historyRefreshKey}
+          onResend={handleResend}
+          busy={busy}
+        />
       </div>
     );
   }
@@ -396,6 +406,12 @@ export default function ApprovalsPage() {
           </section>
         );
       })}
+
+      <ApprovedHistorySection
+        refreshKey={historyRefreshKey}
+        onResend={handleResend}
+        busy={busy}
+      />
 
       {returnOrderId && (
         <div

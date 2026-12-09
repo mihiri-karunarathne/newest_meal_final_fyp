@@ -3,7 +3,6 @@ import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { getSessionUser } from '@/server/auth/session';
 import { prisma } from '@/server/db';
-import { getActiveSpecialSituationBanner } from '@/server/services/day-order.service';
 import { AppShell } from '@/components/AppShell';
 import { safeNext } from '@/lib/safe-next';
 
@@ -18,9 +17,22 @@ export default async function AuthenticatedLayout({ children }: { children: Reac
     redirect('/login');
   }
 
+  const now = new Date();
   const [hospital, activeSituation] = await Promise.all([
     prisma.hospital.findFirst({ select: { name: true } }),
-    getActiveSpecialSituationBanner(),
+    prisma.specialSituation.findFirst({
+      where: { endedAt: null, startsAt: { lte: now }, endsAt: { gte: now } },
+      select: {
+        id: true,
+        reason: true,
+        reasonText: true,
+        startsAt: true,
+        endsAt: true,
+        mealSlots: true,
+        arrangement: { select: { vendorSupplier: { select: { name: true } } } },
+      },
+      orderBy: { createdAt: 'desc' },
+    }),
   ]);
 
   return (

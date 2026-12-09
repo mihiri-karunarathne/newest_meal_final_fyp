@@ -1,6 +1,4 @@
 import React from 'react';
-import ExcelJS from 'exceljs';
-import { Document, Page, Text, View, StyleSheet, renderToBuffer } from '@react-pdf/renderer';
 import { formatColomboDateTime } from '@/lib/time';
 
 export interface TabularReport {
@@ -26,24 +24,34 @@ export interface TabularReport {
   footerNote?: string;
 }
 
-const pdfStyles = StyleSheet.create({
-  page: { padding: 28, fontSize: 9, fontFamily: 'Helvetica', color: '#14302A' },
-  header: { borderBottom: '2px solid #1F6B57', paddingBottom: 8, marginBottom: 12, flexDirection: 'row', justifyContent: 'space-between' },
-  title: { fontSize: 14, fontWeight: 'bold', color: '#1F6B57' },
-  meta: { fontSize: 8.5, color: '#55706A', marginTop: 2 },
-  formBadge: { fontSize: 10, fontWeight: 'bold', color: '#14302A', textAlign: 'right' },
-  watermark: { position: 'absolute', top: 280, left: 80, fontSize: 34, color: '#F9E1DE', opacity: 0.7 },
-  table: { width: '100%', borderWidth: 1, borderColor: '#D3DCD6', marginTop: 6 },
-  row: { flexDirection: 'row', borderTopWidth: 1, borderTopColor: '#D3DCD6', minHeight: 18, alignItems: 'center' },
-  headerRow: { flexDirection: 'row', backgroundColor: '#E9EFEB', minHeight: 22, alignItems: 'center' },
-  cell: { padding: 4, flex: 1 },
-  cellRight: { padding: 4, flex: 1, textAlign: 'right' },
-  headerCell: { padding: 4, flex: 1, fontWeight: 'bold', fontSize: 8.5, color: '#14302A' },
-  sigBox: { marginTop: 18, paddingTop: 10, borderTopWidth: 1, borderTopColor: '#D3DCD6', flexDirection: 'row', justifyContent: 'space-between' },
-  footer: { position: 'absolute', bottom: 18, left: 28, right: 28, flexDirection: 'row', justifyContent: 'space-between', fontSize: 7.5, color: '#55706A', borderTopWidth: 1, borderTopColor: '#E9EFEB', paddingTop: 4 },
-});
+// Lazy-initialized PDF stylesheet so @react-pdf/renderer is only loaded when exporting a PDF (v5 C-12)
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+let cachedPdfStyles: any = null;
+
+function createPdfStyles(StyleSheet: typeof import('@react-pdf/renderer').StyleSheet) {
+  if (cachedPdfStyles) return cachedPdfStyles;
+  cachedPdfStyles = StyleSheet.create({
+    page: { padding: 28, fontSize: 9, fontFamily: 'Helvetica', color: '#14302A' },
+    header: { borderBottom: '2px solid #1F6B57', paddingBottom: 8, marginBottom: 12, flexDirection: 'row', justifyContent: 'space-between' },
+    title: { fontSize: 14, fontWeight: 'bold', color: '#1F6B57' },
+    meta: { fontSize: 8.5, color: '#55706A', marginTop: 2 },
+    formBadge: { fontSize: 10, fontWeight: 'bold', color: '#14302A', textAlign: 'right' },
+    watermark: { position: 'absolute', top: 280, left: 80, fontSize: 34, color: '#F9E1DE', opacity: 0.7 },
+    table: { width: '100%', borderWidth: 1, borderColor: '#D3DCD6', marginTop: 6 },
+    row: { flexDirection: 'row', borderTopWidth: 1, borderTopColor: '#D3DCD6', minHeight: 18, alignItems: 'center' },
+    headerRow: { flexDirection: 'row', backgroundColor: '#E9EFEB', minHeight: 22, alignItems: 'center' },
+    cell: { padding: 4, flex: 1 },
+    cellRight: { padding: 4, flex: 1, textAlign: 'right' },
+    headerCell: { padding: 4, flex: 1, fontWeight: 'bold', fontSize: 8.5, color: '#14302A' },
+    sigBox: { marginTop: 18, paddingTop: 10, borderTopWidth: 1, borderTopColor: '#D3DCD6', flexDirection: 'row', justifyContent: 'space-between' },
+    footer: { position: 'absolute', bottom: 18, left: 28, right: 28, flexDirection: 'row', justifyContent: 'space-between', fontSize: 7.5, color: '#55706A', borderTopWidth: 1, borderTopColor: '#E9EFEB', paddingTop: 4 },
+  });
+  return cachedPdfStyles;
+}
 
 export async function buildReportPdf(report: TabularReport, generatedBy: string): Promise<Buffer> {
+  const { Document, Page, Text, View, StyleSheet, renderToBuffer } = await import('@react-pdf/renderer');
+  const pdfStyles = createPdfStyles(StyleSheet);
   const generatedAt = formatColomboDateTime(new Date());
 
   const doc = React.createElement(
@@ -172,6 +180,7 @@ export function sanitizeWorksheetName(raw: string, fallback = 'Sheet'): string {
 }
 
 export async function buildReportXlsx(report: TabularReport, generatedBy: string): Promise<Buffer> {
+  const { default: ExcelJS } = await import('exceljs');
   const wb = new ExcelJS.Workbook();
   wb.creator = 'DietDesk';
   wb.created = new Date();

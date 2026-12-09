@@ -25,28 +25,42 @@ function WardBoardPageInner() {
   const [extraFoodItems, setExtraFoodItems] = useState<ExtraFoodOption[]>([]);
   const [activePatient, setActivePatient] = useState<BoardPatient | null>(null);
   const [loading, setLoading] = useState(true);
+  const skipNextBoardFetchRef = React.useRef(false);
 
   useEffect(() => {
-    fetch('/api/v1/wards')
+    let cancelled = false;
+    setLoading(true);
+    const qs = requestedWardId ? `withBoard=true&ward=${encodeURIComponent(requestedWardId)}` : 'withBoard=true';
+    fetch(`/api/v1/wards?${qs}`, { cache: 'no-store' })
       .then((r) => r.json())
       .then((d) => {
+        if (cancelled) return;
         const list: WardOption[] = d.wards || [];
         setWards(list);
-        if (requestedWardId) {
-          const match = list.find((w) => w.id === requestedWardId || w.code === requestedWardId);
-          if (match) {
-            setSelectedWardId(match.id);
-            setWardAccessDenied(false);
-          } else {
-            setWardAccessDenied(true);
-            setSelectedWardId('');
-            setLoading(false);
-          }
+        if (d.wardAccessDenied) {
+          setWardAccessDenied(true);
+          setSelectedWardId('');
+          setPatients([]);
         } else {
           setWardAccessDenied(false);
-          if (list.length > 0 && list[0]) setSelectedWardId(list[0].id);
+          const nextId = d.selectedWardId || list[0]?.id || '';
+          if (d.board) {
+            skipNextBoardFetchRef.current = true;
+            setSelectedWardId(nextId);
+            setPatients(d.board.patients || []);
+            setVariant(d.board.variant || 'V');
+            setExtraFoodItems(d.board.extraFoodItems || []);
+          } else {
+            setSelectedWardId(nextId);
+          }
         }
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
       });
+    return () => {
+      cancelled = true;
+    };
   }, [requestedWardId]);
 
   const loadBoard = useCallback(async () => {
@@ -66,8 +80,13 @@ function WardBoardPageInner() {
   }, [selectedWardId]);
 
   useEffect(() => {
+    if (!selectedWardId) return;
+    if (skipNextBoardFetchRef.current) {
+      skipNextBoardFetchRef.current = false;
+      return;
+    }
     loadBoard();
-  }, [loadBoard]);
+  }, [selectedWardId, loadBoard]);
 
   const handleNoChange = async () => {
     if (!selectedWardId) return;

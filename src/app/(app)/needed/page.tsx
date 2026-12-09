@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { useApp } from '@/components/AppShell';
 import { BoardPatient, DietPanel, ExtraFoodOption } from '@/components/DietPanel';
 
@@ -34,12 +34,25 @@ export default function DietNeededPage() {
   const [active, setActive] = useState<BoardPatient | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const activeControllerRef = useRef<AbortController | null>(null);
 
   const load = useCallback(async () => {
+    activeControllerRef.current?.abort();
+    const controller = new AbortController();
+    activeControllerRef.current = controller;
+    let timedOut = false;
+    const timeoutId = window.setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+    }, 10_000);
+
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch('/api/v1/needed', { cache: 'no-store' });
+      const res = await fetch('/api/v1/needed', {
+        cache: 'no-store',
+        signal: controller.signal,
+      });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         setError(data?.error?.message || 'Could not load patients waiting for a diet.');
@@ -48,15 +61,27 @@ export default function DietNeededPage() {
       setItems(Array.isArray(data.items) ? data.items : []);
       setVariant(data.variant || 'V');
       setExtraFoodItems(Array.isArray(data.extraFoodItems) ? data.extraFoodItems : []);
-    } catch {
-      setError('Could not reach the server. Check your connection and try again.');
+    } catch (err) {
+      if (timedOut) {
+        setError('Loading took too long (more than 10 seconds). Tap Retry to try again.');
+      } else if (err instanceof DOMException && err.name === 'AbortError') {
+        return;
+      } else {
+        setError('Could not reach the server. Check your connection and try again.');
+      }
     } finally {
-      setLoading(false);
+      window.clearTimeout(timeoutId);
+      if (activeControllerRef.current === controller) {
+        setLoading(false);
+      }
     }
   }, []);
 
   useEffect(() => {
     load();
+    return () => {
+      activeControllerRef.current?.abort();
+    };
   }, [load]);
 
   return (

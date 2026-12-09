@@ -5,11 +5,9 @@ import { prisma } from '@/server/db';
 import { handleApiError } from '@/server/http';
 import { generateDietCode, isLiquidDietReminderDue } from '@/domain/diet-code';
 import { getDayVariant } from '@/server/services/day-order.service';
-import { getFoodItemAvailabilities } from '@/server/services/item-availability.service';
+import { EXTRA_FOOD_SERIALS, getFoodItemAvailabilities } from '@/server/services/item-availability.service';
 import { todayColomboDate } from '@/lib/time';
 import { DietVariantCode } from '@/domain/types';
-
-const EXTRA_SERIALS = ['2010', '2009', '2008', '2002', '2004', '2006', '2011', '3001', '5001', '6018', '6041'];
 
 export async function GET() {
   try {
@@ -29,7 +27,7 @@ export async function GET() {
       });
     }
 
-    const [variant, patients, extraFoodItems] = await Promise.all([
+    const [variant, patients, extraFoodItems, availabilityMap] = await Promise.all([
       getDayVariant(today),
       prisma.patient.findMany({
         where: {
@@ -55,18 +53,14 @@ export async function GET() {
         },
       }),
       prisma.foodItem.findMany({
-        where: { serial: { in: EXTRA_SERIALS } },
+        where: { serial: { in: EXTRA_FOOD_SERIALS } },
         orderBy: { name: 'asc' },
       }),
+      getFoodItemAvailabilities({
+        month: today.slice(0, 7),
+        foodItemSerials: EXTRA_FOOD_SERIALS,
+      }),
     ]);
-
-    const availabilityMap =
-      extraFoodItems.length > 0
-        ? await getFoodItemAvailabilities({
-            month: today.slice(0, 7),
-            foodItemIds: extraFoodItems.map((f) => f.id),
-          })
-        : new Map();
 
     const enrichedExtraFoodItems = extraFoodItems.map((fi) => {
       const av = availabilityMap.get(fi.id);

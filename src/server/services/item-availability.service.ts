@@ -298,6 +298,8 @@ export function findCoveringAgreement(
   return null;
 }
 
+export const EXTRA_FOOD_SERIALS = ['2010', '2009', '2008', '2002', '2004', '2006', '2011', '3001', '5001', '6018', '6041'];
+
 /**
  * Computes live monthly & yearly quantity/Rs. usage, active supplier agreement coverage,
  * availability status, and Schedule 1 nominated substitute suggestions across food items.
@@ -306,6 +308,7 @@ export async function getFoodItemAvailabilities(options?: {
   month?: string; // YYYY-MM
   evalDate?: string; // YYYY-MM-DD (defaults to todayColomboDate(), or time-travel date in non-prod)
   foodItemIds?: string[];
+  foodItemSerials?: string[];
 }): Promise<Map<string, FoodItemAvailabilityRow>> {
   const today = options?.evalDate || todayColomboDate();
   const month = options?.month || today.slice(0, 7);
@@ -320,11 +323,13 @@ export async function getFoodItemAvailabilities(options?: {
   const agRangeStart = isCurrentMonthOrExact ? today : `${month}-01`;
   const agRangeEnd = isCurrentMonthOrExact ? today : `${month}-31`;
 
+  const isScoped = Boolean(options?.foodItemIds || options?.foodItemSerials);
   // Load requested food items first so we know all substitute IDs when scoping queries (C-1 optimisation)
   const foodItems = await prisma.foodItem.findMany({
     where: {
       active: true,
       ...(options?.foodItemIds ? { id: { in: options.foodItemIds } } : {}),
+      ...(options?.foodItemSerials ? { serial: { in: options.foodItemSerials } } : {}),
     },
     include: {
       group: true,
@@ -336,7 +341,7 @@ export async function getFoodItemAvailabilities(options?: {
     orderBy: [{ groupNo: 'asc' }, { serial: 'asc' }],
   });
 
-  const relevantIds = options?.foodItemIds
+  const relevantIds = isScoped
     ? [
         ...new Set([
           ...foodItems.map((fi) => fi.id),

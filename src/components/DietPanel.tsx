@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
 import { X } from 'lucide-react';
 import { generateDietCode, suggestPaediatricMeasure } from '@/domain/diet-code';
 import { DietVariantCode } from '@/domain/types';
@@ -202,7 +203,9 @@ export function DietPanel({
 
   const paedInfo = suggestPaediatricMeasure(patient.age);
 
-  const selectedExtraItem = extraFoodItems.find((f) => f.id === extraChoice) ?? null;
+  const availableExtraFoodItems = extraFoodItems.filter((fi) => !fi.availability?.blocked);
+  const blockedExtraFoodItems = extraFoodItems.filter((fi) => Boolean(fi.availability?.blocked));
+  const selectedExtraItem = availableExtraFoodItems.find((f) => f.id === extraChoice) ?? null;
   const isSelectedExtraBlocked = Boolean(selectedExtraItem?.availability?.blocked);
 
   const pickSubstitute = (sub: { name: string; foodItemId: string | null }) => {
@@ -787,52 +790,14 @@ export function DietPanel({
                     onChange={setExtraChoice}
                     onOtherChange={setExtraOther}
                     placeholder="e.g. Soup 200 ml"
-                    options={extraFoodItems.map((fi) => ({
+                    options={availableExtraFoodItems.map((fi) => ({
                       value: fi.id,
-                      label: fi.availability?.blocked
-                        ? fi.availability.blockReason?.includes('No supplier agreement')
-                          ? `${fi.name} — NOT AVAILABLE (no supplier agreement)`
-                          : `${fi.name} — NOT AVAILABLE (budget limit reached)`
-                        : fi.availability?.status === 'LOW'
+                      label:
+                        fi.availability?.status === 'LOW'
                           ? `${fi.name} (${fi.baseUnit} · Low budget)`
                           : `${fi.name} (${fi.baseUnit})`,
                     }))}
                   />
-
-                  {isSelectedExtraBlocked && selectedExtraItem && (
-                    <div
-                      role="alert"
-                      className="p-3.5 rounded-m bg-alert-soft border border-alert text-[14px] space-y-2"
-                    >
-                      <div className="font-bold text-alert">
-                        {selectedExtraItem.availability?.blockReason?.includes('No supplier agreement')
-                          ? `${selectedExtraItem.name} is not available (hard-blocked — no supplier agreement)`
-                          : `${selectedExtraItem.name} is not available (hard-blocked — no funds allocated)`}
-                      </div>
-                      <p className="m-0 text-text">
-                        {selectedExtraItem.availability?.blockReason}
-                      </p>
-                      {selectedExtraItem.suggestedSubstitutes && selectedExtraItem.suggestedSubstitutes.length > 0 && (
-                        <div className="pt-1">
-                          <span className="block font-bold text-[13px] mb-1.5">
-                            Suggested Schedule 1 substitutes (tap to select):
-                          </span>
-                          <div className="flex flex-wrap gap-2">
-                            {selectedExtraItem.suggestedSubstitutes.map((sub) => (
-                              <button
-                                key={sub.name}
-                                type="button"
-                                onClick={() => pickSubstitute(sub)}
-                                className="min-h-[36px] px-3 rounded-full bg-surface border border-primary text-primary font-bold text-[14px] hover:bg-primary-soft"
-                              >
-                                Use {sub.name}
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  )}
 
                   <div className="flex items-center gap-2">
                     <input
@@ -854,6 +819,56 @@ export function DietPanel({
                       Add extra
                     </button>
                   </div>
+
+                  {blockedExtraFoodItems.length > 0 && (
+                    <div
+                      role="status"
+                      className="p-3.5 rounded-m bg-alert-soft/80 border border-alert/50 text-[13px] space-y-2.5"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <strong className="text-alert text-[14px]">
+                          Removed from list — limit reached ({blockedExtraFoodItems.length})
+                        </strong>
+                        <Link
+                          href="/at-limit"
+                          onClick={onClose}
+                          className="text-primary underline font-bold text-[13px]"
+                        >
+                          View all items at limit →
+                        </Link>
+                      </div>
+                      <p className="m-0 text-muted">
+                        These items have reached their allocated budget and cannot be ordered or selected until funds are available:
+                      </p>
+                      <div className="space-y-2">
+                        {blockedExtraFoodItems.map((fi) => (
+                          <div key={fi.id} className="p-2.5 rounded-s bg-surface border border-line space-y-1.5">
+                            <div className="font-bold text-text">
+                              {fi.name} <span className="font-normal text-muted">({fi.serial})</span>
+                            </div>
+                            <div className="text-alert text-[12px]">
+                              {fi.availability?.blockReason || 'Allocated budget limit reached'}
+                            </div>
+                            {fi.suggestedSubstitutes && fi.suggestedSubstitutes.length > 0 && (
+                              <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                                <span className="text-[12px] text-muted font-bold">Substitutes:</span>
+                                {fi.suggestedSubstitutes.map((sub) => (
+                                  <button
+                                    key={sub.name}
+                                    type="button"
+                                    onClick={() => pickSubstitute(sub)}
+                                    className="min-h-[30px] px-2.5 rounded-full bg-surface border border-primary text-primary font-bold text-[12px] hover:bg-primary-soft"
+                                  >
+                                    Use {sub.name}
+                                  </button>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
 

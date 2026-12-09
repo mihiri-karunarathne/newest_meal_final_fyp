@@ -23,7 +23,7 @@ import { calculateOrder } from '@/domain/calculate-order';
 import { calculateReadyMadeOrder } from '@/domain/ready-made';
 import { generateDietCode } from '@/domain/diet-code';
 import { getPatientWindowSlots, getWindowSlots } from '@/domain/slots';
-import { validateOverLimitLines } from '@/domain/limits';
+import { getFoodItemAvailabilities } from './item-availability.service';
 import { canApproveOrder } from '@/domain/separation';
 import {
   DietVariantCode,
@@ -416,7 +416,52 @@ export async function freezeWindow(params: {
     readyMadeExcludedSlots: readyMadeSlots,
   });
 
-  const rawDocNo = rawCalc.lines.length > 0 ? await buildNextDocNo('730A', params.dietDate) : null;
+  // Exclude any item that has already reached its budget limit or whose order cost would exceed remaining budget.
+  // Once an item hits its allocated budget limit it cannot be ordered above that limit.
+  const rawAvailMap =
+    rawCalc.lines.length > 0
+      ? await getFoodItemAvailabilities({
+          month: params.dietDate.slice(0, 7),
+          evalDate: params.dietDate,
+          foodItemSerials: rawCalc.lines.map((l) => l.foodItemSerial),
+        })
+      : new Map();
+
+  const excludedAtLimit: Array<{ serial: string; name: string; reason: string }> = [];
+  const orderableRawLines = rawCalc.lines.filter((l) => {
+    const fi = ctx.foodItemBySerial.get(l.foodItemSerial);
+    if (!fi) return true;
+    const av = rawAvailMap.get(fi.id);
+    if (!av) return true;
+    if (av.availability.blocked) {
+      excludedAtLimit.push({
+        serial: l.foodItemSerial,
+        name: fi.name,
+        reason: av.availability.blockReason || 'Allocated budget limit reached',
+      });
+      return false;
+    }
+    const lineCost = l.orderQty.mul(l.unitPrice).toDecimalPlaces(2).toNumber();
+    if (av.availability.monthlyRemainingRs !== null && lineCost > av.availability.monthlyRemainingRs) {
+      excludedAtLimit.push({
+        serial: l.foodItemSerial,
+        name: fi.name,
+        reason: `Order cost (Rs. ${lineCost.toFixed(2)}) exceeds remaining monthly budget (Rs. ${av.availability.monthlyRemainingRs.toFixed(2)})`,
+      });
+      return false;
+    }
+    if (av.availability.yearlyRemainingRs !== null && lineCost > av.availability.yearlyRemainingRs) {
+      excludedAtLimit.push({
+        serial: l.foodItemSerial,
+        name: fi.name,
+        reason: `Order cost (Rs. ${lineCost.toFixed(2)}) exceeds remaining yearly budget (Rs. ${av.availability.yearlyRemainingRs.toFixed(2)})`,
+      });
+      return false;
+    }
+    return true;
+  });
+
+  const rawDocNo = orderableRawLines.length > 0 ? await buildNextDocNo('730A', params.dietDate) : null;
   const rmDocNo =
     activeSituation && !existingSituationRmOrder && readyMadeSlots.length > 0
       ? await buildNextDocNo('RM', params.dietDate)
@@ -460,9 +505,9 @@ export async function freezeWindow(params: {
       }
     }
 
-    // Create Raw Provisions Draft Order if there are raw lines
+    // Create Raw Provisions Draft Order if there are orderable raw lines
     let rawOrder = null;
-    if (rawDocNo && rawCalc.lines.length > 0) {
+    if (rawDocNo && orderableRawLines.length > 0) {
       rawOrder = await tx.order.create({
         data: {
           docNo: rawDocNo,
@@ -473,7 +518,7 @@ export async function freezeWindow(params: {
           deliveryAt,
           status: OrderStatus.DRAFT,
           lines: {
-            create: rawCalc.lines.map((l) => ({
+            create: orderableRawLines.map((l) => ({
               foodItemId: ctx.foodItemBySerial.get(l.foodItemSerial)!.id,
               supplierId: l.supplierId,
               dietsQty: l.dietsQty.toNumber(),
@@ -497,7 +542,7 @@ export async function freezeWindow(params: {
 
       // Mark applied donations so they are deducted only once (BR-8.4, TC-KIT-01)
       const appliedDonationLineIds = ctx.donations
-        .filter((d) => rawCalc.lines.some((l) => l.foodItemSerial === d.foodItemSerial && l.donationQty.gt(0)))
+        .filter((d) => orderableRawLines.some((l) => l.foodItemSerial === d.foodItemSerial && l.donationQty.gt(0)))
         .map((d) => d.donationLineId);
       if (appliedDonationLineIds.length > 0) {
         await tx.donationLine.updateMany({
@@ -505,6 +550,17 @@ export async function freezeWindow(params: {
           data: { appliedOrderId: rawOrder.id },
         });
       }
+    }
+
+    if (excludedAtLimit.length > 0) {
+      await writeAudit({
+        userId: params.actorUserId ?? null,
+        action: 'ORDER_ITEMS_EXCLUDED_AT_LIMIT',
+        entity: 'Snapshot',
+        entityId: snapshot.id,
+        after: { dietDate: params.dietDate, window: params.window, excluded: excludedAtLimit },
+        tx,
+      });
     }
 
     // Create Ready-Made Order if Special Situation affects slots in this window
@@ -645,19 +701,36 @@ export async function submitOrder(orderId: string, user: SessionUser) {
       );
     }
 
-    // Check over-limit reasons (BR-6.2, TC-ORD-01)
-    const limitCheck = validateOverLimitLines(
-      order.lines.map((l) => ({
-        foodItemName: l.foodItem.name,
-        limitPct: l.limitPct ? new Decimal(l.limitPct.toString()) : null,
-        overLimitReason: l.overLimitReason,
-        procurementBoardRef: l.procurementBoardRef,
-      })),
-    );
-    if (!limitCheck.valid) {
+    // Strict hard budget cap: items at or over their allocated budget cannot be ordered above the limit.
+    const foodIds = order.lines.map((l) => l.foodItemId);
+    const availMap =
+      foodIds.length > 0
+        ? await getFoodItemAvailabilities({
+            month: order.dietDate.slice(0, 7),
+            evalDate: order.dietDate,
+            foodItemIds: foodIds,
+          })
+        : new Map();
+    const blockedNames: string[] = [];
+    for (const l of order.lines) {
+      const av = availMap.get(l.foodItemId);
+      const lineCost = Number(l.orderQty) * Number(l.unitPrice);
+      const exceedsMonthly =
+        av?.availability.monthlyRemainingRs !== null &&
+        av?.availability.monthlyRemainingRs !== undefined &&
+        lineCost > av.availability.monthlyRemainingRs;
+      const exceedsYearly =
+        av?.availability.yearlyRemainingRs !== null &&
+        av?.availability.yearlyRemainingRs !== undefined &&
+        lineCost > av.availability.yearlyRemainingRs;
+      if (av?.availability.blocked || exceedsMonthly || exceedsYearly) {
+        blockedNames.push(l.foodItem.name);
+      }
+    }
+    if (blockedNames.length > 0) {
       throw new AppError(
-        'OVER_LIMIT_REASON_REQUIRED',
-        `Add a reason and Procurement Board reference for: ${limitCheck.missingItems.join(', ')}.`,
+        'RULE',
+        `Cannot order items that have reached or would exceed their allocated budget limit: ${blockedNames.join(', ')}. Remove them from the draft order before submitting.`,
         422,
       );
     }

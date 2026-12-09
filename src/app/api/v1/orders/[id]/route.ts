@@ -40,8 +40,12 @@ const patchSchema = z.discriminatedUnion('kind', [
   z.object({
     kind: z.literal('over_limit'),
     lineId: z.string().min(1),
-    overLimitReason: z.string().trim().min(3, 'Enter the reason for exceeding the monthly limit'),
-    procurementBoardRef: z.string().trim().min(2, 'Enter the Procurement Board reference'),
+    overLimitReason: z.string().trim().optional(),
+    procurementBoardRef: z.string().trim().optional(),
+  }),
+  z.object({
+    kind: z.literal('remove_line'),
+    lineId: z.string().min(1),
   }),
   z.object({
     kind: z.literal('unmapped_decision'),
@@ -58,21 +62,36 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     const body = parseBody(patchSchema, await req.json());
 
     if (body.kind === 'over_limit') {
-      const line = await prisma.orderLine.update({
+      throw new AppError(
+        'RULE',
+        'Over-limit ordering is not permitted. Once an item reaches its allocated budget limit it cannot be ordered above that limit.',
+        422,
+      );
+    }
+
+    if (body.kind === 'remove_line') {
+      const order = await prisma.order.findUnique({ where: { id }, select: { id: true, status: true } });
+      if (!order) throw new AppError('NOT_FOUND', 'Order not found.', 404);
+      if (order.status !== 'DRAFT') {
+        throw new AppError('CONFLICT', 'Items can only be removed while the order is in Draft status.', 409);
+      }
+      const line = await prisma.orderLine.findFirst({
         where: { id: body.lineId, orderId: id },
-        data: {
-          overLimitReason: body.overLimitReason,
-          procurementBoardRef: body.procurementBoardRef,
-        },
+        include: { foodItem: { select: { name: true, serial: true } } },
       });
-      await writeAudit({
-        userId: user.id,
-        action: 'ORDER_LINE_OVER_LIMIT_REASON',
-        entity: 'OrderLine',
-        entityId: line.id,
-        after: { overLimitReason: body.overLimitReason, procurementBoardRef: body.procurementBoardRef },
+      if (!line) throw new AppError('NOT_FOUND', 'Order line not found.', 404);
+      await prisma.$transaction(async (tx) => {
+        await tx.orderLine.delete({ where: { id: line.id } });
+        await writeAudit({
+          userId: user.id,
+          action: 'ORDER_LINE_REMOVED_AT_LIMIT',
+          entity: 'OrderLine',
+          entityId: line.id,
+          before: { orderId: id, foodItem: line.foodItem.name, serial: line.foodItem.serial, orderQty: Number(line.orderQty) },
+          tx,
+        });
       });
-      return NextResponse.json({ line });
+      return NextResponse.json({ removedLineId: line.id });
     }
 
     const unmapped = await prisma.unmappedPatient.update({

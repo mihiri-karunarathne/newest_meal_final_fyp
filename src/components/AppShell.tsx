@@ -7,6 +7,7 @@ import { formatDesignation } from '@/lib/role-labels';
 import { DemoTimeFloatingPanel } from './DemoTimeFloatingPanel';
 import {
   AlertTriangle,
+  Ban,
   BarChart3,
   CalendarClock,
   CheckCircle2,
@@ -83,6 +84,7 @@ function getNavItems(roles: string[]): NavItem[] {
     pushUnique({ href: '/today', label: 'Today', icon: CalendarClock });
     pushUnique({ href: '/orders', label: 'Orders', icon: ClipboardList });
     pushUnique({ href: '/limits', label: 'Budget & limits', icon: Wallet });
+    pushUnique({ href: '/at-limit', label: 'Items at limit', icon: Ban });
     pushUnique({ href: '/kitchen-status', label: 'Kitchen status', icon: Utensils });
     pushUnique({ href: '/situation', label: 'Special situation', icon: ShieldAlert });
     pushUnique({ href: '/donations', label: 'Donations', icon: HeartHandshake });
@@ -91,6 +93,7 @@ function getNavItems(roles: string[]): NavItem[] {
   if (r.has('MO') || r.has('NUTRITION_MO')) {
     pushUnique({ href: '/ward', label: 'My wards', icon: Users });
     pushUnique({ href: '/needed', label: 'Diet needed', icon: AlertTriangle });
+    pushUnique({ href: '/at-limit', label: 'Items at limit', icon: Ban });
   }
   if (r.has('NO')) {
     pushUnique({ href: '/ward', label: 'Ward beds', icon: Users });
@@ -100,11 +103,13 @@ function getNavItems(roles: string[]): NavItem[] {
   if (r.has('MGMT')) {
     pushUnique({ href: '/director', label: 'Director panel', icon: BarChart3 });
     pushUnique({ href: '/vendors', label: 'Vendors', icon: FileSignature });
+    pushUnique({ href: '/at-limit', label: 'Items at limit', icon: Ban });
   }
   if (r.has('APPROVER')) {
     pushUnique({ href: '/approvals', label: 'Approvals', icon: CheckCircle2 });
     pushUnique({ href: '/director', label: 'Director panel', icon: BarChart3 });
     pushUnique({ href: '/vendors', label: 'Vendors', icon: FileSignature });
+    pushUnique({ href: '/at-limit', label: 'Items at limit', icon: Ban });
     pushUnique({ href: '/vendor-reviews', label: 'Vendor reviews', icon: MessageSquareWarning });
   }
   if (r.has('RECEIVING')) {
@@ -117,6 +122,7 @@ function getNavItems(roles: string[]): NavItem[] {
     pushUnique({ href: '/setup', label: 'Setup', icon: Wrench });
     pushUnique({ href: '/vendors', label: 'Vendors', icon: FileSignature });
     pushUnique({ href: '/limits', label: 'Budget & limits', icon: Wallet });
+    pushUnique({ href: '/at-limit', label: 'Items at limit', icon: Ban });
     pushUnique({ href: '/settings', label: 'Times & orders', icon: Sliders });
     pushUnique({ href: '/standby', label: 'Standby meals', icon: Settings });
   }

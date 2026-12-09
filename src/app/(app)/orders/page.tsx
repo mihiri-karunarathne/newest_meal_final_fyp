@@ -61,7 +61,6 @@ export default function OrdersPage() {
   const [itemAvailability, setItemAvailability] = useState<Record<string, ItemBudgetAvailability>>({});
   const [selectedId, setSelectedId] = useState<string>('');
   const [traceLine, setTraceLine] = useState<{ name: string; trace: CalcTrace } | null>(null);
-  const [overInputs, setOverInputs] = useState<Record<string, { reason: string; ref: string }>>({});
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
   const [itemSearch, setItemSearch] = useState('');
@@ -91,29 +90,24 @@ export default function OrdersPage() {
 
   const order = orders.find((o) => o.id === selectedId) ?? orders[0] ?? null;
 
-  const saveOverLimit = async (lineId: string) => {
+  const removeBlockedLine = async (lineId: string, itemName: string) => {
     if (!order) return;
-    const vals = overInputs[lineId];
-    if (!vals?.reason || !vals?.ref) {
-      toast('Enter both reason and Procurement Board reference', 'error');
-      return;
-    }
-    const res = await fetch(`/api/v1/orders/${order.id}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        kind: 'over_limit',
-        lineId,
-        overLimitReason: vals.reason,
-        procurementBoardRef: vals.ref,
-      }),
-    });
-    if (res.ok) {
-      toast('Over-limit justification saved');
-      await load();
-    } else {
-      const d = await res.json();
-      toast(d.error?.message || 'Failed to save', 'error');
+    setBusy(true);
+    try {
+      const res = await fetch(`/api/v1/orders/${order.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ kind: 'remove_line', lineId }),
+      });
+      if (res.ok) {
+        toast(`Removed ${itemName} from draft order`);
+        await load();
+      } else {
+        const d = await res.json().catch(() => ({}));
+        toast(d.error?.message || 'Could not remove item', 'error');
+      }
+    } finally {
+      setBusy(false);
     }
   };
 
@@ -170,8 +164,21 @@ export default function OrdersPage() {
   }
 
   const totalCost = order.lines.reduce((s, l) => s + Number(l.orderQty) * Number(l.unitPrice), 0);
-  const overLines = order.lines.filter((l) => l.limitPct && Number(l.limitPct) > 100);
-  const warnLines = order.lines.filter((l) => l.limitPct && Number(l.limitPct) >= 90 && Number(l.limitPct) <= 100);
+  const isLineBlockedByLimit = (l: OrderLine) => {
+    const av = itemAvailability[l.foodItem.id];
+    const lineCost = Number(l.orderQty) * Number(l.unitPrice);
+    const exceedsMonthly =
+      av?.monthlyRemainingRs !== null &&
+      av?.monthlyRemainingRs !== undefined &&
+      lineCost > av.monthlyRemainingRs;
+    const exceedsYearly =
+      av?.yearlyRemainingRs !== null &&
+      av?.yearlyRemainingRs !== undefined &&
+      lineCost > av.yearlyRemainingRs;
+    return Boolean(av?.blocked || exceedsMonthly || exceedsYearly);
+  };
+  const blockedLines = order.lines.filter(isLineBlockedByLimit);
+  const warnLines = order.lines.filter((l) => !isLineBlockedByLimit(l) && itemAvailability[l.foodItem.id]?.status === 'LOW');
 
   return (
     <div>
@@ -292,46 +299,48 @@ export default function OrdersPage() {
             <strong className="text-[26px] tabular-nums">{fmtRs(totalCost)}</strong>
           </div>
           <div>
-            <span className="block text-muted text-[14px]">Needs attention</span>
-            <strong className="text-[26px] tabular-nums">{overLines.length + warnLines.length}</strong>
+            <span className="block text-muted text-[14px]">Low / at limit</span>
+            <strong className="text-[26px] tabular-nums">{blockedLines.length + warnLines.length}</strong>
           </div>
         </div>
 
-        {order.status === 'DRAFT' && overLines.length > 0 && (
+        {order.status === 'DRAFT' && blockedLines.length > 0 && (
           <div className="space-y-3 mb-5">
-            {overLines.map((l) => {
-              const cur = overInputs[l.id] ?? {
-                reason: l.overLimitReason ?? '',
-                ref: l.procurementBoardRef ?? '',
-              };
+            {blockedLines.map((l) => {
+              const av = itemAvailability[l.foodItem.id];
+              const lineCost = Number(l.orderQty) * Number(l.unitPrice);
+              const reason =
+                av?.blockReason ||
+                (av?.monthlyRemainingRs !== null && av?.monthlyRemainingRs !== undefined && lineCost > av.monthlyRemainingRs
+                  ? `Order cost (${fmtRs(lineCost)}) exceeds remaining monthly budget (${fmtRs(av.monthlyRemainingRs)}).`
+                  : av?.yearlyRemainingRs !== null && av?.yearlyRemainingRs !== undefined && lineCost > av.yearlyRemainingRs
+                    ? `Order cost (${fmtRs(lineCost)}) exceeds remaining yearly budget (${fmtRs(av.yearlyRemainingRs)}).`
+                    : 'Allocated budget limit reached — cannot be ordered above limit.');
               return (
-                <div key={l.id} className="p-3.5 rounded-m bg-alert-soft border border-alert space-y-2">
-                  <p className="font-bold text-[15px] m-0">
-                    {l.foodItem.name} is over the monthly limit ({Math.round(Number(l.limitPct))}%).
-                  </p>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    <input
-                      value={cur.reason}
-                      onChange={(e) => setOverInputs((p) => ({ ...p, [l.id]: { ...cur, reason: e.target.value } }))}
-                      placeholder="Reason (e.g. Ward 4 admissions up 30%)"
-                      className="min-h-[42px] px-3 rounded-s border border-line bg-surface"
-                    />
-                    <div className="flex gap-2">
-                      <input
-                        value={cur.ref}
-                        onChange={(e) => setOverInputs((p) => ({ ...p, [l.id]: { ...cur, ref: e.target.value } }))}
-                        placeholder="Procurement Board ref (e.g. PB/2026/118)"
-                        className="flex-1 min-h-[42px] px-3 rounded-s border border-line bg-surface"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => saveOverLimit(l.id)}
-                        className="min-h-[42px] px-3.5 rounded-s bg-primary text-primary-ink font-bold text-[14px]"
-                      >
-                        Save
-                      </button>
-                    </div>
+                <div
+                  key={l.id}
+                  role="alert"
+                  className="p-3.5 rounded-m bg-alert-soft border border-alert flex flex-wrap items-center justify-between gap-3"
+                >
+                  <div className="space-y-1 flex-1 min-w-[240px]">
+                    <p className="font-bold text-[15px] text-alert m-0">
+                      {l.foodItem.name} cannot be ordered — budget limit reached
+                    </p>
+                    <p className="text-[14px] m-0">{reason}</p>
+                    {av?.suggestedSubstitutes && av.suggestedSubstitutes.length > 0 && (
+                      <p className="text-[13px] text-primary font-bold m-0">
+                        Schedule 1 substitutes: {av.suggestedSubstitutes.map((s) => s.name).join(', ')}
+                      </p>
+                    )}
                   </div>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => removeBlockedLine(l.id, l.foodItem.name)}
+                    className="min-h-[40px] px-4 rounded-m bg-alert text-white font-bold text-[14px] disabled:opacity-50"
+                  >
+                    Remove from order
+                  </button>
                 </div>
               );
             })}
@@ -342,7 +351,7 @@ export default function OrdersPage() {
           {order.status === 'DRAFT' && (
             <button
               type="button"
-              disabled={busy}
+              disabled={busy || blockedLines.length > 0}
               onClick={handleSubmit}
               className="min-h-[44px] px-5 rounded-m bg-primary text-primary-ink font-bold disabled:opacity-50"
             >
@@ -380,6 +389,12 @@ export default function OrdersPage() {
             className="min-h-[44px] px-4 inline-flex items-center rounded-m border border-line bg-surface hover:bg-sunken font-bold"
           >
             Budget &amp; limits
+          </Link>
+          <Link
+            href="/at-limit"
+            className="min-h-[44px] px-4 inline-flex items-center rounded-m border border-line bg-surface hover:bg-sunken font-bold"
+          >
+            Items at limit
           </Link>
         </div>
       </div>

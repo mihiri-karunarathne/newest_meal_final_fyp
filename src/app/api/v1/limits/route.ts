@@ -5,6 +5,7 @@ import { prisma } from '@/server/db';
 import { handleApiError, parseBody } from '@/server/http';
 import { getFoodItemAvailabilities } from '@/server/services/item-availability.service';
 import { monthlyLimitUpsertSchema, saveMonthlyLimit } from '@/server/services/limits.service';
+import { upsertSupplierItemPrices } from '@/server/services/price-list.service';
 import { todayColomboDate } from '@/lib/time';
 
 export async function GET(req: NextRequest) {
@@ -68,8 +69,8 @@ export async function PUT(req: NextRequest) {
     const body = parseBody(monthlyLimitUpsertSchema, await req.json());
     const month = body.month || todayColomboDate().slice(0, 7);
 
-    const { row: saved } = await prisma.$transaction((tx) =>
-      saveMonthlyLimit(tx, user.id, {
+    const { row: saved } = await prisma.$transaction(async (tx) => {
+      const limitRes = await saveMonthlyLimit(tx, user.id, {
         month,
         foodItemId: body.foodItemId,
         qty: body.qty,
@@ -77,8 +78,55 @@ export async function PUT(req: NextRequest) {
         yearlyQty: body.yearlyQty,
         yearlyBudgetRs: body.yearlyBudgetRs,
         minRemainingRs: body.minRemainingRs,
-      }),
-    );
+      });
+
+      if (body.unitPriceRs !== null && body.unitPriceRs !== undefined && body.unitPriceRs > 0) {
+        // Resolve the supplier covering this food item (active agreement -> existing price list -> group supplier)
+        const fi = await tx.foodItem.findUnique({
+          where: { id: body.foodItemId },
+          select: { id: true, groupNo: true },
+        });
+        const today = todayColomboDate();
+        let targetSupplierId: string | null = null;
+        if (fi) {
+          const activeAg = await tx.supplierAgreement.findFirst({
+            where: {
+              startDate: { lte: today },
+              endDate: { gte: today },
+              scopes: { some: { excluded: false, OR: [{ foodItemId: fi.id }, { groupNo: fi.groupNo, foodItemId: null }] } },
+            },
+            orderBy: { startDate: 'desc' },
+            select: { supplierId: true },
+          });
+          targetSupplierId = activeAg?.supplierId ?? null;
+        }
+        if (!targetSupplierId) {
+          const existingPi = await tx.priceListItem.findFirst({
+            where: { foodItemId: body.foodItemId, priceList: { active: true } },
+            orderBy: { priceList: { createdAt: 'desc' } },
+            select: { supplierId: true },
+          });
+          targetSupplierId = existingPi?.supplierId ?? null;
+        }
+        if (!targetSupplierId && fi) {
+          const grpSup = await tx.supplierFoodGroup.findFirst({
+            where: { groupNo: fi.groupNo },
+            select: { supplierId: true },
+          });
+          targetSupplierId = grpSup?.supplierId ?? null;
+        }
+        if (targetSupplierId) {
+          await upsertSupplierItemPrices(tx, {
+            userId: user.id,
+            supplierId: targetSupplierId,
+            items: [{ foodItemId: body.foodItemId, unitPriceRs: body.unitPriceRs }],
+            source: 'limits:update',
+          });
+        }
+      }
+
+      return limitRes;
+    });
 
     const refreshedMap = await getFoodItemAvailabilities({ month, foodItemIds: [body.foodItemId] });
     return NextResponse.json({

@@ -10,6 +10,7 @@ import { AppError } from '@/lib/errors';
 import { formatDesignation } from '@/lib/role-labels';
 import { formatColomboDateDisplay, todayColomboDate } from '@/lib/time';
 import { enumerateMonths, saveMonthlyLimit } from '@/server/services/limits.service';
+import { upsertSupplierItemPrices } from '@/server/services/price-list.service';
 import {
   AGREEMENT_TYPE_LABELS,
   checkAgreementOverlap,
@@ -273,6 +274,15 @@ const createAgreementSchema = z.object({
         yearlyQty: z.coerce.number().min(0).nullable().optional(),
         yearlyBudgetRs: z.coerce.number().min(0).nullable().optional(),
         minRemainingRs: z.coerce.number().min(0).nullable().optional(),
+        unitPriceRs: z.coerce.number().positive().nullable().optional(),
+      }),
+    )
+    .default([]),
+  prices: z
+    .array(
+      z.object({
+        foodItemId: z.string().min(1),
+        unitPriceRs: z.coerce.number().positive(),
       }),
     )
     .default([]),
@@ -362,13 +372,21 @@ export async function POST(req: NextRequest) {
         include: { supplier: true, scopes: true },
       });
 
-      // 4. Write Step 4 MonthlyLimit rows for every YYYY-MM month inside [startDate, endDate]
-      //    through the EXACT SAME shared saveMonthlyLimit() helper used by PUT /api/v1/limits (C-7.1).
+      // 4. Write Step 4 MonthlyLimit rows + agreed unit prices
+      //    through the shared helpers (C-7.1).
       const months = enumerateMonths(body.startDate, body.endDate);
       let limitsWritten = 0;
       let limitsSkipped = 0;
 
+      const priceMap = new Map<string, number>();
+      for (const p of body.prices) {
+        if (p.unitPriceRs > 0) priceMap.set(p.foodItemId, p.unitPriceRs);
+      }
+
       for (const al of body.allowances) {
+        if (al.unitPriceRs !== null && al.unitPriceRs !== undefined && al.unitPriceRs > 0) {
+          priceMap.set(al.foodItemId, al.unitPriceRs);
+        }
         const hasAnyValue =
           (al.qty && al.qty > 0) ||
           (al.budgetRs !== null && al.budgetRs !== undefined && al.budgetRs > 0) ||
@@ -400,6 +418,19 @@ export async function POST(req: NextRequest) {
         }
       }
 
+      let pricesUpdated = 0;
+      if (priceMap.size > 0) {
+        const resPrices = await upsertSupplierItemPrices(tx, {
+          userId: user.id,
+          supplierId: supplierId!,
+          items: [...priceMap.entries()].map(([foodItemId, unitPriceRs]) => ({ foodItemId, unitPriceRs })),
+          source: `agreement:${agreement.id}`,
+          validFrom: body.startDate,
+          validTo: body.endDate,
+        });
+        pricesUpdated = resPrices.updatedCount;
+      }
+
       await writeAudit({
         userId: user.id,
         action: 'AGREEMENT_CREATED',
@@ -417,11 +448,12 @@ export async function POST(req: NextRequest) {
           excludedItemIds: body.excludedItemIds,
           limitsWritten,
           limitsSkipped,
+          pricesUpdated,
         },
         tx,
       });
 
-      return { agreement, supplierName, limitsWritten, limitsSkipped };
+      return { agreement, supplierName, limitsWritten, limitsSkipped, pricesUpdated };
     });
 
     const scopeLabel =

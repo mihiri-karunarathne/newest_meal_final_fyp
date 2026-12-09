@@ -3,6 +3,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import Link from 'next/link';
 import { useApp } from '@/components/AppShell';
+import { computeAutoYearlyFromMonthly } from '@/lib/quotation-csv';
 
 interface SuggestedSubstitute {
   name: string;
@@ -49,9 +50,10 @@ interface LimitItemRow {
 }
 
 interface EditDraft {
-  qty: string;
+  unitPriceRs: string;
   budgetRs: string;
   yearlyBudgetRs: string;
+  yearlyManual: boolean;
   minRemainingRs: string;
 }
 
@@ -100,31 +102,54 @@ export default function BudgetLimitsPage() {
 
   const getDraft = (item: LimitItemRow): EditDraft =>
     drafts[item.foodItemId] ?? {
-      qty: item.monthlyQtyLimit !== null ? String(item.monthlyQtyLimit) : '',
+      unitPriceRs: item.unitPriceRs > 0 ? String(item.unitPriceRs) : '',
       budgetRs: item.monthlyBudgetRs !== null ? String(item.monthlyBudgetRs) : '',
-      yearlyBudgetRs: item.yearlyBudgetRs !== null ? String(item.yearlyBudgetRs) : '',
+      yearlyBudgetRs:
+        item.yearlyBudgetRs !== null
+          ? String(item.yearlyBudgetRs)
+          : item.monthlyBudgetRs !== null
+            ? computeAutoYearlyFromMonthly(String(item.monthlyBudgetRs))
+            : '',
+      yearlyManual:
+        item.yearlyBudgetRs !== null &&
+        item.monthlyBudgetRs !== null &&
+        Math.abs(item.yearlyBudgetRs - item.monthlyBudgetRs * 12) > 0.01,
       minRemainingRs: item.minRemainingRs !== null ? String(item.minRemainingRs) : '500',
     };
 
-  const setField = (item: LimitItemRow, field: keyof EditDraft, value: string) => {
+  const setField = (item: LimitItemRow, field: 'unitPriceRs' | 'budgetRs' | 'yearlyBudgetRs' | 'minRemainingRs', value: string) => {
     const cur = getDraft(item);
-    setDrafts((prev) => ({ ...prev, [item.foodItemId]: { ...cur, [field]: value } }));
+    const next: EditDraft = { ...cur, [field]: value };
+    if (field === 'budgetRs' && !cur.yearlyManual) {
+      next.yearlyBudgetRs = computeAutoYearlyFromMonthly(value);
+    }
+    if (field === 'yearlyBudgetRs') {
+      next.yearlyManual = value.trim() !== '';
+    }
+    setDrafts((prev) => ({ ...prev, [item.foodItemId]: next }));
   };
 
   const saveRow = async (item: LimitItemRow) => {
     const d = getDraft(item);
     setSavingId(item.foodItemId);
     try {
+      const budgetVal = d.budgetRs.trim() ? parseFloat(d.budgetRs) : null;
+      const yearlyVal = d.yearlyBudgetRs.trim()
+        ? parseFloat(d.yearlyBudgetRs)
+        : budgetVal !== null && budgetVal > 0
+          ? Math.round(budgetVal * 12 * 100) / 100
+          : null;
       const res = await fetch('/api/v1/limits', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           month,
           foodItemId: item.foodItemId,
-          qty: d.qty.trim() ? parseFloat(d.qty) : 0,
-          budgetRs: d.budgetRs.trim() ? parseFloat(d.budgetRs) : null,
-          yearlyBudgetRs: d.yearlyBudgetRs.trim() ? parseFloat(d.yearlyBudgetRs) : null,
+          qty: 0,
+          budgetRs: budgetVal,
+          yearlyBudgetRs: yearlyVal,
           minRemainingRs: d.minRemainingRs.trim() ? parseFloat(d.minRemainingRs) : null,
+          unitPriceRs: d.unitPriceRs.trim() ? parseFloat(d.unitPriceRs) : null,
         }),
       });
       const out = await res.json();
@@ -153,7 +178,7 @@ export default function BudgetLimitsPage() {
     <div>
       <h1 className="text-[28px] font-bold mb-1">Budget & item limits</h1>
       <p className="text-muted mb-5">
-        Set monthly and yearly money allocations (Rs.) per item. When remaining funds drop under the minimum threshold (e.g. Rs. 500), the item is hard-blocked on Medical Officers&apos; screens and Schedule 1 substitutes are suggested automatically.
+        Set agreed unit prices and monthly / yearly money allocations (Rs.) per item. Yearly budget auto-calculates as Monthly × 12 (editable). Budget usage is calculated from delivered quantities × agreed unit price; once remaining funds hit or drop under the threshold, the item is blocked on Medical Officers&apos; screens and Schedule 1 substitutes are suggested automatically.
       </p>
 
       {blockedCount > 0 ? (
@@ -240,11 +265,14 @@ export default function BudgetLimitsPage() {
                 <th className="py-2.5 px-3.5 text-left">Item</th>
                 <th className="py-2.5 px-3 text-left">Supplier</th>
                 <th className="py-2.5 px-3 text-left">Agreement</th>
-                <th className="py-2.5 px-3 text-left">Status & Remaining</th>
-                <th className="py-2.5 px-3 text-right">Monthly Rs.</th>
-                <th className="py-2.5 px-3 text-right">Yearly Rs.</th>
-                <th className="py-2.5 px-3 text-right">Block under Rs.</th>
-                <th className="py-2.5 px-3 text-right">Monthly Qty</th>
+                <th className="py-2.5 px-3 text-left">Status &amp; Delivered / Remaining</th>
+                <th className="py-2.5 px-3 text-right whitespace-nowrap">Agreed Price (Rs.)</th>
+                <th className="py-2.5 px-3 text-right whitespace-nowrap">Monthly Rs.</th>
+                <th className="py-2.5 px-3 text-right whitespace-nowrap">
+                  Yearly Rs.
+                  <span className="block text-[11px] font-normal">Auto ×12 (editable)</span>
+                </th>
+                <th className="py-2.5 px-3 text-right whitespace-nowrap">Block under Rs.</th>
                 {canEdit && <th className="py-2.5 px-3 text-right"></th>}
               </tr>
             </thead>
@@ -327,12 +355,12 @@ export default function BudgetLimitsPage() {
                         </span>
                         <div className="text-[13px] text-muted mt-1 tabular-nums space-y-0.5">
                           <div>
-                            MTD spent: {fmtRs(item.mtdSpentRs)}
+                            MTD: {item.mtdQtyUsed} {item.orderUnit} → {fmtRs(item.mtdSpentRs)}
                             {item.availability.monthlyRemainingRs !== null &&
                               ` · Rem: ${fmtRs(item.availability.monthlyRemainingRs)}`}
                           </div>
                           <div>
-                            YTD spent: {fmtRs(item.ytdSpentRs)}
+                            YTD: {item.ytdQtyUsed} {item.orderUnit} → {fmtRs(item.ytdSpentRs)}
                             {item.availability.yearlyRemainingRs !== null &&
                               ` · Rem: ${fmtRs(item.availability.yearlyRemainingRs)}`}
                           </div>
@@ -340,6 +368,28 @@ export default function BudgetLimitsPage() {
                             <div className="text-alert font-bold">{item.availability.blockReason}</div>
                           )}
                         </div>
+                      </td>
+
+                      <td className="py-3 px-3 text-right whitespace-nowrap">
+                        {canEdit ? (
+                          <div className="inline-flex items-center gap-1">
+                            <input
+                              type="number"
+                              min="0"
+                              step="0.5"
+                              value={d.unitPriceRs}
+                              onChange={(e) => setField(item, 'unitPriceRs', e.target.value)}
+                              placeholder="0.00"
+                              aria-label={`Agreed unit price for ${item.name}`}
+                              className="w-24 min-h-[40px] px-2 rounded-s border border-line bg-surface text-right tabular-nums"
+                            />
+                            <span className="text-[12px] text-muted">/{item.orderUnit}</span>
+                          </div>
+                        ) : (
+                          <span className="tabular-nums">
+                            {item.unitPriceRs > 0 ? `${fmtRs(item.unitPriceRs)} / ${item.orderUnit}` : '—'}
+                          </span>
+                        )}
                       </td>
 
                       <td className="py-3 px-3 text-right">
@@ -367,7 +417,7 @@ export default function BudgetLimitsPage() {
                             step="100"
                             value={d.yearlyBudgetRs}
                             onChange={(e) => setField(item, 'yearlyBudgetRs', e.target.value)}
-                            placeholder="None"
+                            placeholder="Auto ×12"
                             aria-label={`Yearly Rs limit for ${item.name}`}
                             className="w-28 min-h-[40px] px-2 rounded-s border border-line bg-surface text-right tabular-nums"
                           />
@@ -390,28 +440,6 @@ export default function BudgetLimitsPage() {
                           />
                         ) : (
                           <span className="tabular-nums">{fmtRs(item.minRemainingRs)}</span>
-                        )}
-                      </td>
-
-                      <td className="py-3 px-3 text-right">
-                        {canEdit ? (
-                          <div className="inline-flex items-center gap-1">
-                            <input
-                              type="number"
-                              min="0"
-                              step="any"
-                              value={d.qty}
-                              onChange={(e) => setField(item, 'qty', e.target.value)}
-                              placeholder="0"
-                              aria-label={`Monthly qty limit for ${item.name}`}
-                              className="w-20 min-h-[40px] px-2 rounded-s border border-line bg-surface text-right tabular-nums"
-                            />
-                            <span className="text-[12px] text-muted">{item.orderUnit}</span>
-                          </div>
-                        ) : (
-                          <span className="tabular-nums">
-                            {item.monthlyQtyLimit !== null ? `${item.monthlyQtyLimit} ${item.orderUnit}` : '—'}
-                          </span>
                         )}
                       </td>
 

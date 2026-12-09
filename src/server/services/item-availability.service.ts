@@ -1,5 +1,5 @@
 import Decimal from 'decimal.js';
-import { AgreementType, OrderStatus } from '@prisma/client';
+import { AgreementType, OrderStatus, Prisma } from '@prisma/client';
 import { prisma } from '../db';
 import {
   evaluateItemAvailability,
@@ -179,6 +179,7 @@ export async function aggregateCommittedSpend(filter: {
   endDate: string;
   supplierId?: string;
   foodItemIds?: string[];
+  useDeliveredQtyWhenReceived?: boolean;
 }): Promise<CommittedSpendAggregate> {
   const rows = await prisma.orderLine.findMany({
     where: {
@@ -194,6 +195,7 @@ export async function aggregateCommittedSpend(filter: {
       supplierId: true,
       orderQty: true,
       unitPrice: true,
+      ...(filter.useDeliveredQtyWhenReceived ? { receiptLines: { select: { receivedQty: true } } } : {}),
       order: { select: { dietDate: true } },
     },
   });
@@ -204,7 +206,16 @@ export async function aggregateCommittedSpend(filter: {
   const lines: CommittedSpendLine[] = [];
 
   for (const row of rows) {
-    const qty = new Decimal(row.orderQty.toString());
+    const rLines = (row as { receiptLines?: Array<{ receivedQty: Prisma.Decimal }> }).receiptLines;
+    // When evaluating item budget usage and kitchen has recorded delivery receipts,
+    // count actual delivered qty × agreed unit price; otherwise use committed orderQty × unitPrice.
+    const qty =
+      filter.useDeliveredQtyWhenReceived && rLines && rLines.length > 0
+        ? rLines.reduce(
+            (sum, rl) => sum.plus(new Decimal(rl.receivedQty.toString())),
+            new Decimal(0),
+          )
+        : new Decimal(row.orderQty.toString());
     const spent = qty.mul(new Decimal(row.unitPrice.toString()));
     total = total.plus(spent);
 
@@ -370,6 +381,7 @@ export async function getFoodItemAvailabilities(options?: {
       startDate: yearStart,
       endDate: yearEnd,
       foodItemIds: relevantIds,
+      useDeliveredQtyWhenReceived: true,
     }),
     prisma.supplierAgreement.findMany({
       where: {
@@ -394,7 +406,12 @@ export async function getFoodItemAvailabilities(options?: {
 
   const limitByFoodId = new Map(limits.map((l) => [l.foodItemId, l]));
   const priceByFoodId = new Map<string, number>();
+  const priceBySupplierFood = new Map<string, number>();
   for (const pi of priceItems) {
+    const key = `${pi.supplierId}:${pi.foodItemId}`;
+    if (!priceBySupplierFood.has(key)) {
+      priceBySupplierFood.set(key, Number(pi.price));
+    }
     if (!priceByFoodId.has(pi.foodItemId)) {
       priceByFoodId.set(pi.foodItemId, Number(pi.price));
     }
@@ -412,7 +429,11 @@ export async function getFoodItemAvailabilities(options?: {
 
   const evalForItem = (fi: { id: string; serial: string; name: string; groupNo: string; orderUnit: string }) => {
     const lim = limitByFoodId.get(fi.id);
-    const unitPriceRs = priceByFoodId.get(fi.id) ?? 0;
+    const activeAgreement = findCoveringAgreement(activeAgreements, fi);
+    const unitPriceRs =
+      (activeAgreement ? priceBySupplierFood.get(`${activeAgreement.supplierId}:${fi.id}`) : undefined) ??
+      priceByFoodId.get(fi.id) ??
+      0;
     const mtdQtyUsed = (mtdQtyDec.get(fi.id) ?? new Decimal(0)).toDecimalPlaces(3).toNumber();
     const mtdSpentRs = (mtdSpentDec.get(fi.id) ?? new Decimal(0)).toDecimalPlaces(2).toNumber();
     const ytdStats = yearSpend.byFoodItem.get(fi.id);
@@ -420,7 +441,6 @@ export async function getFoodItemAvailabilities(options?: {
     const ytdSpentRs = ytdStats?.spentRs ?? 0;
 
     const requiresAgreement = noAgreementBlockingEnabled && AGREEMENT_REQUIRED_GROUPS.has(fi.groupNo);
-    const activeAgreement = findCoveringAgreement(activeAgreements, fi);
     const hasActiveAgreement = requiresAgreement ? activeAgreement !== null : undefined;
 
     const availability = evaluateItemAvailability({

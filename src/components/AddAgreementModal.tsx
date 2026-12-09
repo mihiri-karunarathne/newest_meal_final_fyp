@@ -1,7 +1,12 @@
 'use client';
 
-import React, { useState, useEffect, useMemo } from 'react';
-import { X, ChevronDown, ChevronRight } from 'lucide-react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { X, ChevronDown, ChevronRight, Upload, Download } from 'lucide-react';
+import {
+  buildQuotationCsvTemplate,
+  computeAutoYearlyFromMonthly,
+  parseQuotationCsv,
+} from '@/lib/quotation-csv';
 
 export interface SupplierOption {
   id: string;
@@ -38,10 +43,10 @@ export interface StandbyOption {
 }
 
 interface AllowanceDraft {
-  qty: string;
+  unitPriceRs: string;
   budgetRs: string;
   yearlyBudgetRs: string;
-  yearlyQty: string;
+  yearlyManual: boolean;
   minRemainingRs: string;
 }
 
@@ -102,7 +107,9 @@ export function AddAgreementModal({
   } | null>(null);
 
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [csvSummary, setCsvSummary] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const csvInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -127,6 +134,7 @@ export function AddAgreementModal({
     setExistingMonths([]);
     setOverwriteExisting(false);
     setLastAgreementInfo(null);
+    setCsvSummary(null);
     setErrorMsg(null);
   }, [open, standbyArrangements]);
 
@@ -186,29 +194,129 @@ export function AddAgreementModal({
     );
   };
 
-  const setAllowanceField = (itemId: string, field: keyof AllowanceDraft, value: string) => {
-    setAllowances((prev) => ({
-      ...prev,
-      [itemId]: {
-        qty: prev[itemId]?.qty ?? '',
-        budgetRs: prev[itemId]?.budgetRs ?? '',
-        yearlyBudgetRs: prev[itemId]?.yearlyBudgetRs ?? '',
-        yearlyQty: prev[itemId]?.yearlyQty ?? '',
-        minRemainingRs: prev[itemId]?.minRemainingRs ?? '',
-        [field]: value,
-      },
-    }));
+  const setAllowanceField = (
+    item: FoodGroupOption['items'][number],
+    field: 'unitPriceRs' | 'budgetRs' | 'yearlyBudgetRs' | 'minRemainingRs',
+    value: string,
+  ) => {
+    setAllowances((prev) => {
+      const existing = prev[item.id] ?? {
+        unitPriceRs: item.unitPriceRs > 0 ? String(item.unitPriceRs) : '',
+        budgetRs: '',
+        yearlyBudgetRs: '',
+        yearlyManual: false,
+        minRemainingRs: '',
+      };
+      const next: AllowanceDraft = { ...existing, [field]: value };
+      if (field === 'budgetRs' && !existing.yearlyManual) {
+        next.yearlyBudgetRs = computeAutoYearlyFromMonthly(value);
+      }
+      if (field === 'yearlyBudgetRs') {
+        next.yearlyManual = value.trim() !== '';
+      }
+      return { ...prev, [item.id]: next };
+    });
+  };
+
+  const handleDownloadCsvTemplate = () => {
+    const csv = buildQuotationCsvTemplate(
+      tickedItems.map((it) => {
+        const d = allowances[it.id];
+        return {
+          id: it.id,
+          serial: it.serial,
+          name: it.name,
+          orderUnit: it.orderUnit,
+          unitPriceRs: d?.unitPriceRs ? parseFloat(d.unitPriceRs) : it.unitPriceRs,
+          monthlyBudgetRs: d?.budgetRs ? parseFloat(d.budgetRs) : null,
+          yearlyBudgetRs: d?.yearlyBudgetRs ? parseFloat(d.yearlyBudgetRs) : null,
+          minRemainingRs: d?.minRemainingRs ? parseFloat(d.minRemainingRs) : null,
+        };
+      }),
+    );
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `supplier_quotation_template_${(reference || 'agreement').replace(/[^a-zA-Z0-9_-]/g, '_')}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleQuotationCsvUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    const text = await file.text();
+    const parsed = parseQuotationCsv(
+      text,
+      tickedItems.map((it) => ({
+        id: it.id,
+        serial: it.serial,
+        name: it.name,
+        orderUnit: it.orderUnit,
+        unitPriceRs: it.unitPriceRs,
+      })),
+    );
+    if (parsed.error) {
+      setErrorMsg(parsed.error);
+      return;
+    }
+    setErrorMsg(null);
+    setAllowances((prev) => {
+      const next = { ...prev };
+      for (const row of parsed.matched) {
+        const cur = next[row.foodItemId];
+        const monthlyStr =
+          row.monthlyBudgetRs !== null ? String(row.monthlyBudgetRs) : cur?.budgetRs ?? '';
+        const yearlyStr =
+          row.yearlyBudgetRs !== null
+            ? String(row.yearlyBudgetRs)
+            : monthlyStr
+              ? computeAutoYearlyFromMonthly(monthlyStr)
+              : cur?.yearlyBudgetRs ?? '';
+        next[row.foodItemId] = {
+          unitPriceRs: row.unitPriceRs !== null ? String(row.unitPriceRs) : cur?.unitPriceRs ?? '',
+          budgetRs: monthlyStr,
+          yearlyBudgetRs: yearlyStr,
+          yearlyManual:
+            row.yearlyBudgetRs !== null &&
+            row.monthlyBudgetRs !== null &&
+            Math.abs(row.yearlyBudgetRs - row.monthlyBudgetRs * 12) > 0.01,
+          minRemainingRs:
+            row.minRemainingRs !== null ? String(row.minRemainingRs) : cur?.minRemainingRs ?? '',
+        };
+      }
+      return next;
+    });
+    const summary = `Loaded ${parsed.matched.length} item(s) from ${file.name}${
+      parsed.unmatched.length > 0 ? ` (${parsed.unmatched.length} row(s) not in selected groups skipped)` : ''
+    }.`;
+    setCsvSummary(summary);
+    onToast(summary);
   };
 
   const fillFromLastAgreement = () => {
     if (!lastAgreementInfo) return;
     const next: Record<string, AllowanceDraft> = { ...allowances };
+    const itemById = new Map(tickedItems.map((it) => [it.id, it]));
     for (const a of lastAgreementInfo.allowances) {
+      const it = itemById.get(a.foodItemId);
+      const monthlyStr = a.budgetRs !== null ? String(a.budgetRs) : '';
+      const yearlyStr =
+        a.yearlyBudgetRs !== null
+          ? String(a.yearlyBudgetRs)
+          : monthlyStr
+            ? computeAutoYearlyFromMonthly(monthlyStr)
+            : '';
       next[a.foodItemId] = {
-        qty: a.qty ? String(a.qty) : '',
-        budgetRs: a.budgetRs !== null ? String(a.budgetRs) : '',
-        yearlyBudgetRs: a.yearlyBudgetRs !== null ? String(a.yearlyBudgetRs) : '',
-        yearlyQty: a.yearlyQty !== null ? String(a.yearlyQty) : '',
+        unitPriceRs: next[a.foodItemId]?.unitPriceRs || (it && it.unitPriceRs > 0 ? String(it.unitPriceRs) : ''),
+        budgetRs: monthlyStr,
+        yearlyBudgetRs: yearlyStr,
+        yearlyManual:
+          a.yearlyBudgetRs !== null &&
+          a.budgetRs !== null &&
+          Math.abs(a.yearlyBudgetRs - a.budgetRs * 12) > 0.01,
         minRemainingRs: a.minRemainingRs !== null ? String(a.minRemainingRs) : '',
       };
     }
@@ -266,17 +374,36 @@ export function AddAgreementModal({
     setErrorMsg(null);
     setSaving(true);
     try {
+      const priceListPayload: Array<{ foodItemId: string; unitPriceRs: number }> = [];
       const allowanceList = tickedItems
         .map((it) => {
           const d = allowances[it.id];
+          const unitPriceNum = d?.unitPriceRs?.trim()
+            ? parseFloat(d.unitPriceRs)
+            : it.unitPriceRs > 0
+              ? it.unitPriceRs
+              : null;
+          if (unitPriceNum !== null && Number.isFinite(unitPriceNum) && unitPriceNum > 0 && d?.unitPriceRs?.trim()) {
+            priceListPayload.push({ foodItemId: it.id, unitPriceRs: unitPriceNum });
+          }
           if (!d) return null;
-          const qty = d.qty.trim() ? parseFloat(d.qty) : 0;
           const budgetRs = d.budgetRs.trim() ? parseFloat(d.budgetRs) : null;
-          const yearlyBudgetRs = d.yearlyBudgetRs.trim() ? parseFloat(d.yearlyBudgetRs) : null;
-          const yearlyQty = d.yearlyQty.trim() ? parseFloat(d.yearlyQty) : null;
+          const yearlyBudgetRs = d.yearlyBudgetRs.trim()
+            ? parseFloat(d.yearlyBudgetRs)
+            : budgetRs !== null && budgetRs > 0
+              ? Math.round(budgetRs * 12 * 100) / 100
+              : null;
           const minRemainingRs = d.minRemainingRs.trim() ? parseFloat(d.minRemainingRs) : null;
-          if (!qty && !budgetRs && !yearlyBudgetRs && !yearlyQty && !minRemainingRs) return null;
-          return { foodItemId: it.id, qty, budgetRs, yearlyBudgetRs, yearlyQty, minRemainingRs };
+          if (!budgetRs && !yearlyBudgetRs && !minRemainingRs) return null;
+          return {
+            foodItemId: it.id,
+            qty: 0,
+            budgetRs,
+            yearlyBudgetRs,
+            yearlyQty: null,
+            minRemainingRs,
+            unitPriceRs: unitPriceNum && unitPriceNum > 0 ? unitPriceNum : null,
+          };
         })
         .filter((x): x is NonNullable<typeof x> => Boolean(x));
 
@@ -305,6 +432,7 @@ export function AddAgreementModal({
           excludedItemIds: type === 'STANDBY' ? [] : excludedItemIds,
           overwriteExistingLimits: overwriteExisting,
           allowances: allowanceList,
+          prices: priceListPayload,
         }),
       });
       const out = await res.json().catch(() => ({}));
@@ -656,22 +784,51 @@ export function AddAgreementModal({
                 </div>
               ) : (
                 <>
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <p className="text-[14px] text-muted m-0">
-                      Optional: set monthly and yearly allowances for each ticked item. Saved to the same{' '}
-                      <strong>Budget &amp; limits</strong> records for every month from {startDate.slice(0, 7)} to{' '}
-                      {endDate.slice(0, 7)}.
+                  <div className="flex flex-wrap items-center justify-between gap-2.5">
+                    <p className="text-[14px] text-muted m-0 flex-1 min-w-[240px]">
+                      Set each item&apos;s <strong>agreed quotation unit price (Rs.)</strong> and optional monthly / yearly budget allocations from {startDate.slice(0, 7)} to {endDate.slice(0, 7)}. Yearly Rs auto-calculates as Monthly × 12 (editable).
                     </p>
-                    {lastAgreementInfo && lastAgreementInfo.allowances.length > 0 && (
+                    <div className="flex flex-wrap items-center gap-2">
+                      <input
+                        ref={csvInputRef}
+                        type="file"
+                        accept=".csv,text/csv"
+                        onChange={handleQuotationCsvUpload}
+                        className="hidden"
+                      />
                       <button
                         type="button"
-                        onClick={fillFromLastAgreement}
-                        className="min-h-[38px] px-3.5 rounded-m border border-primary text-primary font-bold text-[14px] hover:bg-primary-soft"
+                        onClick={() => csvInputRef.current?.click()}
+                        className="min-h-[38px] px-3.5 rounded-m bg-primary text-primary-ink font-bold text-[13px] inline-flex items-center gap-1.5"
                       >
-                        Fill from last agreement ({lastAgreementInfo.reference})
+                        <Upload className="w-4 h-4" />
+                        Upload quotation CSV
                       </button>
-                    )}
+                      <button
+                        type="button"
+                        onClick={handleDownloadCsvTemplate}
+                        className="min-h-[38px] px-3 rounded-m border border-line bg-surface hover:bg-sunken font-bold text-[13px] inline-flex items-center gap-1.5"
+                      >
+                        <Download className="w-4 h-4" />
+                        CSV template
+                      </button>
+                      {lastAgreementInfo && lastAgreementInfo.allowances.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={fillFromLastAgreement}
+                          className="min-h-[38px] px-3 rounded-m border border-primary text-primary font-bold text-[13px] hover:bg-primary-soft"
+                        >
+                          Fill from last ({lastAgreementInfo.reference})
+                        </button>
+                      )}
+                    </div>
                   </div>
+
+                  {csvSummary && (
+                    <div className="p-3 rounded-m bg-ok-soft border border-ok/40 text-ok font-bold text-[13px]">
+                      {csvSummary}
+                    </div>
+                  )}
 
                   {exceedsAgreed && (
                     <div role="status" className="p-3.5 rounded-m bg-turmeric-soft border border-turmeric text-[14px] font-bold">
@@ -714,85 +871,74 @@ export function AddAgreementModal({
                         <tr>
                           <th className="py-2 px-2.5 text-left">Item</th>
                           <th className="py-2 px-2 text-left">Unit</th>
-                          <th className="py-2 px-2 text-right">Agreed price</th>
-                          <th className="py-2 px-2 text-right">Monthly qty</th>
+                          <th className="py-2 px-2 text-right">Agreed unit price (Rs)</th>
                           <th className="py-2 px-2 text-right">Monthly Rs</th>
-                          <th className="py-2 px-2 text-right">Yearly Rs</th>
-                          <th className="py-2 px-2 text-right">Yearly qty</th>
+                          <th className="py-2 px-2 text-right">
+                            Yearly Rs
+                            <span className="block text-[10px] font-normal">Auto ×12 (editable)</span>
+                          </th>
                           <th className="py-2 px-2 text-right">Block under Rs</th>
                         </tr>
                       </thead>
                       <tbody>
                         {tickedItems.map((it) => {
                           const d = allowances[it.id] ?? {
-                            qty: '',
+                            unitPriceRs: it.unitPriceRs > 0 ? String(it.unitPriceRs) : '',
                             budgetRs: '',
                             yearlyBudgetRs: '',
-                            yearlyQty: '',
+                            yearlyManual: false,
                             minRemainingRs: '',
                           };
                           return (
                             <tr key={it.id} className="border-t border-line">
-                              <td className="py-2 px-2.5 font-medium min-w-[140px]">
+                              <td className="py-2 px-2.5 font-medium min-w-[150px]">
                                 {it.name}
                                 <span className="block text-[11px] text-muted">{it.serial}</span>
                               </td>
                               <td className="py-2 px-2 text-muted">{it.orderUnit}</td>
-                              <td className="py-2 px-2 text-right tabular-nums text-muted">
-                                {it.unitPriceRs > 0 ? `Rs. ${it.unitPriceRs.toLocaleString('en-LK')}` : '—'}
-                              </td>
-                              <td className="py-2 px-1.5">
+                              <td className="py-2 px-1.5 text-right">
                                 <input
                                   type="number"
                                   min="0"
-                                  step="any"
-                                  value={d.qty}
-                                  onChange={(e) => setAllowanceField(it.id, 'qty', e.target.value)}
-                                  aria-label={`Monthly qty for ${it.name}`}
-                                  className="w-20 min-h-[34px] px-2 rounded-s border border-line bg-bg text-right tabular-nums"
+                                  step="0.5"
+                                  value={d.unitPriceRs}
+                                  onChange={(e) => setAllowanceField(it, 'unitPriceRs', e.target.value)}
+                                  placeholder="0.00"
+                                  aria-label={`Agreed unit price for ${it.name}`}
+                                  className="w-24 min-h-[34px] px-2 rounded-s border border-line bg-bg text-right tabular-nums"
                                 />
                               </td>
-                              <td className="py-2 px-1.5">
+                              <td className="py-2 px-1.5 text-right">
                                 <input
                                   type="number"
                                   min="0"
                                   step="10"
                                   value={d.budgetRs}
-                                  onChange={(e) => setAllowanceField(it.id, 'budgetRs', e.target.value)}
+                                  onChange={(e) => setAllowanceField(it, 'budgetRs', e.target.value)}
                                   aria-label={`Monthly Rs for ${it.name}`}
                                   className="w-24 min-h-[34px] px-2 rounded-s border border-line bg-bg text-right tabular-nums"
                                 />
                               </td>
-                              <td className="py-2 px-1.5">
+                              <td className="py-2 px-1.5 text-right">
                                 <input
                                   type="number"
                                   min="0"
                                   step="100"
                                   value={d.yearlyBudgetRs}
-                                  onChange={(e) => setAllowanceField(it.id, 'yearlyBudgetRs', e.target.value)}
+                                  onChange={(e) => setAllowanceField(it, 'yearlyBudgetRs', e.target.value)}
+                                  placeholder="Auto ×12"
                                   aria-label={`Yearly Rs for ${it.name}`}
                                   className="w-28 min-h-[34px] px-2 rounded-s border border-line bg-bg text-right tabular-nums"
                                 />
                               </td>
-                              <td className="py-2 px-1.5">
-                                <input
-                                  type="number"
-                                  min="0"
-                                  step="any"
-                                  value={d.yearlyQty}
-                                  onChange={(e) => setAllowanceField(it.id, 'yearlyQty', e.target.value)}
-                                  aria-label={`Yearly qty for ${it.name}`}
-                                  className="w-20 min-h-[34px] px-2 rounded-s border border-line bg-bg text-right tabular-nums"
-                                />
-                              </td>
-                              <td className="py-2 px-1.5">
+                              <td className="py-2 px-1.5 text-right">
                                 <input
                                   type="number"
                                   min="0"
                                   step="50"
                                   placeholder="None"
                                   value={d.minRemainingRs}
-                                  onChange={(e) => setAllowanceField(it.id, 'minRemainingRs', e.target.value)}
+                                  onChange={(e) => setAllowanceField(it, 'minRemainingRs', e.target.value)}
                                   aria-label={`Block under Rs for ${it.name}`}
                                   className="w-24 min-h-[34px] px-2 rounded-s border border-line bg-bg text-right tabular-nums"
                                 />

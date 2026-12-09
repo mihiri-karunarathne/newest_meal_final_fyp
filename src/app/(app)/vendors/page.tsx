@@ -1,9 +1,9 @@
 'use client';
 
-import React, { useEffect, useState, useCallback, Suspense } from 'react';
+import React, { useEffect, useState, useCallback, useRef, Suspense } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { X, Plus, Download } from 'lucide-react';
+import { X, Plus, Download, Upload } from 'lucide-react';
 import { useApp } from '@/components/AppShell';
 import { ChoiceWithOther } from '@/components/ChoiceWithOther';
 import {
@@ -12,6 +12,7 @@ import {
   StandbyOption,
   SupplierOption,
 } from '@/components/AddAgreementModal';
+import { buildQuotationCsvTemplate, parseQuotationCsv } from '@/lib/quotation-csv';
 
 interface AgreementListRow {
   id: string;
@@ -173,6 +174,7 @@ function VendorsPageInner() {
   const [foodGroups, setFoodGroups] = useState<FoodGroupOption[]>([]);
   const [standbyArrangements, setStandbyArrangements] = useState<StandbyOption[]>([]);
   const [loading, setLoading] = useState(true);
+  const detailCsvRef = useRef<HTMLInputElement | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const [showAdd, setShowAdd] = useState(false);
@@ -501,6 +503,86 @@ function VendorsPageInner() {
       setPayingBillId(null);
       setPayAmount('');
       setPayVoucher('');
+      await Promise.all([loadList(), loadDetail(detail.agreement.id)]);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleDownloadDetailCsv = () => {
+    if (!detail) return;
+    const csv = buildQuotationCsvTemplate(
+      detail.itemAllowances.map((it) => ({
+        id: it.foodItemId,
+        serial: it.serial,
+        name: it.name,
+        orderUnit: it.orderUnit,
+        unitPriceRs: it.unitPriceRs,
+        monthlyBudgetRs: it.monthlyBudgetRs,
+        yearlyBudgetRs: it.yearlyBudgetRs,
+        minRemainingRs: it.minRemainingRs,
+      })),
+    );
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `quotation_${detail.agreement.reference.replace(/[^a-zA-Z0-9_-]/g, '_')}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleUploadDetailCsv = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file || !detail) return;
+    const text = await file.text();
+    const parsed = parseQuotationCsv(
+      text,
+      detail.itemAllowances.map((it) => ({
+        id: it.foodItemId,
+        serial: it.serial,
+        name: it.name,
+        orderUnit: it.orderUnit,
+        unitPriceRs: it.unitPriceRs,
+      })),
+    );
+    if (parsed.error) {
+      toast(parsed.error, 'error');
+      return;
+    }
+    if (parsed.matched.length === 0) {
+      toast('No matching items from this agreement were found in the CSV file.', 'error');
+      return;
+    }
+    const prices = parsed.matched
+      .filter((r) => r.unitPriceRs !== null && r.unitPriceRs > 0)
+      .map((r) => ({ foodItemId: r.foodItemId, unitPriceRs: r.unitPriceRs! }));
+    const allowances = parsed.matched
+      .filter((r) => r.monthlyBudgetRs !== null || r.yearlyBudgetRs !== null || r.minRemainingRs !== null)
+      .map((r) => ({
+        foodItemId: r.foodItemId,
+        budgetRs: r.monthlyBudgetRs,
+        yearlyBudgetRs: r.yearlyBudgetRs,
+        minRemainingRs: r.minRemainingRs,
+      }));
+    if (prices.length === 0 && allowances.length === 0) {
+      toast('CSV matched items, but no valid unit prices or budgets were found.', 'error');
+      return;
+    }
+    setBusy(true);
+    try {
+      const res = await fetch(`/api/v1/vendors/${detail.agreement.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'update_prices', prices, allowances }),
+      });
+      const out = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        toast(out?.error?.message || 'Could not apply quotation CSV.', 'error');
+        return;
+      }
+      toast(out.message || `Updated ${prices.length} agreed unit price(s) from ${file.name}.`);
       await Promise.all([loadList(), loadDetail(detail.agreement.id)]);
     } finally {
       setBusy(false);
@@ -1302,50 +1384,70 @@ function VendorsPageInner() {
                     </div>
                   </section>
 
-                  {/* Monthly Allowances & Agreement-Period Spend (C-7.1 & C-7.3) */}
+                  {/* Agreed Prices, Monthly Allowances & Agreement-Period Spend (C-7.1 & C-7.3) */}
                   {detail.itemAllowances.length > 0 && (
                     <section className="space-y-2">
-                      <div className="flex items-center justify-between gap-2">
-                        <h3 className="text-[16px] font-bold m-0">Monthly allowances &amp; spend in agreement period</h3>
-                        <Link href="/limits" className="text-[13px] text-primary underline font-bold">
-                          Open Budget &amp; limits
-                        </Link>
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <h3 className="text-[16px] font-bold m-0">Agreed prices, monthly allowances &amp; spend</h3>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <input
+                            ref={detailCsvRef}
+                            type="file"
+                            accept=".csv,text/csv"
+                            onChange={handleUploadDetailCsv}
+                            className="hidden"
+                          />
+                          {canManage && !detail.agreement.isEnded && (
+                            <button
+                              type="button"
+                              disabled={busy}
+                              onClick={() => detailCsvRef.current?.click()}
+                              className="min-h-[34px] px-3 rounded-m bg-primary text-primary-ink font-bold text-[12px] inline-flex items-center gap-1.5 disabled:opacity-50"
+                            >
+                              <Upload className="w-3.5 h-3.5" />
+                              Upload quotation CSV
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={handleDownloadDetailCsv}
+                            className="min-h-[34px] px-2.5 rounded-m border border-line bg-surface hover:bg-sunken font-bold text-[12px] inline-flex items-center gap-1"
+                          >
+                            <Download className="w-3.5 h-3.5" />
+                            CSV template
+                          </button>
+                          <Link href="/limits" className="text-[13px] text-primary underline font-bold">
+                            Open Budget &amp; limits
+                          </Link>
+                        </div>
                       </div>
-                      <div className="overflow-x-auto border border-line rounded-m bg-surface max-h-64">
+                      <div className="overflow-x-auto border border-line rounded-m bg-surface max-h-72">
                         <table className="w-full border-collapse text-[13px]">
                           <thead className="sticky top-0 bg-sunken text-muted">
                             <tr>
                               <th className="py-2 px-2.5 text-left">Item</th>
+                              <th className="py-2 px-2 text-right">Agreed price</th>
                               <th className="py-2 px-2 text-right">Monthly Rs</th>
                               <th className="py-2 px-2 text-right">Yearly Rs</th>
                               <th className="py-2 px-2 text-right">Block under</th>
-                              <th className="py-2 px-2 text-right">Spent in this agreement period (Rs)</th>
+                              <th className="py-2 px-2 text-right">Delivered / Spent (Rs)</th>
                             </tr>
                           </thead>
                           <tbody>
-                            {detail.itemAllowances
-                              .filter((it) => it.monthlyBudgetRs !== null || it.yearlyBudgetRs !== null || it.spentInAgreementPeriodRs > 0)
-                              .slice(0, 25)
-                              .map((it) => (
-                                <tr key={it.foodItemId} className="border-t border-line">
-                                  <td className="py-2 px-2.5 font-medium">
-                                    {it.name} <span className="text-muted text-[12px]">({it.serial})</span>
-                                  </td>
-                                  <td className="py-2 px-2 text-right tabular-nums">{fmtRs(it.monthlyBudgetRs)}</td>
-                                  <td className="py-2 px-2 text-right tabular-nums">{fmtRs(it.yearlyBudgetRs)}</td>
-                                  <td className="py-2 px-2 text-right tabular-nums">{fmtRs(it.minRemainingRs)}</td>
-                                  <td className="py-2 px-2 text-right tabular-nums font-bold">{fmtRs(it.spentInAgreementPeriodRs)}</td>
-                                </tr>
-                              ))}
-                            {detail.itemAllowances.every(
-                              (it) => it.monthlyBudgetRs === null && it.yearlyBudgetRs === null && it.spentInAgreementPeriodRs === 0,
-                            ) && (
-                              <tr>
-                                <td colSpan={5} className="p-4 text-muted">
-                                  No item allowances set yet for this agreement&apos;s months.
+                            {detail.itemAllowances.map((it) => (
+                              <tr key={it.foodItemId} className="border-t border-line">
+                                <td className="py-2 px-2.5 font-medium">
+                                  {it.name} <span className="text-muted text-[12px]">({it.serial})</span>
                                 </td>
+                                <td className="py-2 px-2 text-right tabular-nums">
+                                  {it.unitPriceRs > 0 ? `${fmtRs(it.unitPriceRs)} / ${it.orderUnit}` : '—'}
+                                </td>
+                                <td className="py-2 px-2 text-right tabular-nums">{fmtRs(it.monthlyBudgetRs)}</td>
+                                <td className="py-2 px-2 text-right tabular-nums">{fmtRs(it.yearlyBudgetRs)}</td>
+                                <td className="py-2 px-2 text-right tabular-nums">{fmtRs(it.minRemainingRs)}</td>
+                                <td className="py-2 px-2 text-right tabular-nums font-bold">{fmtRs(it.spentInAgreementPeriodRs)}</td>
                               </tr>
-                            )}
+                            ))}
                           </tbody>
                         </table>
                       </div>

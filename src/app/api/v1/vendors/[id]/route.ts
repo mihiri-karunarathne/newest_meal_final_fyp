@@ -11,6 +11,7 @@ import { OTHER_REQUIRED_MESSAGE } from '@/domain/other-choice';
 import { formatDesignation, formatRoleLabel } from '@/lib/role-labels';
 import { todayColomboDate } from '@/lib/time';
 import { enumerateMonths, saveMonthlyLimit } from '@/server/services/limits.service';
+import { upsertSupplierItemPrices } from '@/server/services/price-list.service';
 import {
   AGREEMENT_TYPE_LABELS,
   calculateMonthlyShortageDeduction,
@@ -87,11 +88,16 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
       prisma.priceListItem.findMany({
         where: { priceList: { active: true } },
         orderBy: { priceList: { createdAt: 'desc' } },
-        select: { foodItemId: true, price: true },
+        select: { supplierId: true, foodItemId: true, price: true },
       }),
     ]);
 
     const priceMap = new Map<string, number>();
+    for (const p of priceItems) {
+      if (p.supplierId === agreement.supplierId && !priceMap.has(p.foodItemId)) {
+        priceMap.set(p.foodItemId, Number(p.price));
+      }
+    }
     for (const p of priceItems) {
       if (!priceMap.has(p.foodItemId)) priceMap.set(p.foodItemId, Number(p.price));
     }
@@ -344,6 +350,27 @@ const patchAgreementSchema = z
       agreedAmount: z.coerce.number().positive().nullable().optional(),
       notes: z.string().trim().max(600).optional().nullable(),
     }),
+    z.object({
+      action: z.literal('update_prices'),
+      prices: z
+        .array(
+          z.object({
+            foodItemId: z.string().min(1),
+            unitPriceRs: z.coerce.number().positive(),
+          }),
+        )
+        .default([]),
+      allowances: z
+        .array(
+          z.object({
+            foodItemId: z.string().min(1),
+            budgetRs: z.coerce.number().min(0).nullable().optional(),
+            yearlyBudgetRs: z.coerce.number().min(0).nullable().optional(),
+            minRemainingRs: z.coerce.number().min(0).nullable().optional(),
+          }),
+        )
+        .default([]),
+    }),
   ])
   .superRefine((data, ctx) => {
     if (
@@ -527,6 +554,64 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
       });
 
       return NextResponse.json({ agreement: updated });
+    }
+
+    if (body.action === 'update_prices') {
+      if (body.prices.length === 0 && body.allowances.length === 0) {
+        throw new AppError('VALIDATION', 'Provide at least one unit price or budget allowance to update.', 400);
+      }
+
+      const out = await prisma.$transaction(async (tx) => {
+        let pricesUpdated = 0;
+        if (body.prices.length > 0) {
+          const r = await upsertSupplierItemPrices(tx, {
+            userId: user.id,
+            supplierId: existing.supplierId,
+            items: body.prices,
+            source: `agreement-csv:${existing.id}`,
+            validFrom: existing.startDate,
+            validTo: existing.endDate,
+          });
+          pricesUpdated = r.updatedCount;
+        }
+
+        let limitsUpdated = 0;
+        if (body.allowances.length > 0) {
+          const months = enumerateMonths(existing.startDate, existing.endDate);
+          for (const al of body.allowances) {
+            const hasAny =
+              (al.budgetRs !== null && al.budgetRs !== undefined && al.budgetRs > 0) ||
+              (al.yearlyBudgetRs !== null && al.yearlyBudgetRs !== undefined && al.yearlyBudgetRs > 0) ||
+              (al.minRemainingRs !== null && al.minRemainingRs !== undefined && al.minRemainingRs > 0);
+            if (!hasAny) continue;
+            for (const m of months) {
+              await saveMonthlyLimit(
+                tx,
+                user.id,
+                {
+                  month: m,
+                  foodItemId: al.foodItemId,
+                  qty: 0,
+                  budgetRs: al.budgetRs ?? null,
+                  yearlyQty: null,
+                  yearlyBudgetRs: al.yearlyBudgetRs ?? null,
+                  minRemainingRs: al.minRemainingRs ?? null,
+                },
+                { overwriteExisting: true, source: `agreement-csv:${existing.id}` },
+              );
+              limitsUpdated++;
+            }
+          }
+        }
+
+        return { pricesUpdated, limitsUpdated };
+      });
+
+      return NextResponse.json({
+        pricesUpdated: out.pricesUpdated,
+        limitsUpdated: out.limitsUpdated,
+        message: `Updated ${out.pricesUpdated} agreed unit price(s)${out.limitsUpdated > 0 ? ` and ${out.limitsUpdated} monthly budget row(s)` : ''}.`,
+      });
     }
 
     // edit_dates (e.g. Government supplier Ceylon Fisheries Corporation dates editable per TC-AGR-03)

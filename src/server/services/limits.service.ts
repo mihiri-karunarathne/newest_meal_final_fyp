@@ -10,6 +10,7 @@ export const monthlyLimitUpsertSchema = z.object({
   yearlyQty: z.coerce.number().min(0).nullable().optional(),
   yearlyBudgetRs: z.coerce.number().min(0).nullable().optional(),
   minRemainingRs: z.coerce.number().min(0).nullable().optional(),
+  unitPriceRs: z.coerce.number().min(0).nullable().optional(),
 });
 
 export type MonthlyLimitUpsertInput = z.infer<typeof monthlyLimitUpsertSchema>;

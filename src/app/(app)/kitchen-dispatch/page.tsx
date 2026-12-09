@@ -4,8 +4,22 @@ import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import { Check, XCircle, RotateCcw, CalendarDays } from 'lucide-react';
 import { useApp } from '@/components/AppShell';
 
-type MealSlotKey = 'EVENING_TEA' | 'DINNER' | 'MORNING_TEA' | 'LUNCH';
+type MealSlotKey = 'EVENING_TEA' | 'DINNER' | 'MORNING_TEA' | 'LUNCH' | 'DAY_SPLIT';
 type DistStatus = 'PENDING' | 'DISTRIBUTED' | 'NOT_DISTRIBUTED';
+
+interface WardExtraItem {
+  itemName: string;
+  totalQty: number;
+  unit: string;
+  qtyDisplay: string;
+  patientCount: number;
+}
+
+interface WardExtraRow extends WardExtraItem {
+  wardId: string;
+  wardCode: string;
+  wardName: string;
+}
 
 interface DispatchRow {
   wardId: string;
@@ -19,6 +33,7 @@ interface DispatchRow {
   totalPortions: number;
   packetCount: number;
   expectedSummary: string;
+  extras?: WardExtraItem[];
   status: DistStatus;
   note: string | null;
   markedByName: string | null;
@@ -33,7 +48,8 @@ interface HistoryDateSummary {
 }
 
 const MEAL_TABS: Array<{ key: MealSlotKey | 'ALL'; label: string }> = [
-  { key: 'ALL', label: 'All meals' },
+  { key: 'ALL', label: 'All meals & extras' },
+  { key: 'DAY_SPLIT', label: 'Extra items (Health 32)' },
   { key: 'EVENING_TEA', label: 'Evening tea (2:30 PM)' },
   { key: 'DINNER', label: 'Dinner (5:30 PM)' },
   { key: 'MORNING_TEA', label: 'Morning tea (6:30 AM)' },
@@ -66,6 +82,7 @@ export default function KitchenDispatchPage() {
   const [dataSource, setDataSource] = useState<'SNAPSHOT' | 'LIVE' | 'SAVED_ONLY'>('LIVE');
   const [canMark, setCanMark] = useState(false);
   const [rows, setRows] = useState<DispatchRow[]>([]);
+  const [wardExtras, setWardExtras] = useState<WardExtraRow[]>([]);
   const [historyDates, setHistoryDates] = useState<HistoryDateSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [savingKey, setSavingKey] = useState<string | null>(null);
@@ -93,6 +110,7 @@ export default function KitchenDispatchPage() {
         setDataSource(data.dataSource || 'LIVE');
         setCanMark(Boolean(data.canMark));
         setRows(data.rows || []);
+        setWardExtras(data.wardExtras || []);
         setHistoryDates(data.historyDates || []);
       }
     } finally {
@@ -306,6 +324,44 @@ export default function KitchenDispatchPage() {
         </div>
       </div>
 
+      {/* Extra items by ward (Health 32) quick breakdown */}
+      {wardExtras.length > 0 && (
+        <div className="bg-surface border border-line rounded-l p-4 mb-5">
+          <div className="flex flex-wrap items-baseline justify-between gap-2 mb-2.5">
+            <h2 className="text-[17px] font-bold m-0">
+              Extra items requested by ward (Health 32) — {fmtDateDisplay(selectedDate)}
+            </h2>
+            <span className="text-[13px] text-muted">
+              {wardExtras.length} ward extra line{wardExtras.length === 1 ? '' : 's'}
+            </span>
+          </div>
+          <div className="overflow-x-auto border border-line rounded-m">
+            <table className="w-full border-collapse text-[14px]">
+              <thead>
+                <tr className="bg-sunken text-muted text-[13px] text-left">
+                  <th className="py-2 px-3">Ward</th>
+                  <th className="py-2 px-3">Extra item name</th>
+                  <th className="py-2 px-3 text-right">Quantity to send</th>
+                  <th className="py-2 px-3 text-right">Patients</th>
+                </tr>
+              </thead>
+              <tbody>
+                {wardExtras.map((ex, i) => (
+                  <tr key={`${ex.wardId}-${ex.itemName}-${i}`} className="border-t border-line">
+                    <td className="py-2 px-3 font-bold">
+                      {ex.wardName} <span className="text-[12px] font-normal text-muted">({ex.wardCode})</span>
+                    </td>
+                    <td className="py-2 px-3 font-medium">{ex.itemName}</td>
+                    <td className="py-2 px-3 text-right font-bold text-primary tabular-nums">{ex.qtyDisplay}</td>
+                    <td className="py-2 px-3 text-right text-muted tabular-nums">{ex.patientCount}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
       {/* Meal slot tabs */}
       <div className="flex flex-wrap gap-2 mb-4" role="tablist" aria-label="Meal slot">
         {MEAL_TABS.map((t) => (
@@ -422,11 +478,36 @@ export default function KitchenDispatchPage() {
                     </td>
                     <td className="py-3 px-3 whitespace-nowrap font-medium">{r.mealLabel}</td>
                     <td className="py-3 px-3 min-w-[230px]">
-                      <div className="font-medium tabular-nums">{r.expectedSummary}</div>
-                      {r.totalPortions > 0 && (
-                        <span className="text-[12px] text-muted tabular-nums">
-                          Total portions/packets: {r.totalPortions}
-                        </span>
+                      {r.mealSlot === 'DAY_SPLIT' && r.extras && r.extras.length > 0 ? (
+                        <ul className="m-0 pl-4 space-y-0.5 text-[13px]">
+                          {r.extras.map((ex, i) => (
+                            <li key={i}>
+                              <strong>{ex.itemName}</strong> — <span className="text-primary font-bold tabular-nums">{ex.qtyDisplay}</span>{' '}
+                              <span className="text-muted">({ex.patientCount} patient{ex.patientCount === 1 ? '' : 's'})</span>
+                            </li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <>
+                          <div className="font-medium tabular-nums">{r.expectedSummary}</div>
+                          {r.totalPortions > 0 && (
+                            <span className="text-[12px] text-muted tabular-nums">
+                              Total portions/packets: {r.totalPortions}
+                            </span>
+                          )}
+                          {r.extras && r.extras.length > 0 && (
+                            <div className="mt-1 flex flex-wrap gap-1">
+                              {r.extras.map((ex, i) => (
+                                <span
+                                  key={i}
+                                  className="inline-block text-[11px] font-bold px-2 py-0.5 rounded-full bg-primary-soft text-primary"
+                                >
+                                  Extra: {ex.itemName} ({ex.qtyDisplay})
+                                </span>
+                              ))}
+                            </div>
+                          )}
+                        </>
                       )}
                     </td>
                     <td className="py-3 px-3 whitespace-nowrap">

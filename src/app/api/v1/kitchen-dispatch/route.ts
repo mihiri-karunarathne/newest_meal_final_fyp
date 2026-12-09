@@ -21,7 +21,26 @@ const SLOT_LABELS: Record<string, string> = {
   DINNER: 'Dinner (5:30 PM)',
   MORNING_TEA: 'Morning tea (6:30 AM)',
   LUNCH: 'Lunch (11:30 AM)',
+  DAY_SPLIT: 'Extra items (Health 32)',
 };
+
+function formatExtraQty(qty: number, unit: string): string {
+  const u = (unit || 'unit').toLowerCase().trim();
+  if (u === 'g') {
+    const g = Math.round(qty);
+    return g >= 1000 ? `${(g / 1000).toFixed(2)} kg (${g.toLocaleString('en-LK')} g)` : `${g.toLocaleString('en-LK')} g`;
+  }
+  if (u === 'kg') {
+    const g = Math.round(qty * 1000);
+    return g < 1000 ? `${g.toLocaleString('en-LK')} g (${qty.toFixed(2)} kg)` : `${qty.toFixed(2)} kg (${g.toLocaleString('en-LK')} g)`;
+  }
+  if (u === 'ml') {
+    const ml = Math.round(qty);
+    return ml >= 1000 ? `${(ml / 1000).toFixed(2)} L (${ml.toLocaleString('en-LK')} ml)` : `${ml.toLocaleString('en-LK')} ml`;
+  }
+  const clean = Number.isInteger(qty) ? qty.toLocaleString('en-LK') : Number(qty.toFixed(2)).toLocaleString('en-LK');
+  return `${clean} ${unit || 'unit'}`;
+}
 
 function formatPortionSummary(
   c: { full: number; half: number; special: number },
@@ -114,7 +133,19 @@ export async function GET(req: NextRequest) {
 
     // Build expected portion & extra counts per ward × slot
     const countsByKey = new Map<string, { full: number; half: number; special: number }>();
-    const extrasByWard = new Map<string, Map<string, number>>();
+    const extrasByWard = new Map<
+      string,
+      Map<string, { itemName: string; unit: string; totalQty: number; patientCount: number }>
+    >();
+    const addWardExtra = (wardId: string, itemName: string, qty: number, unit: string) => {
+      const wMap = extrasByWard.get(wardId) ?? new Map();
+      const key = `${itemName.toLowerCase()}::${(unit || 'unit').toLowerCase()}`;
+      const prev = wMap.get(key) ?? { itemName, unit: unit || 'unit', totalQty: 0, patientCount: 0 };
+      prev.totalQty += Number(qty || 1);
+      prev.patientCount += 1;
+      wMap.set(key, prev);
+      extrasByWard.set(wardId, wMap);
+    };
     const ensureCount = (wardId: string, slot: MealSlot) => {
       const key = `${wardId}:${slot}`;
       let cur = countsByKey.get(key);
@@ -140,13 +171,10 @@ export async function GET(req: NextRequest) {
           else cur.full++;
         }
         if (Array.isArray(sl.extras)) {
-          const wMap = extrasByWard.get(sl.wardId) ?? new Map<string, number>();
           for (const ex of sl.extras as Array<{ foodItemName?: string; qty?: number; unit?: string }>) {
             if (!ex?.foodItemName) continue;
-            const label = `${ex.foodItemName} (${ex.unit || 'unit'})`;
-            wMap.set(label, (wMap.get(label) ?? 0) + Number(ex.qty ?? 1));
+            addWardExtra(sl.wardId, ex.foodItemName, Number(ex.qty ?? 1), ex.unit || 'unit');
           }
-          extrasByWard.set(sl.wardId, wMap);
         }
       }
     } else if (isToday) {
@@ -190,14 +218,11 @@ export async function GET(req: NextRequest) {
           }
         }
         if (p.dietExtras.length > 0) {
-          const wMap = extrasByWard.get(p.wardId) ?? new Map<string, number>();
           for (const ex of p.dietExtras) {
             const name = ex.foodItem?.name ?? (ex.otherItemText ? `Other: ${ex.otherItemText}` : null);
             if (!name) continue;
-            const label = `${name} (${ex.unit})`;
-            wMap.set(label, (wMap.get(label) ?? 0) + Number(ex.qty));
+            addWardExtra(p.wardId, name, Number(ex.qty), ex.unit);
           }
-          extrasByWard.set(p.wardId, wMap);
         }
       }
     }
@@ -217,17 +242,48 @@ export async function GET(req: NextRequest) {
       totalPortions: number;
       packetCount: number;
       expectedSummary: string;
+      extras: Array<{ itemName: string; totalQty: number; unit: string; qtyDisplay: string; patientCount: number }>;
       status: DistributionMarkStatus;
       note: string | null;
       markedByName: string | null;
       markedAt: string | null;
     }> = [];
 
+    const wardExtras: Array<{
+      wardId: string;
+      wardCode: string;
+      wardName: string;
+      itemName: string;
+      totalQty: number;
+      unit: string;
+      qtyDisplay: string;
+      patientCount: number;
+    }> = [];
+
     for (const w of sortedWards) {
       const wExtrasMap = extrasByWard.get(w.id);
-      const extraParts = wExtrasMap
-        ? [...wExtrasMap.entries()].map(([lbl, qty]) => `${Number(qty.toFixed(2))} × ${lbl}`)
+      const structuredExtras = wExtrasMap
+        ? [...wExtrasMap.values()]
+            .sort((a, b) => a.itemName.localeCompare(b.itemName))
+            .map((e) => ({
+              itemName: e.itemName,
+              totalQty: Number(e.totalQty.toFixed(2)),
+              unit: e.unit,
+              qtyDisplay: formatExtraQty(e.totalQty, e.unit),
+              patientCount: e.patientCount,
+            }))
         : [];
+
+      for (const e of structuredExtras) {
+        wardExtras.push({
+          wardId: w.id,
+          wardCode: w.code,
+          wardName: w.name,
+          ...e,
+        });
+      }
+
+      const extraParts = structuredExtras.map((e) => `${e.itemName}: ${e.qtyDisplay}`);
 
       for (const slot of DISPATCH_SLOTS) {
         const key = `${w.id}:${slot}`;
@@ -235,9 +291,7 @@ export async function GET(req: NextRequest) {
         const c = countsByKey.get(key) ?? { full: 0, half: 0, special: 0 };
         const packetParts = packetsByKey.get(key) ?? [];
         const packetCount = packetQtyByKey.get(key) ?? 0;
-        // Show ward extras on Lunch (and Dinner if no lunch) or attach to Lunch slot so extras aren't duplicated 4x
-        const slotExtras = slot === MealSlot.LUNCH ? extraParts : [];
-        const computed = formatPortionSummary(c, packetParts, slotExtras);
+        const computed = formatPortionSummary(c, packetParts, []);
 
         const totalPortions =
           dataSource === 'SAVED_ONLY' && saved
@@ -260,10 +314,40 @@ export async function GET(req: NextRequest) {
           totalPortions,
           packetCount,
           expectedSummary,
+          extras: structuredExtras,
           status: saved?.status ?? DistributionMarkStatus.PENDING,
           note: saved?.note ?? null,
           markedByName: saved?.markedBy?.fullName ?? null,
           markedAt: saved?.markedAt?.toISOString() ?? null,
+        });
+      }
+
+      // Dedicated Extra items (Health 32) dispatch row per ward so Kitchen can see & mark extras separately too!
+      const extraKey = `${w.id}:${MealSlot.DAY_SPLIT}`;
+      const savedExtraMark = markByKey.get(extraKey);
+      const totalExtraCount = structuredExtras.reduce((s, e) => s + e.patientCount, 0);
+      if (structuredExtras.length > 0 || savedExtraMark) {
+        rows.push({
+          wardId: w.id,
+          wardCode: w.code,
+          wardName: w.name,
+          mealSlot: MealSlot.DAY_SPLIT,
+          mealLabel: SLOT_LABELS.DAY_SPLIT || 'Extra items (Health 32)',
+          full: 0,
+          half: 0,
+          special: 0,
+          totalPortions:
+            dataSource === 'SAVED_ONLY' && savedExtraMark ? savedExtraMark.totalPortions : totalExtraCount,
+          packetCount: 0,
+          expectedSummary:
+            dataSource === 'SAVED_ONLY' && savedExtraMark
+              ? savedExtraMark.expectedSummary
+              : extraParts.join(' · ') || 'No extras scheduled',
+          extras: structuredExtras,
+          status: savedExtraMark?.status ?? DistributionMarkStatus.PENDING,
+          note: savedExtraMark?.note ?? null,
+          markedByName: savedExtraMark?.markedBy?.fullName ?? null,
+          markedAt: savedExtraMark?.markedAt?.toISOString() ?? null,
         });
       }
     }
@@ -295,6 +379,7 @@ export async function GET(req: NextRequest) {
       dataSource,
       canMark: user.roles.includes('RECEIVING'),
       rows,
+      wardExtras,
       historyDates,
     });
   } catch (err) {

@@ -2,13 +2,29 @@
 
 import React, { useEffect, useState } from 'react';
 
+interface WardExtraItem {
+  itemName: string;
+  totalQty: number;
+  unit: string;
+  qtyDisplay: string;
+  patientCount: number;
+}
+
+interface WardExtraRow extends WardExtraItem {
+  wardId: string;
+  wardCode: string;
+  wardName: string;
+}
+
 interface CookedRow {
   wardId: string;
+  wardCode?: string;
   wardName: string;
   eveningTea: { full: number; half: number; special: number };
   dinner: { full: number; half: number; special: number };
   morningTea: { full: number; half: number; special: number };
   lunch: { full: number; half: number; special: number };
+  extras?: WardExtraItem[];
 }
 
 function fmtCell(c: { full: number; half: number; special: number }) {
@@ -20,6 +36,7 @@ function fmtCell(c: { full: number; half: number; special: number }) {
 
 export default function DistributionPage() {
   const [rows, setRows] = useState<CookedRow[]>([]);
+  const [wardExtras, setWardExtras] = useState<WardExtraRow[]>([]);
   const [dietDate, setDietDate] = useState('');
   const [rmLines, setRmLines] = useState<Array<{ id: string; mealSlot: string; qty: number; ward: { name: string }; packetType: { name: string } }>>([]);
   const [wardSearch, setWardSearch] = useState('');
@@ -30,6 +47,7 @@ export default function DistributionPage() {
       .then((r) => r.json())
       .then((d) => {
         setRows(d.cookedRows || []);
+        setWardExtras(d.wardExtras || []);
         setDietDate(d.dietDate || '');
         setRmLines(d.readyMadeOrder?.readyMadeLines || []);
       });
@@ -62,6 +80,34 @@ export default function DistributionPage() {
                     <td className="py-2.5 px-4">{l.mealSlot}</td>
                     <td className="py-2.5 px-4">{l.packetType.name}</td>
                     <td className="py-2.5 px-4 text-right font-bold tabular-nums">{l.qty}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {wardExtras.length > 0 && (
+        <div className="mb-6">
+          <h2 className="text-[20px] font-bold mb-3">Extra items requested by ward (Health 32)</h2>
+          <div className="overflow-x-auto border border-line rounded-l bg-surface">
+            <table className="w-full border-collapse">
+              <thead>
+                <tr className="bg-sunken text-muted text-[14px]">
+                  <th className="py-2.5 px-4 text-left">Ward</th>
+                  <th className="py-2.5 px-4 text-left">Extra item name</th>
+                  <th className="py-2.5 px-4 text-right">Quantity to send</th>
+                  <th className="py-2.5 px-4 text-right">Patients</th>
+                </tr>
+              </thead>
+              <tbody>
+                {wardExtras.map((ex, i) => (
+                  <tr key={`${ex.wardId}-${ex.itemName}-${i}`} className="border-t border-line">
+                    <td className="py-2.5 px-4 font-bold">{ex.wardName}</td>
+                    <td className="py-2.5 px-4 font-medium">{ex.itemName}</td>
+                    <td className="py-2.5 px-4 text-right font-bold text-primary tabular-nums">{ex.qtyDisplay}</td>
+                    <td className="py-2.5 px-4 text-right text-muted tabular-nums">{ex.patientCount}</td>
                   </tr>
                 ))}
               </tbody>
@@ -103,6 +149,7 @@ export default function DistributionPage() {
               <th className="py-2.5 px-4 text-right">Dinner 5:30</th>
               <th className="py-2.5 px-4 text-right">Morning tea 6:30</th>
               <th className="py-2.5 px-4 text-right">Lunch 11:30</th>
+              <th className="py-2.5 px-4 text-left">Extra items (Health 32)</th>
             </tr>
           </thead>
           <tbody>
@@ -121,7 +168,8 @@ export default function DistributionPage() {
                     r.morningTea.special +
                     r.lunch.full +
                     r.lunch.half +
-                    r.lunch.special;
+                    r.lunch.special +
+                    (r.extras?.length ?? 0);
                   if (total === 0) return false;
                 }
                 if (wardSearch.trim()) {
@@ -136,6 +184,22 @@ export default function DistributionPage() {
                 <td className="py-2.5 px-4 text-right tabular-nums">{fmtCell(r.dinner)}</td>
                 <td className="py-2.5 px-4 text-right tabular-nums">{fmtCell(r.morningTea)}</td>
                 <td className="py-2.5 px-4 text-right tabular-nums">{fmtCell(r.lunch)}</td>
+                <td className="py-2.5 px-4 text-left text-[13px]">
+                  {r.extras && r.extras.length > 0 ? (
+                    <div className="flex flex-wrap gap-1.5">
+                      {r.extras.map((ex, i) => (
+                        <span
+                          key={i}
+                          className="inline-block font-bold px-2.5 py-0.5 rounded-full bg-primary-soft text-primary tabular-nums"
+                        >
+                          {ex.itemName}: {ex.qtyDisplay}
+                        </span>
+                      ))}
+                    </div>
+                  ) : (
+                    <span className="text-muted">—</span>
+                  )}
+                </td>
               </tr>
             ))}
           </tbody>

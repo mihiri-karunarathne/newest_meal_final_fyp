@@ -86,6 +86,7 @@ function getNavItems(roles: string[]): NavItem[] {
     pushUnique({ href: '/limits', label: 'Budget & limits', icon: Wallet });
     pushUnique({ href: '/at-limit', label: 'Items at limit', icon: Ban });
     pushUnique({ href: '/kitchen-status', label: 'Kitchen status', icon: Utensils });
+    pushUnique({ href: '/kitchen-dispatch', label: 'Distribution log', icon: ClipboardCheck });
     pushUnique({ href: '/situation', label: 'Special situation', icon: ShieldAlert });
     pushUnique({ href: '/donations', label: 'Donations', icon: HeartHandshake });
     pushUnique({ href: '/vendor-reviews', label: 'Vendor reviews', icon: MessageSquareWarning });
@@ -115,6 +116,7 @@ function getNavItems(roles: string[]): NavItem[] {
   if (r.has('RECEIVING')) {
     pushUnique({ href: '/deliveries', label: 'Deliveries', icon: PackageCheck });
     pushUnique({ href: '/distribution', label: 'Distribution', icon: Utensils });
+    pushUnique({ href: '/kitchen-dispatch', label: 'Mark distribution', icon: ClipboardCheck });
     pushUnique({ href: '/donations', label: 'Donations', icon: HeartHandshake });
     pushUnique({ href: '/vendor-reviews', label: 'Vendor reviews', icon: MessageSquareWarning });
   }

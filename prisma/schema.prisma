@@ -233,6 +233,12 @@ enum AgreementEndReason {
   OTHER
 }
 
+enum DistributionMarkStatus {
+  PENDING
+  DISTRIBUTED
+  NOT_DISTRIBUTED
+}
+
 enum VendorReviewType {
   REVIEW
   COMPLAINT
@@ -312,8 +318,9 @@ model User {
   agreementsAdded    SupplierAgreement[] @relation("AgreementAddedBy")
   agreementsUpdated  SupplierAgreement[] @relation("AgreementUpdatedBy")
   supplierBills      SupplierBill[]      @relation("BillEnteredBy")
-  vendorReviews      VendorReview[]      @relation("ReviewCreatedBy")
-  reviewsResolved    VendorReview[]      @relation("ReviewResolvedBy")
+  vendorReviews          VendorReview[]           @relation("ReviewCreatedBy")
+  reviewsResolved        VendorReview[]           @relation("ReviewResolvedBy")
+  kitchenDistributions   KitchenDistributionMark[] @relation("KitchenDistributionMarkedBy")
 }
 
 model UserRole {
@@ -363,8 +370,9 @@ model Ward {
   donations          Donation[]
   dietReminders      DietReminder[]
   mealChecks         WardMealCheck[]
-  readyMadeLines     ReadyMadeOrderLine[]
-  unmappedPatients   UnmappedPatient[]
+  readyMadeLines       ReadyMadeOrderLine[]
+  unmappedPatients     UnmappedPatient[]
+  kitchenDistributions KitchenDistributionMark[]
 }
 
 model Bed {
@@ -1426,4 +1434,26 @@ model VendorReview {
   @@index([agreementId, createdAt(sort: Desc)])
   @@index([createdById, createdAt(sort: Desc)])
   @@index([supplierId, type, status])
+}
+
+model KitchenDistributionMark {
+  id              String                 @id @default(cuid())
+  dietDate        String                 // YYYY-MM-DD
+  wardId          String
+  mealSlot        MealSlot
+  status          DistributionMarkStatus @default(PENDING)
+  expectedSummary String
+  totalPortions   Int                    @default(0)
+  note            String?
+  markedByUserId  String?
+  markedAt        DateTime?
+  createdAt       DateTime               @default(now())
+  updatedAt       DateTime               @updatedAt
+
+  ward     Ward  @relation(fields: [wardId], references: [id])
+  markedBy User? @relation("KitchenDistributionMarkedBy", fields: [markedByUserId], references: [id])
+
+  @@unique([dietDate, wardId, mealSlot])
+  @@index([dietDate, mealSlot])
+  @@index([wardId, dietDate])
 }

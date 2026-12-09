@@ -62,6 +62,94 @@ export const COMMITTED_ORDER_STATUSES: OrderStatus[] = [
  */
 export const AGREEMENT_REQUIRED_GROUPS = new Set(['01', '02', '03', '04', '05', '06', '07']);
 
+/**
+ * Safety switch setting key.
+ * Defaults to OFF (false) on a fresh / production database so existing hospitals behave
+ * identically to pre-v3 until the Hospital Administrator explicitly enables it.
+ * Enabled (true) by default in dev and datarun demo seeds.
+ */
+export const NO_AGREEMENT_SETTING_KEY = 'block_extras_without_agreement';
+
+export async function isNoAgreementBlockingEnabled(): Promise<boolean> {
+  const latest = await prisma.setting.findFirst({
+    where: { key: NO_AGREEMENT_SETTING_KEY },
+    orderBy: { version: 'desc' },
+    select: { value: true },
+  });
+  return latest?.value === 'true';
+}
+
+export interface NoAgreementConfirmPreview {
+  enabled: boolean;
+  evalDate: string;
+  uncoveredGroups: Array<{ groupNo: string; groupName: string; itemCount: number }>;
+  uncoveredItems: Array<{ foodItemId: string; serial: string; name: string; groupNo: string; groupName: string }>;
+}
+
+/**
+ * Computes the list of currently uncovered Schedule 1 groups and items that will be
+ * blocked for Medical Officers if "Block extras with no supplier agreement" is turned ON.
+ */
+export async function getNoAgreementConfirmPreview(evalDate?: string): Promise<NoAgreementConfirmPreview> {
+  const today = evalDate || todayColomboDate();
+  const [enabled, foodItems, activeAgreements] = await Promise.all([
+    isNoAgreementBlockingEnabled(),
+    prisma.foodItem.findMany({
+      where: { active: true, groupNo: { in: [...AGREEMENT_REQUIRED_GROUPS] } },
+      include: { group: { select: { name: true } } },
+      orderBy: [{ groupNo: 'asc' }, { serial: 'asc' }],
+    }),
+    prisma.supplierAgreement.findMany({
+      where: {
+        type: { in: [AgreementType.TENDER, AgreementType.GOVERNMENT] },
+        startDate: { lte: today },
+        endDate: { gte: today },
+      },
+      select: {
+        id: true,
+        supplierId: true,
+        type: true,
+        reference: true,
+        startDate: true,
+        endDate: true,
+        supplier: { select: { name: true } },
+        scopes: { select: { groupNo: true, foodItemId: true, excluded: true } },
+      },
+      orderBy: { startDate: 'desc' },
+    }),
+  ]);
+
+  const uncoveredItems: NoAgreementConfirmPreview['uncoveredItems'] = [];
+  const groupCounts = new Map<string, { groupNo: string; groupName: string; itemCount: number }>();
+
+  for (const fi of foodItems) {
+    const ag = findCoveringAgreement(activeAgreements, fi);
+    if (!ag) {
+      uncoveredItems.push({
+        foodItemId: fi.id,
+        serial: fi.serial,
+        name: fi.name,
+        groupNo: fi.groupNo,
+        groupName: fi.group.name,
+      });
+      const prev = groupCounts.get(fi.groupNo) ?? {
+        groupNo: fi.groupNo,
+        groupName: fi.group.name,
+        itemCount: 0,
+      };
+      prev.itemCount++;
+      groupCounts.set(fi.groupNo, prev);
+    }
+  }
+
+  return {
+    enabled,
+    evalDate: today,
+    uncoveredGroups: [...groupCounts.values()].sort((a, b) => a.groupNo.localeCompare(b.groupNo)),
+    uncoveredItems,
+  };
+}
+
 export interface CommittedSpendLine {
   foodItemId: string;
   supplierId: string;
@@ -259,7 +347,7 @@ export async function getFoodItemAvailabilities(options?: {
       ]
     : undefined;
 
-  const [limits, priceItems, yearSpend, activeAgreements] = await Promise.all([
+  const [limits, priceItems, yearSpend, activeAgreements, noAgreementBlockingEnabled] = await Promise.all([
     prisma.monthlyLimit.findMany({
       where: {
         month,
@@ -296,6 +384,7 @@ export async function getFoodItemAvailabilities(options?: {
       },
       orderBy: { startDate: 'desc' },
     }),
+    isNoAgreementBlockingEnabled(),
   ]);
 
   const limitByFoodId = new Map(limits.map((l) => [l.foodItemId, l]));
@@ -325,7 +414,7 @@ export async function getFoodItemAvailabilities(options?: {
     const ytdQtyUsed = ytdStats?.qty ?? 0;
     const ytdSpentRs = ytdStats?.spentRs ?? 0;
 
-    const requiresAgreement = AGREEMENT_REQUIRED_GROUPS.has(fi.groupNo);
+    const requiresAgreement = noAgreementBlockingEnabled && AGREEMENT_REQUIRED_GROUPS.has(fi.groupNo);
     const activeAgreement = findCoveringAgreement(activeAgreements, fi);
     const hasActiveAgreement = requiresAgreement ? activeAgreement !== null : undefined;
 

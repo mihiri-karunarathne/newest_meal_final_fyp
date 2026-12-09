@@ -12,8 +12,16 @@ const VARIANTS = [
   { code: 'DF', label: 'Dried fish' },
 ];
 
+interface NoAgreementPreview {
+  enabled: boolean;
+  evalDate: string;
+  uncoveredGroups: Array<{ groupNo: string; groupName: string; itemCount: number }>;
+  uncoveredItems: Array<{ foodItemId: string; serial: string; name: string; groupNo: string; groupName: string }>;
+}
+
 export default function SettingsPage() {
-  const { toast } = useApp();
+  const { user, toast } = useApp();
+  const isAdmin = user.roles.includes('ADMIN');
   const [orderMode, setOrderMode] = useState<'TWO_ORDERS' | 'ONE_ORDER'>('TWO_ORDERS');
   const [cutoffA, setCutoffA] = useState('12:00');
   const [deliveryA, setDeliveryA] = useState('14:00');
@@ -24,6 +32,9 @@ export default function SettingsPage() {
   const [patProg, setPatProg] = useState<string[]>(['V', 'E', 'F', 'DF', 'MCF', 'F', 'E']);
   const [empProg, setEmpProg] = useState<string[]>(['V', 'E', 'V', 'F', 'V', 'MCF', 'DF']);
   const [saving, setSaving] = useState(false);
+  const [noAgreementPreview, setNoAgreementPreview] = useState<NoAgreementPreview | null>(null);
+  const [showConfirmTurnOn, setShowConfirmTurnOn] = useState(false);
+  const [togglingSwitch, setTogglingSwitch] = useState(false);
 
   useEffect(() => {
     fetch('/api/v1/admin', { cache: 'no-store' })
@@ -38,6 +49,9 @@ export default function SettingsPage() {
           if (d.settings.diet_reminder_minutes) setReminderMins(String(d.settings.diet_reminder_minutes));
           if (d.settings.meal_late_after_minutes) setLateMins(String(d.settings.meal_late_after_minutes));
         }
+        if (d.noAgreementPreview) {
+          setNoAgreementPreview(d.noAgreementPreview);
+        }
         if (d.weeklyProgramme?.length) {
           const p = [...patProg];
           const e = [...empProg];
@@ -51,6 +65,31 @@ export default function SettingsPage() {
       });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const handleToggleNoAgreement = async (enabled: boolean) => {
+    setTogglingSwitch(true);
+    try {
+      const res = await fetch('/api/v1/admin', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'toggle_no_agreement_block', enabled }),
+      });
+      const d = await res.json();
+      if (!res.ok) {
+        toast(d.error?.message || 'Could not update supplier agreement safety switch', 'error');
+        return;
+      }
+      if (d.noAgreementPreview) setNoAgreementPreview(d.noAgreementPreview);
+      setShowConfirmTurnOn(false);
+      toast(
+        enabled
+          ? 'Blocking extras without a supplier agreement is now ON.'
+          : 'Blocking extras without a supplier agreement is now OFF.',
+      );
+    } finally {
+      setTogglingSwitch(false);
+    }
+  };
 
   const handleSave = async () => {
     setSaving(true);
@@ -261,6 +300,111 @@ export default function SettingsPage() {
           {saving ? 'Saving…' : 'Save changes'}
         </button>
       </div>
+
+      {isAdmin && noAgreementPreview && (
+        <div className="bg-surface border border-line rounded-l p-6 max-w-[780px] mt-6 space-y-4">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div className="space-y-1 flex-1">
+              <div className="flex items-center gap-2.5">
+                <h2 className="text-[20px] font-bold m-0">Block extras with no supplier agreement</h2>
+                <span
+                  className={`text-[12px] font-bold px-2.5 py-0.5 rounded-full ${
+                    noAgreementPreview.enabled ? 'bg-ok-soft text-ok' : 'bg-sunken text-muted'
+                  }`}
+                >
+                  {noAgreementPreview.enabled ? 'ON' : 'OFF'}
+                </span>
+              </div>
+              <p className="text-[14px] text-muted m-0">
+                When OFF, DietDesk behaves as before v3 and does not block items for missing supplier agreements. When ON,
+                Schedule 1 items without an active supplier agreement are blocked for Medical Officers until an agreement
+                covers them. Every change is recorded in the Audit log.
+              </p>
+            </div>
+            {noAgreementPreview.enabled ? (
+              <button
+                type="button"
+                disabled={togglingSwitch}
+                onClick={() => handleToggleNoAgreement(false)}
+                className="min-h-[44px] px-4 rounded-m border border-line bg-surface hover:bg-sunken font-bold disabled:opacity-50"
+              >
+                Turn off
+              </button>
+            ) : (
+              <button
+                type="button"
+                disabled={togglingSwitch}
+                onClick={() => setShowConfirmTurnOn(true)}
+                className="min-h-[44px] px-4 rounded-m bg-primary text-primary-ink font-bold disabled:opacity-50"
+              >
+                Turn on
+              </button>
+            )}
+          </div>
+
+          {showConfirmTurnOn && (
+            <div role="dialog" aria-modal="true" className="p-4 rounded-m bg-turmeric-soft border border-turmeric space-y-3">
+              <strong className="block text-[15px]">
+                Confirm turning on &ldquo;Block extras with no supplier agreement&rdquo;
+              </strong>
+              {noAgreementPreview.uncoveredItems.length === 0 ? (
+                <p className="text-[14px] m-0">
+                  All Schedule 1 food groups currently have an active supplier agreement (0 items will be blocked today).
+                </p>
+              ) : (
+                <>
+                  <p className="text-[14px] m-0">
+                    Turning this on will immediately block{' '}
+                    <strong>{noAgreementPreview.uncoveredItems.length} Schedule 1 item(s)</strong> across{' '}
+                    <strong>{noAgreementPreview.uncoveredGroups.length} food group(s)</strong> that do not have an active
+                    supplier agreement today:
+                  </p>
+                  <ul className="m-0 pl-5 text-[14px] space-y-1 max-h-48 overflow-y-auto">
+                    {noAgreementPreview.uncoveredGroups.map((g) => (
+                      <li key={g.groupNo}>
+                        <strong>
+                          Group {g.groupNo} — {g.groupName}
+                        </strong>{' '}
+                        ({g.itemCount} item{g.itemCount === 1 ? '' : 's'})
+                      </li>
+                    ))}
+                  </ul>
+                  <details className="text-[13px]">
+                    <summary className="cursor-pointer font-bold">
+                      View affected items ({noAgreementPreview.uncoveredItems.length})
+                    </summary>
+                    <ul className="mt-1.5 pl-5 space-y-0.5 max-h-40 overflow-y-auto">
+                      {noAgreementPreview.uncoveredItems.map((it) => (
+                        <li key={it.foodItemId}>
+                          {it.serial} — {it.name} (Group {it.groupNo})
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
+                </>
+              )}
+              <div className="flex flex-wrap gap-2 pt-1">
+                <button
+                  type="button"
+                  disabled={togglingSwitch}
+                  onClick={() => handleToggleNoAgreement(true)}
+                  className="min-h-[42px] px-4 rounded-m bg-primary text-primary-ink font-bold disabled:opacity-50"
+                >
+                  Confirm and turn on
+                </button>
+                <button
+                  type="button"
+                  disabled={togglingSwitch}
+                  onClick={() => setShowConfirmTurnOn(false)}
+                  className="min-h-[42px] px-4 rounded-m border border-line bg-surface font-bold"
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }

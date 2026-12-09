@@ -11,13 +11,17 @@ import { AppError } from '@/lib/errors';
 import { canConfirmScaleStep2 } from '@/domain/separation';
 import { sendDietDeskEmail } from '@/server/email/mailer';
 import { formatColomboDateTime } from '@/lib/time';
+import {
+  getNoAgreementConfirmPreview,
+  NO_AGREEMENT_SETTING_KEY,
+} from '@/server/services/item-availability.service';
 
 export async function GET() {
   try {
     const user = await requireSessionUser();
     assertCan(user, 'scale:view');
 
-    const [hospital, wards, users, suppliers, standbyArrangements, smtpConfig, scaleVersion, weeklyProgramme, settings, auditLogs] =
+    const [hospital, wards, users, suppliers, standbyArrangements, smtpConfig, scaleVersion, weeklyProgramme, settings, auditLogs, noAgreementPreview] =
       await Promise.all([
         prisma.hospital.findFirst(),
         prisma.ward.findMany({ include: { _count: { select: { beds: true } } }, orderBy: { code: 'asc' } }),
@@ -70,6 +74,7 @@ export async function GET() {
           orderBy: { at: 'desc' },
           take: 40,
         }),
+        getNoAgreementConfirmPreview(),
       ]);
 
     const latestSettings: Record<string, unknown> = {};
@@ -87,6 +92,7 @@ export async function GET() {
       scaleVersion,
       weeklyProgramme,
       settings: latestSettings,
+      noAgreementPreview,
       auditLogs,
     });
   } catch (err) {
@@ -119,6 +125,10 @@ const adminActionSchema = z.discriminatedUnion('action', [
     action: z.literal('verify_scale'),
     scaleVersionId: z.string().min(1),
     dietTypeCode: z.string().min(2),
+  }),
+  z.object({
+    action: z.literal('toggle_no_agreement_block'),
+    enabled: z.boolean(),
   }),
   z.object({
     action: z.literal('create_user'),
@@ -168,6 +178,40 @@ export async function POST(req: NextRequest) {
     }
 
     assertCan(user, 'admin:manage');
+
+    if (body.action === 'toggle_no_agreement_block') {
+      const preview = await getNoAgreementConfirmPreview();
+      const prevEnabled = preview.enabled;
+      await prisma.$transaction(async (tx) => {
+        const latest = await tx.setting.findFirst({
+          where: { key: NO_AGREEMENT_SETTING_KEY },
+          orderBy: { version: 'desc' },
+        });
+        await tx.setting.create({
+          data: {
+            key: NO_AGREEMENT_SETTING_KEY,
+            value: body.enabled ? 'true' : 'false',
+            version: (latest?.version ?? 0) + 1,
+            changedByUserId: user.id,
+          },
+        });
+        await writeAudit({
+          userId: user.id,
+          action: 'SETTING_NO_AGREEMENT_BLOCK_CHANGED',
+          entity: 'Setting',
+          entityId: NO_AGREEMENT_SETTING_KEY,
+          before: { enabled: prevEnabled },
+          after: {
+            enabled: body.enabled,
+            uncoveredGroupCount: preview.uncoveredGroups.length,
+            uncoveredItemCount: preview.uncoveredItems.length,
+          },
+          tx,
+        });
+      });
+      const updatedPreview = await getNoAgreementConfirmPreview();
+      return NextResponse.json({ ok: true, enabled: body.enabled, noAgreementPreview: updatedPreview });
+    }
 
     if (body.action === 'test_smtp') {
       if (body.host && body.port && body.fromAddress) {

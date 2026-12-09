@@ -3,6 +3,7 @@
 import React, { Suspense, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Eye, EyeOff, Lock } from 'lucide-react';
+import { safeNext } from '@/lib/safe-next';
 
 const DEMO_ACCOUNTS = [
   { username: 'clerk.silva', label: 'Diet Clerk', name: 'K. Silva' },
@@ -22,11 +23,7 @@ function LoginPageInner() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
-  const rawNext = searchParams.get('next');
-  const safeNext =
-    rawNext && rawNext.startsWith('/') && !rawNext.startsWith('//') && !rawNext.startsWith('/login')
-      ? rawNext
-      : '/';
+  const nextDest = safeNext(searchParams.get('next'), '/');
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -43,7 +40,7 @@ function LoginPageInner() {
         setError(data.error?.message || 'Sign in failed.');
         return;
       }
-      router.push(safeNext);
+      router.push(nextDest);
       router.refresh();
     } catch {
       setError('Cannot reach the server. Check your connection and try again.');

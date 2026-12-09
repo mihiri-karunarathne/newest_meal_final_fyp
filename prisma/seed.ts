@@ -1155,6 +1155,22 @@ async function seedDemoHospital(bySerial: Map<string, { id: string; serial: stri
       });
     }
   }
+
+  // Enable the no-agreement safety switch in dev & datarun demo seeds only.
+  // Production / fresh databases without demo seed leave this key absent -> defaults to OFF.
+  const existingSwitch = await prisma.setting.findFirst({
+    where: { key: 'block_extras_without_agreement' },
+  });
+  if (!existingSwitch) {
+    await prisma.setting.create({
+      data: {
+        key: 'block_extras_without_agreement',
+        value: 'true',
+        version: 1,
+        source: 'Demo / dev seed default',
+      },
+    });
+  }
 }
 
 async function main() {

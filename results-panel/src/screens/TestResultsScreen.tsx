@@ -259,9 +259,12 @@ export const TestResultsScreen: React.FC<TestResultsScreenProps> = ({
         {selectedCycle !== 'E2E_MEDIA' && selectedCycle !== 'BY_TYPE' && (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
             <select aria-label="Filter by level" value={levelFilter} onChange={(e) => setLevelFilter(e.target.value)} className="panel-input w-full text-sm">
-              {levels.map((l) => (
-                <option key={l} value={l}>{l === 'All' ? 'All levels' : l}</option>
-              ))}
+              {levels.map((l) => {
+                const displayLabel = TEST_LEVEL_ORDER.find((item) => item.key === l)?.label ?? l;
+                return (
+                  <option key={l} value={l}>{l === 'All' ? 'All levels' : displayLabel}</option>
+                );
+              })}
             </select>
             <select aria-label="Filter by story" value={storyFilter} onChange={(e) => setStoryFilter(e.target.value)} className="panel-input w-full text-sm">
               {stories.map((s) => (

@@ -26,12 +26,6 @@ export const CanCannotImproveScreen: React.FC<CanCannotImproveScreenProps> = ({
       liveTotal: `${summary.totals.a.toLocaleString()} patients caught over ${summary.nDays} days`,
     },
     {
-      item: 'Portions for patients who left before the cut-off',
-      how: 'Count taken later at system cut-off',
-      field: 'd (wasted_avoidable_d)',
-      liveTotal: `${summary.totals.d.toLocaleString()} wasted portions avoided`,
-    },
-    {
       item: 'Wrong diet type after a ward-round change before the cut-off',
       how: 'Snapshot uses latest MO prescription',
       field: 'f (wrong_avoidable_f)',
@@ -87,12 +81,6 @@ export const CanCannotImproveScreen: React.FC<CanCannotImproveScreenProps> = ({
       why: 'The MO must enter it; the 15-min reminder (E-01) may reduce this but is not estimated here',
       field: 'c (missed_no_diet_c)',
       liveTotal: `${summary.totals.c.toLocaleString()} over ${summary.nDays} days — cannot be improved`,
-    },
-    {
-      item: 'Patients who leave after the cut-off',
-      why: 'Order has already been placed and cooking started',
-      field: 'e (wasted_unavoidable_e)',
-      liveTotal: `${summary.totals.e.toLocaleString()} portions — cannot be improved (+ ${summary.totals.h.toLocaleString()} new waste h)`,
     },
     {
       item: 'Diet changes after the cut-off',

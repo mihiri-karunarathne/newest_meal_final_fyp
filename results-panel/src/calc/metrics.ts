@@ -14,8 +14,8 @@ import { classifyOperation, filterDayRecords, withSystem } from './outcomes';
 export type TestLevelKey = 'Unit' | 'Integration' | 'API' | 'E2E' | 'Non-functional' | 'Manual';
 
 export const TEST_LEVEL_ORDER: Array<{ key: TestLevelKey; label: string }> = [
-  { key: 'Unit', label: 'Unit' },
-  { key: 'Integration', label: 'Integration' },
+  { key: 'Unit', label: 'Unit (Playwright)' },
+  { key: 'Integration', label: 'Integration (Playwright)' },
   { key: 'API', label: 'API' },
   { key: 'E2E', label: 'End-to-end (Playwright)' },
   { key: 'Non-functional', label: 'Non-functional' },

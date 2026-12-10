@@ -689,8 +689,8 @@ export function buildDaySentenceSummary(rec: DayRecord, comp: WithSystemResult):
 
   return (
     `${formatNiceDate(rec.date)}, ${scopeLabel}, ${mealLabel}: ` +
-    `${rec.needed} patients needed a meal; ${rec.manual_covered} got one from the order, ` +
-    `${rec.manual_missed} were missed and ${rec.manual_wasted} portions went to patients who had left. ` +
+    `${rec.needed} patients needed a meal; ${rec.manual_covered} got one from the order and ` +
+    `${rec.manual_missed} were missed. ` +
     `With the system, ${comp.systemCovered} would have been covered: ` +
     `${comp.a} more patient${comp.a === 1 ? '' : 's'} caught; ` +
     `${comp.systemMissed} miss${comp.systemMissed === 1 ? '' : 'es'} remain${remDetail}.`

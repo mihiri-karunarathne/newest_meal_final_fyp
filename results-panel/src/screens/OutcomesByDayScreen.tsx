@@ -95,7 +95,6 @@ export const OutcomesByDayScreen: React.FC<OutcomesByDayScreenProps> = ({
     return [
       { metric: 'Covered', Manual: activeRecord.manual_covered, 'With system': activeComp.systemCovered },
       { metric: 'Missed', Manual: activeRecord.manual_missed, 'With system': activeComp.systemMissed },
-      { metric: 'Wasted', Manual: activeRecord.manual_wasted, 'With system': activeComp.systemWasted },
       { metric: 'Wrong diet', Manual: activeRecord.manual_wrong_diet, 'With system': activeComp.systemWrongDiet },
     ];
   }, [activeRecord, activeComp]);
@@ -273,16 +272,6 @@ export const OutcomesByDayScreen: React.FC<OutcomesByDayScreenProps> = ({
                 <div>• Present without diet at cut-off (c): <strong>{activeComp.c}</strong> (cannot improve)</div>
               </div>
 
-              <div className="p-4 rounded-lg bg-[var(--surface-alt)] space-y-1.5">
-                <div className="font-bold">Wasted breakdown ({activeRecord.manual_wasted} → {activeComp.systemWasted})</div>
-                <div>• Left before cut-off (d): <strong>{activeComp.d}</strong> avoided by system</div>
-                <div>• Left after cut-off (e): <strong>{activeComp.e}</strong> (cannot improve)</div>
-                <div>
-                  • System new waste (h): <strong className={activeComp.h > 0 ? 'text-alert' : ''}>{activeComp.h}</strong>
-                  {activeComp.h > 0 ? ' (Downgrade)' : ''}
-                </div>
-              </div>
-
               {activeOp && activeOpCls && (
                 <div className="p-4 rounded-lg border border-surface-border space-y-1">
                   <div className="font-bold">Day operations (hospital-wide, {formatNiceDate(activeOp.date)})</div>
@@ -323,7 +312,6 @@ export const OutcomesByDayScreen: React.FC<OutcomesByDayScreenProps> = ({
               <th className="whitespace-nowrap">System covered</th>
               <th className="whitespace-nowrap">Manual missed</th>
               <th className="whitespace-nowrap">System missed</th>
-              <th className="whitespace-nowrap">Waste (M → S)</th>
               <th className="whitespace-nowrap">Wrong diet (M → S)</th>
               <th className="whitespace-nowrap">Result</th>
               <th className="whitespace-nowrap">Source</th>
@@ -352,10 +340,6 @@ export const OutcomesByDayScreen: React.FC<OutcomesByDayScreenProps> = ({
                   </td>
                   <td>{r.manual_missed}</td>
                   <td>{comp.systemMissed}</td>
-                  <td>
-                    {r.manual_wasted} → {comp.systemWasted}
-                    {comp.h > 0 && <span className="text-alert text-xs ml-1">(+h={comp.h})</span>}
-                  </td>
                   <td>{r.manual_wrong_diet} → {comp.systemWrongDiet}</td>
                   <td><VerdictBadge verdict={cls.overall} /></td>
                   <td className="text-xs whitespace-nowrap">{comp.displaySource}</td>

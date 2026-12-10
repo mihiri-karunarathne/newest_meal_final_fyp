@@ -1,7 +1,7 @@
 import React from 'react';
 import { ArrowRight, ExternalLink } from 'lucide-react';
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { defectCounts } from '../calc/metrics';
+import { defectCounts, TEST_LEVEL_ORDER } from '../calc/metrics';
 import { ChartToggle } from '../components/ChartToggle';
 import { SeverityBadge, TestStatusBadge } from '../components/StatusBadge';
 import { Defect, DefectCategory, TestCase } from '../types';
@@ -207,12 +207,15 @@ export const DefectsScreen: React.FC<DefectsScreenProps> = ({ defects, testCases
               </tr>
             </thead>
             <tbody>
-              {dc.byFoundLevel.map((l) => (
-                <tr key={l.level}>
-                  <td className="font-bold">{l.level}</td>
-                  <td>{l.count}</td>
-                </tr>
-              ))}
+              {dc.byFoundLevel.map((l) => {
+                const displayLabel = TEST_LEVEL_ORDER.find((item) => item.key === l.level)?.label ?? l.level;
+                return (
+                  <tr key={l.level}>
+                    <td className="font-bold">{displayLabel}</td>
+                    <td>{l.count}</td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </section>

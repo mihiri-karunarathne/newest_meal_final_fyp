@@ -253,7 +253,7 @@ export const DayRecordModal: React.FC<DayRecordModalProps> = ({
           {/* Live preview */}
           <div className="p-4 rounded-lg bg-[var(--surface-alt)] space-y-2 text-sm">
             <div className="font-bold text-ward">Live "with system" preview ({preview.displaySource})</div>
-            <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               <div>
                 <div className="text-xs panel-muted">Covered</div>
                 <div className="font-bold">{form.manual_covered} → {preview.systemCovered}</div>
@@ -267,10 +267,6 @@ export const DayRecordModal: React.FC<DayRecordModalProps> = ({
               <div>
                 <div className="text-xs panel-muted">Missed</div>
                 <div className="font-bold">{form.manual_missed} → {preview.systemMissed}</div>
-              </div>
-              <div>
-                <div className="text-xs panel-muted">Wasted</div>
-                <div className="font-bold">{form.manual_wasted} → {preview.systemWasted}</div>
               </div>
               <div>
                 <div className="text-xs panel-muted">Mismatch</div>

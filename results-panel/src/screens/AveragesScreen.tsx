@@ -51,12 +51,13 @@ export const AveragesScreen: React.FC<AveragesScreenProps> = ({
 
   const totalsBarData = [
     { category: 'Recovered (a)', Portions: summary.totals.a },
-    { category: 'Waste avoided (d)', Portions: summary.totals.d },
     { category: 'Wrong avoided (f)', Portions: summary.totals.f },
     { category: 'Remaining misses (b+c)', Portions: summary.totals.systemMissed },
-    { category: 'Remaining waste (e+h)', Portions: summary.totals.systemWasted },
-    { category: 'New waste (h)', Portions: summary.totals.h },
   ];
+
+  const visibleDowngrades = summary.downgrades.filter(
+    (d) => !/waste/i.test(d.measure) && !/waste/i.test(d.reason),
+  );
 
   return (
     <div className="space-y-6">
@@ -155,7 +156,7 @@ export const AveragesScreen: React.FC<AveragesScreenProps> = ({
             <span>{summary.verdictCounts.noChange} same</span> ·{' '}
             <span className="text-alert">{summary.verdictCounts.downgrade} down.</span>
           </div>
-          <div className="text-xs panel-muted mt-2">{summary.downgrades.length} total downgrade event(s) logged</div>
+          <div className="text-xs panel-muted mt-2">{visibleDowngrades.length} total downgrade event(s) logged</div>
         </div>
       </div>
 
@@ -228,11 +229,11 @@ export const AveragesScreen: React.FC<AveragesScreenProps> = ({
 
       {/* Downgrades panel */}
       <section className="panel-card p-6 space-y-4 border-l-4 border-l-alert">
-        <h3 className="text-lg font-bold text-alert">Downgrades observed ({summary.downgrades.length})</h3>
+        <h3 className="text-lg font-bold text-alert">Downgrades observed ({visibleDowngrades.length})</h3>
         <p className="text-sm panel-muted">
-          Honest record of every meal row with system new waste (h &gt; 0) and every day where the later system cut-off made the order ready later than the manual process.
+          Honest record of every day where the later system cut-off made the order ready later than the manual process.
         </p>
-        {summary.downgrades.length === 0 ? (
+        {visibleDowngrades.length === 0 ? (
           <p className="text-sm panel-muted">No downgrades in the current filter.</p>
         ) : (
           <div className="table-scroll-card max-h-96">
@@ -250,7 +251,7 @@ export const AveragesScreen: React.FC<AveragesScreenProps> = ({
                 </tr>
               </thead>
               <tbody>
-                {summary.downgrades.slice(0, 60).map((d, idx) => (
+                {visibleDowngrades.slice(0, 60).map((d, idx) => (
                   <tr key={idx}>
                     <td className="font-bold whitespace-nowrap">{d.date}</td>
                     <td>{d.scope}</td>

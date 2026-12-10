@@ -208,14 +208,6 @@ export const OutcomeMeasuresScreen: React.FC<OutcomeMeasuresScreenProps> = ({
     },
     {
       group: 'Error rate',
-      measure: 'Wasted portions per 100 ordered',
-      definition: 'wasted ÷ ordered × 100, manual vs system',
-      value: fmtRate(errorRates.wastedPer100Ordered),
-      source: 'day-records.json',
-      label: 'Modelled',
-    },
-    {
-      group: 'Error rate',
       measure: 'Wrong-diet rate per 100 covered',
       definition: 'wrong ÷ covered × 100, manual vs system',
       value: fmtRate(errorRates.wrongPer100Covered),
@@ -225,7 +217,7 @@ export const OutcomeMeasuresScreen: React.FC<OutcomeMeasuresScreenProps> = ({
     {
       group: 'Error rate',
       measure: 'Mismatch rate per 100 needed',
-      definition: '(missed + wasted + wrong) ÷ needed × 100, manual vs system',
+      definition: 'total mismatches ÷ needed × 100, manual vs system',
       value: fmtRate(errorRates.mismatchPer100Needed),
       source: 'day-records.json',
       label: 'Modelled',
@@ -312,11 +304,6 @@ export const OutcomeMeasuresScreen: React.FC<OutcomeMeasuresScreenProps> = ({
       metric: 'Missed / 100 needed',
       Manual: errorRates.missedPer100Needed.manual,
       'With system': errorRates.missedPer100Needed.system,
-    },
-    {
-      metric: 'Wasted / 100 ordered',
-      Manual: errorRates.wastedPer100Ordered.manual,
-      'With system': errorRates.wastedPer100Ordered.system,
     },
     {
       metric: 'Wrong diet / 100 covered',

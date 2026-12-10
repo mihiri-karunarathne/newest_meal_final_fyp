@@ -172,9 +172,7 @@ export const DataScreen: React.FC<DataScreenProps> = ({
               <tr>
                 <th>Meal</th>
                 <th>Missed catchable (a÷M)</th>
-                <th>Waste avoided (d÷W)</th>
                 <th>Wrong avoided (f÷X)</th>
-                <th>New waste (h÷O)</th>
                 <th>Source text</th>
               </tr>
             </thead>
@@ -186,13 +184,7 @@ export const DataScreen: React.FC<DataScreenProps> = ({
                     <input type="number" step="0.001" min={0} max={1} value={r.share_missed_catchable} onChange={(e) => updateRateField(idx, 'share_missed_catchable', e.target.value)} className="panel-input w-28 text-sm" />
                   </td>
                   <td>
-                    <input type="number" step="0.001" min={0} max={1} value={r.share_wasted_avoidable} onChange={(e) => updateRateField(idx, 'share_wasted_avoidable', e.target.value)} className="panel-input w-28 text-sm" />
-                  </td>
-                  <td>
                     <input type="number" step="0.001" min={0} max={1} value={r.share_wrong_avoidable} onChange={(e) => updateRateField(idx, 'share_wrong_avoidable', e.target.value)} className="panel-input w-28 text-sm" />
-                  </td>
-                  <td>
-                    <input type="number" step="0.001" min={0} max={1} value={r.new_waste_per_ordered} onChange={(e) => updateRateField(idx, 'new_waste_per_ordered', e.target.value)} className="panel-input w-28 text-sm" />
                   </td>
                   <td>
                     <input type="text" value={r.source} onChange={(e) => updateRateField(idx, 'source', e.target.value)} className="panel-input w-64 text-sm" />

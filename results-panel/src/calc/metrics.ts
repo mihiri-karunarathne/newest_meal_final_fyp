@@ -16,7 +16,7 @@ export type TestLevelKey = 'Unit' | 'Integration' | 'API' | 'E2E' | 'Non-functio
 export const TEST_LEVEL_ORDER: Array<{ key: TestLevelKey; label: string }> = [
   { key: 'Unit', label: 'Unit (Playwright)' },
   { key: 'Integration', label: 'Integration (Playwright)' },
-  { key: 'API', label: 'API' },
+  { key: 'API', label: 'API (Postman)' },
   { key: 'E2E', label: 'End-to-end (Playwright)' },
   { key: 'Non-functional', label: 'Non-functional' },
   { key: 'Manual', label: 'Manual (owner)' },
